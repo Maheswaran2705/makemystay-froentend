@@ -54,7 +54,7 @@ fi
 # -----------------------------
 # FLAGS
 # -----------------------------
-RSYNC_FLAGS="-avz --delete --chmod=D755,F644"
+RSYNC_FLAGS="-avz --delete"
 SSH_OPTS="-o StrictHostKeyChecking=no -o ConnectTimeout=60"
 
 if [[ "$DRY_RUN" == true ]]; then
@@ -144,6 +144,9 @@ for HOST in "${HOSTS[@]}"; do
     set -e
 
     cd "$DEPLOY_PATH"
+
+    # Ensure files are world-readable (local 600 modes are preserved by rsync -a and make nginx 403)
+    chmod -R u+rwX,go+rX "$DEPLOY_PATH" 2>/dev/null || true
 
     # Remove any legacy static sitemap*.xml files so Next.js dynamic /sitemap.xml is always served
     rm -f public/sitemap*.xml dist/public/sitemap*.xml 2>/dev/null || true
