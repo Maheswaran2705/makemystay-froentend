@@ -57,7 +57,7 @@ export function buildLocalitySpeakableSchema(locality: HydratedLocality, absolut
         description: locality.description.slice(0, 300),
         speakable: {
             '@type': 'SpeakableSpecification',
-            cssSelector: ['[data-seo="h1"]', '[data-seo="quick-answer"]', '[data-seo="about-area"]']
+            cssSelector: ['[data-seo="locality-quick-answer"]', '[data-seo="about-area"]']
         }
     };
 }

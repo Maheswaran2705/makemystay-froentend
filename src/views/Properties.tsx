@@ -85,6 +85,8 @@ interface PropertiesProps {
         subtitle?: string;
         extra?: React.ReactNode;
     };
+    /** Rendered directly under the filter card, above the listings (e.g. the AEO quick answer). */
+    intro?: React.ReactNode;
     /** Live category counts from SSR payload. */
     initialPropertyCounts?: Record<string, number>;
     /** Restrict to the curated 16 PG properties in exact required order. */
@@ -129,6 +131,7 @@ function PropertiesInner({
     initialPropertyCounts,
     curatedPgOnly = false,
     hero,
+    intro,
 }: PropertiesProps) {
     const router = useRouter();
     const location = useLocation();
@@ -1091,6 +1094,7 @@ function PropertiesInner({
                 />
 
                 <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+                    {intro && <div className="mb-7">{intro}</div>}
                     {/* 3. Horizontally Scrollable Area Text Tabs with Counts & Red Underline */}
                     {areaChipsWithHref.length > 0 && (
                         <nav

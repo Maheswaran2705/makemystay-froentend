@@ -100,6 +100,9 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
       ? getLocalitySeoProfile(actualSlug, liveStats) ?? baseLocalityProfile
       : baseLocalityProfile;
 
+    // Rent figures are computed from live listings at render time (page revalidates hourly).
+    const pricesUpdatedOn = liveStats && liveStats.count > 0 ? new Date().toISOString() : undefined;
+
     const baseHelmet = generateLocalityHelmetSeo(localitySeoProfile.locality, liveStats);
     const genderLabel = normalizedGender === 'female' ? 'Girls PG' : 'Boys PG';
     const helmet = {
@@ -161,6 +164,13 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
             initialProperties={initialProperties}
             initialTotalCount={total}
             initialPropertyCounts={propertyCounts}
+            intro={
+              normalizedGender ? undefined : (
+                <QuickAnswer locationName={localitySeoProfile.locality.name} updatedOn={pricesUpdatedOn}>
+                  {localitySeoProfile.quickAnswer}
+                </QuickAnswer>
+              )
+            }
             hero={{
               breadcrumbs: normalizedGender
                 ? [
@@ -201,12 +211,7 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
                 nearbySlugs={deepProfile.nearbySlugs}
               />
             ) : (
-              <>
-                <QuickAnswer locationName={localitySeoProfile.locality.name}>
-                  {localitySeoProfile.quickAnswer}
-                </QuickAnswer>
-                <LocalitySeoProfileSections profile={localitySeoProfile} />
-              </>
+              <LocalitySeoProfileSections profile={localitySeoProfile} pricesUpdatedOn={pricesUpdatedOn} />
             )}
 
             <FaqSection
@@ -314,6 +319,7 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
           initialProperties={initialProperties}
           initialTotalCount={total}
           initialPropertyCounts={propertyCounts}
+          intro={normalizedGender ? undefined : <QuickAnswer locationName={name}>{profile.quickAnswer}</QuickAnswer>}
           hero={{
             breadcrumbs: [
               { name: 'Home', path: '/' },
@@ -353,7 +359,6 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
             />
           ) : (
             <>
-              <QuickAnswer locationName={name}>{profile.quickAnswer}</QuickAnswer>
               <section className="rounded-2xl border border-slate-200/80 bg-white p-6 md:p-8 shadow-sm ring-1 ring-slate-900/5">
                 <PgLocationDeepContent name={name} profile={profile} />
               </section>

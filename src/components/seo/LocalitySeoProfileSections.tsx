@@ -39,9 +39,14 @@ import {
 
 export interface LocalitySeoProfileSectionsProps {
     profile: LocalitySeoProfile;
+    /** ISO date the rent figures were computed from live listings; omit when using fallback ranges. */
+    pricesUpdatedOn?: string;
 }
 
-export function LocalitySeoProfileSections({ profile }: LocalitySeoProfileSectionsProps) {
+export function LocalitySeoProfileSections({ profile, pricesUpdatedOn }: LocalitySeoProfileSectionsProps) {
+    const pricesUpdatedLabel = pricesUpdatedOn
+        ? new Date(pricesUpdatedOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' })
+        : null;
     const {
         locality,
         aboutArea,
@@ -517,7 +522,9 @@ export function LocalitySeoProfileSections({ profile }: LocalitySeoProfileSectio
                             <Award className="w-3.5 h-3.5" />
                             100% Zero-Brokerage Verified
                         </span>
-                        <span className="text-xs font-semibold text-slate-500">Last Reviewed: July 2026 · MakeMyStay Realty</span>
+                        <span className="text-xs font-semibold text-slate-500">
+                            {pricesUpdatedLabel ? `Prices updated ${pricesUpdatedLabel} · ` : ''}MakeMyStay Realty
+                        </span>
                     </div>
                 </div>
 

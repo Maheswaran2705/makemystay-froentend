@@ -60,7 +60,8 @@ export function generateTechParkLandingSchemaBundle(
         }
     };
 
-    // 3. LocalBusiness with AggregateRating
+    // 3. LocalBusiness. No AggregateRating: ratings in structured data must come from real,
+    // visible reviews (Google review-snippet policy); a hard-coded 4.7/142 erodes trust with AI engines.
     const localBusinessNode = {
         '@type': ['LocalBusiness', 'RealEstateAgent'],
         '@id': `${SITE_URL}/#localbusiness`,
@@ -73,15 +74,7 @@ export function generateTechParkLandingSchemaBundle(
             addressRegion: 'Karnataka',
             addressCountry: 'IN'
         },
-        priceRange: park.avgPgCost || '₹7,500 - ₹18,000',
-        aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: '4.7',
-            bestRating: '5',
-            worstRating: '1',
-            ratingCount: '142',
-            reviewCount: '142'
-        }
+        priceRange: park.avgPgCost || '₹7,500 - ₹18,000'
     };
 
     // 4. BreadcrumbList
