@@ -52,10 +52,10 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
                 <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne-text">Locality &amp; Commute Authority Guide</p>
                     <h2 className="mt-1.5 font-heading text-2xl md:text-[1.65rem] font-bold text-ink tracking-tight leading-tight">
-                        Living in ${name} Bangalore: The Ultimate 2026 Locality Guide
+                        Living in {name} Bangalore: The Ultimate 2026 Locality Guide
                     </h2>
                     <p className="mt-3">
-                        Choosing where to live in Bangalore can be a daunting decision, but a <strong className="text-ink font-semibold">PG in ${name}</strong> offers one of the most strategic residential bases in the entire city. Known for its proximity to key tech corridors, rapid infrastructural development, and rich social fabric, ${name} has transitioned from a quiet suburb into a massive urban center. It is now home to thousands of software developers, product managers, early-stage startup founders, and students who value a short daily commute and a highly active lifestyle. In this guide, we dive deep into connectivity, local tech corridors, metro extensions, educational institutions, dining choices, and rent trends to help you shortlist the perfect stay on makemystay.ai.
+                        Choosing where to live in Bangalore can be a daunting decision, but a <strong className="text-ink font-semibold">PG in {name}</strong> offers one of the most strategic residential bases in the entire city. Known for its proximity to key tech corridors, rapid infrastructural development, and rich social fabric, {name} has transitioned from a quiet suburb into a massive urban center. It is now home to thousands of software developers, product managers, early-stage startup founders, and students who value a short daily commute and a highly active lifestyle. In this guide, we dive deep into connectivity, local tech corridors, metro extensions, educational institutions, dining choices, and rent trends to help you shortlist the perfect stay on makemystay.ai.
                     </p>
                 </div>
             </div>
@@ -94,10 +94,10 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
             <div className="space-y-8">
                 <div>
                     <h3 className="text-lg md:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
-                        <MapPin className="h-5 w-5 text-brand-red" /> 1. Introduction to ${name}
+                        <MapPin className="h-5 w-5 text-brand-red" /> 1. Introduction to {name}
                     </h3>
                     <p className="mt-2">
-                        ${name} is strategically positioned within Bangalore's eastern and southern corridors, serving as a primary residential focal point for individuals seeking close proximity to tech corridors. Historically, the area was characterised by independent villas and agricultural land, but the IT boom turned it into a highly sought-after destination. Today, it hosts a blend of premium high-rises, commercial retail hubs, tree-lined layouts, and managed PG properties. The social atmosphere is lively, attracting a young and diverse demographic from all parts of India, creating a welcoming and cosmopolitan neighborhood.
+                        {name} is strategically positioned within Bangalore&apos;s eastern and southern corridors, serving as a primary residential focal point for individuals seeking close proximity to tech corridors. Historically, the area was characterised by independent villas and agricultural land, but the IT boom turned it into a highly sought-after destination. Today, it hosts a blend of premium high-rises, commercial retail hubs, tree-lined layouts, and managed PG properties. The social atmosphere is lively, attracting a young and diverse demographic from all parts of India, creating a welcoming and cosmopolitan neighborhood.
                     </p>
                 </div>
 
@@ -106,7 +106,7 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
                         <Bus className="h-5 w-5 text-brand-red" /> 2. Connectivity &amp; Arterial Networks
                     </h3>
                     <p className="mt-2">
-                        Connectivity is a key strength for anyone choosing a <strong className="text-slate-800 font-semibold">house for rent in Bangalore</strong> here. ${name} is served by major arterial roads such as the Outer Ring Road (ORR), Sarjapur Road, and Old Airport Road. These roads provide direct transit lines to other key areas like Whitefield, HSR Layout, Koramangala, and Indiranagar. For residents, this means access to private cabs, auto-rickshaws, and extensive BMTC bus networks operating throughout the day. Navigating the city is straightforward, even during peak traffic hours, thanks to the multiple alternative routes available.
+                        Connectivity is a key strength for anyone choosing a <strong className="text-slate-800 font-semibold">house for rent in Bangalore</strong> here. {name} is served by major arterial roads such as the Outer Ring Road (ORR), Sarjapur Road, and Old Airport Road. These roads provide direct transit lines to other key areas like Whitefield, HSR Layout, Koramangala, and Indiranagar. For residents, this means access to private cabs, auto-rickshaws, and extensive BMTC bus networks operating throughout the day. Navigating the city is straightforward, even during peak traffic hours, thanks to the multiple alternative routes available.
                     </p>
                 </div>
 
@@ -115,7 +115,7 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
                         <Train className="h-5 w-5 text-brand-red" /> 3. Metro Access &amp; Future Transit
                     </h3>
                     <p className="mt-2">
-                        ${metro} The presence of the Purple Line metro station has significantly improved public transport options, allowing residents to bypass road traffic and reach central districts like MG Road, Indiranagar, and Majestic in under 30 minutes. Furthermore, the construction of the upcoming Blue Line along the Outer Ring Road will introduce dedicated stations near major business parks, offering an efficient commute option for professionals working in Electronic City, Silk Board, and Hebbal.
+                        {metro} The presence of the Purple Line metro station has significantly improved public transport options, allowing residents to bypass road traffic and reach central districts like MG Road, Indiranagar, and Majestic in under 30 minutes. Furthermore, the construction of the upcoming Blue Line along the Outer Ring Road will introduce dedicated stations near major business parks, offering an efficient commute option for professionals working in Electronic City, Silk Board, and Hebbal.
                     </p>
                 </div>
 
@@ -124,9 +124,17 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
                         <Building2 className="h-5 w-5 text-brand-red" /> 4. Nearby IT Parks &amp; Corporate Corridors
                     </h3>
                     <p className="mt-2">
-                        Choosing a <strong className="text-slate-800 font-semibold">PG in ${name}</strong> keeps you close to Bangalore's primary employment hubs. Leading IT parks located nearby include:
-                        ${offices.split(',').map((p, idx) => `- **${p.trim()}**: A major workspace hosting global technology offices, consulting firms, and engineering campuses just minutes away.`).join('\n')}
-                        Having these tech parks nearby allows residents to walk or use brief shuttle services, saving hours of daily travel time.
+                        Choosing a <strong className="text-slate-800 font-semibold">PG in {name}</strong> keeps you close to Bangalore&apos;s primary employment hubs. Leading IT parks located nearby include:
+                    </p>
+                    <ul className="mt-2 list-disc pl-5 space-y-1">
+                        {offices.split(',').map((p) => (
+                            <li key={p.trim()}>
+                                <strong className="text-slate-800 font-semibold">{p.trim()}</strong>: A major workspace hosting global technology offices, consulting firms, and engineering campuses nearby.
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="mt-2">
+                        Having these tech parks nearby allows residents to reduce daily travel time.
                     </p>
                 </div>
 
@@ -144,7 +152,7 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
                         <HeartPulse className="h-5 w-5 text-brand-red" /> 6. Hospitals &amp; Healthcare Facilities
                     </h3>
                     <p className="mt-2">
-                        Medical facilities in ${name} are highly developed, featuring super-specialty hospitals, multi-specialty clinics, and round-the-clock pharmacies. Prominent healthcare brands in the area provide reliable emergency services, specialty consultation departments, and routine outpatient checkups, ensuring medical assistance is always close by.
+                        Medical facilities in {name} are highly developed, featuring super-specialty hospitals, multi-specialty clinics, and round-the-clock pharmacies. Prominent healthcare brands in the area provide reliable emergency services, specialty consultation departments, and routine outpatient checkups, ensuring medical assistance is always close by.
                     </p>
                 </div>
 
@@ -162,7 +170,7 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
                         <ShoppingBag className="h-5 w-5 text-brand-red" /> 8. Shopping Centers, Malls &amp; Entertainment
                     </h3>
                     <p className="mt-2">
-                        For shopping and entertainment, ${name} is well-equipped with modern retail outlets, supermarkets, hypermarkets, and shopping malls. From daily groceries to fashion apparel and electronics, everything you need is available within a short walk or drive. Popular malls feature multiplex theaters, gaming zones, and extensive food courts, offering great options for weekend relaxation.
+                        For shopping and entertainment, {name} is well-equipped with modern retail outlets, supermarkets, hypermarkets, and shopping malls. From daily groceries to fashion apparel and electronics, everything you need is available within a short walk or drive. Popular malls feature multiplex theaters, gaming zones, and extensive food courts, offering great options for weekend relaxation.
                     </p>
                 </div>
 
@@ -171,7 +179,7 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
                         <Banknote className="h-5 w-5 text-brand-red" /> 9. Average Rent &amp; Cost of Living
                     </h3>
                     <p className="mt-2">
-                        Rent rates in ${name} vary depending on the accommodation type, proximity to main roads, and the range of amenities included. Shared PG rooms generally range from **${sharedRent}** per month, while private single occupancy rooms in managed co-living spaces are typically around **${singleRent}**. Furnished apartments, such as 1 BHK and 2 BHK flats, are also available for those who prefer more independent living setups.
+                        Rent rates in {name} vary depending on the accommodation type, proximity to main roads, and the range of amenities included. Shared PG rooms generally range from <strong className="text-slate-800 font-semibold">{sharedRent}</strong> per month, while private single occupancy rooms in managed co-living spaces are typically around <strong className="text-slate-800 font-semibold">{singleRent}</strong>. Furnished apartments, such as 1 BHK and 2 BHK flats, are also available for those who prefer more independent living setups.
                     </p>
                 </div>
 
@@ -180,19 +188,21 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
                         <Home className="h-5 w-5 text-brand-red" /> 10. Popular Property Types &amp; Inclusions
                     </h3>
                     <p className="mt-2">
-                        The real estate market in ${name} offers several options:
-                        - **Managed Co-Living Spaces**: Perfect for single professionals who want fully-managed stays with WiFi, food, and housekeeping.
-                        - **Independent 1 BHK / 2 BHK Flats**: Ideal for small families or groups of friends who want more privacy and independence.
-                        - **Fully Furnished Studio Apartments**: Designed for students or professionals seeking compact, self-contained units with modern fittings.
+                        The real estate market in {name} offers several options:
                     </p>
+                    <ul className="mt-2 list-disc pl-5 space-y-1">
+                        <li><strong className="text-slate-800 font-semibold">Managed Co-Living Spaces</strong>: Perfect for single professionals who want fully-managed stays with WiFi, food, and housekeeping.</li>
+                        <li><strong className="text-slate-800 font-semibold">Independent 1 BHK / 2 BHK Flats</strong>: Ideal for small families or groups of friends who want more privacy and independence.</li>
+                        <li><strong className="text-slate-800 font-semibold">Fully Furnished Studio Apartments</strong>: Designed for students or professionals seeking compact, self-contained units with modern fittings.</li>
+                    </ul>
                 </div>
 
                 <div>
                     <h3 className="text-lg md:text-xl font-bold text-slate-900 tracking-tight">
-                        11. Who Should Live in ${name}?
+                        11. Who Should Live in {name}?
                     </h3>
                     <p className="mt-2">
-                        ${name} is best suited for working professionals employed in the nearby IT corridors who want to reduce their daily commute time. It is also an excellent option for students attending local colleges who want safe, managed housing with reliable meal services. Additionally, families value the area for its parks, quiet lanes, reputed schools, and comprehensive shopping choices.
+                        {name} is best suited for working professionals employed in the nearby IT corridors who want to reduce their daily commute time. It is also an excellent option for students attending local colleges who want safe, managed housing with reliable meal services. Additionally, families value the area for its parks, quiet lanes, reputed schools, and comprehensive shopping choices.
                     </p>
                 </div>
             </div>
@@ -200,7 +210,7 @@ export function PgLocationDeepContent({ name, profile }: PgLocationDeepContentPr
             {/* Why choose MakeMyStay section */}
             <div className="pt-4 border-t border-slate-100">
                 <h3 className="text-lg md:text-xl font-bold text-slate-900 tracking-tight">
-                    12. Why Choose MakeMyStay.ai in ${name}?
+                    12. Why Choose MakeMyStay.ai in {name}?
                 </h3>
                 <p className="mt-2 mb-5">
                     MakeMyStay.ai simplifies the property search by offering verified, zero-brokerage listings with high-quality photos and transparent lease agreements. We help you skip the broker calls and find rental homes, PGs, and apartments that meet your exact criteria.

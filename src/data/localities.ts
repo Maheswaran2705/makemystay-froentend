@@ -280,7 +280,7 @@ export const SEO_LOCALITIES: Locality[] = [
         state: 'Karnataka',
         latitude: 12.9121,
         longitude: 77.6446,
-        nearbyLocalities: ['koramangala', 'bellandur', 'sarjapur-road', 'electronic-city'],
+        nearbyLocalities: ['koramangala', 'bellandur', 'sarjapur-road', 'electronic-city', 'bommanahalli'],
         nearbyTechParks: ['ecospace', 'rmz-ecoworld', 'embassy-techvillage'],
         nearbyMetroStations: ['hsr-layout-metro', 'central-silk-board-metro', 'ibbalur-metro'],
         nearbyHospitals: [
@@ -323,7 +323,7 @@ export const SEO_LOCALITIES: Locality[] = [
         state: 'Karnataka',
         latitude: 12.9352,
         longitude: 77.6245,
-        nearbyLocalities: ['hsr-layout', 'bellandur', 'electronic-city'],
+        nearbyLocalities: ['hsr-layout', 'bellandur', 'electronic-city', 'bommanahalli'],
         nearbyTechParks: ['embassy-techvillage', 'ecospace'],
         nearbyMetroStations: ['koramangala-metro', 'central-silk-board-metro'],
         nearbyHospitals: ['st-johns-medical-college-hospital', 'narayana-multispeciality-hsr'],
@@ -456,7 +456,7 @@ export const SEO_LOCALITIES: Locality[] = [
         state: 'Karnataka',
         latitude: 12.8452,
         longitude: 77.6602,
-        nearbyLocalities: ['hsr-layout', 'koramangala', 'sarjapur-road'],
+        nearbyLocalities: ['hsr-layout', 'koramangala', 'sarjapur-road', 'bommanahalli'],
         nearbyTechParks: ['electronic-city-phase-1'],
         nearbyMetroStations: ['electronic-city-metro', 'hsr-layout-metro'],
         nearbyHospitals: ['kauvery-hospital-electronic-city', 'narayana-health-city-electronic-city'],
@@ -689,6 +689,50 @@ export const SEO_LOCALITIES: Locality[] = [
         },
         description:
             'Hoodi is a thriving residential and industrial hub on Whitefield Main Road, home to Hoodi Metro Station and several corporate office parks. It offers seamless connectivity between KR Puram, Mahadevapura, and ITPL.'
+    },
+    {
+        id: 'loc-bommanahalli',
+        slug: 'bommanahalli',
+        name: 'Bommanahalli',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        latitude: 12.9030,
+        longitude: 77.6240,
+        nearbyLocalities: ['hsr-layout', 'electronic-city', 'koramangala', 'sarjapur-road'],
+        nearbyTechParks: ['electronic-city-phase-1', 'ecospace'],
+        nearbyMetroStations: ['bommanahalli-metro', 'hsr-layout-metro', 'electronic-city-metro'],
+        nearbyHospitals: [
+            'narayana-multispeciality-hsr',
+            'st-johns-medical-college-hospital',
+            'narayana-health-city-electronic-city'
+        ],
+        nearbyColleges: ['oxford-college-hsr', 'pes-university-ecity', 'nift-bangalore'],
+        nearbyCompanies: ['bosch-india', 'infosys', 'wipro', 'flipkart'],
+        keywords: {
+            primary: 'PG in Bommanahalli',
+            secondary: [
+                'PG for rent in Bommanahalli',
+                'Boys PG in Bommanahalli',
+                'Girls PG in Bommanahalli',
+                'Paying guest accommodation in Bommanahalli',
+                'PG in Bommanahalli Bangalore'
+            ],
+            longTail: [
+                'verified PG in Bommanahalli near Bommanahalli Metro Station',
+                'boys PG in Bommanahalli near Hosur Road and Roopena Agrahara',
+                'girls PG in Bommanahalli near Hosapalya and HSR Layout',
+                'coliving PG in Bommanahalli near Electronic City corridor'
+            ],
+            commercial: [
+                'PG in Bommanahalli',
+                'Coliving Bommanahalli',
+                'Boys PG Bommanahalli',
+                'Girls PG Bommanahalli',
+                'PG near Bommanahalli Metro'
+            ]
+        },
+        description:
+            'Bommanahalli is a well-connected residential and commercial locality in South Bangalore along Hosur Road (NH 44), positioned between Silk Board Junction and Electronic City. Served by Bommanahalli Metro Station on the Namma Metro Yellow Line, residential pockets such as Roopena Agrahara, Hosapalya, and Hongasandra offer practical paying guest accommodation for students and working professionals.'
     }
 ];
 

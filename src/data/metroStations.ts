@@ -219,6 +219,17 @@ export const METRO_STATIONS: MetroStation[] = [
         keywords: ['PG near Kadubeesanahalli metro', 'Embassy TechVillage metro PG', 'Kadubeesanahalli ORR metro PG']
     },
     {
+        id: 'metro-bommanahalli',
+        slug: 'bommanahalli-metro',
+        name: 'Bommanahalli Metro Station',
+        line: 'Yellow',
+        locality: 'bommanahalli',
+        coordinates: { latitude: 12.9006, longitude: 77.6247 },
+        isOperational: true,
+        description: 'Elevated Namma Metro Yellow Line station on Hosur Road (NH 44) serving Bommanahalli, Roopena Agrahara, Hosapalya, and Hongasandra.',
+        keywords: ['PG near Bommanahalli metro station', 'Yellow line metro PG Bommanahalli', 'PG near Hosur Road metro']
+    },
+    {
         id: 'metro-marathahalli',
         slug: 'marathahalli-metro',
         name: 'Marathahalli Metro Station',

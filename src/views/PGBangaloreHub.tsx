@@ -92,7 +92,13 @@ export default function PGBangaloreHub({
         [hubListingsForSeo]
     );
 
-    const topSlugs = PG_LOCATIONS.slice(0, 16);
+    const topSlugs = useMemo(() => {
+        const base = PG_LOCATIONS.slice(0, 16);
+        const bommanahalli = PG_LOCATIONS.find((l) => l.slug === 'bommanahalli');
+        return bommanahalli && !base.some((l) => l.slug === 'bommanahalli')
+            ? [...base, bommanahalli]
+            : base;
+    }, []);
 
     return (
         <div className="min-h-screen bg-page text-ink font-sans flex flex-col">

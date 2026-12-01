@@ -108,6 +108,7 @@ export function HomeBelowFold({
                                 { label: 'Boys PG in KR Puram', to: '/pg-for-boys-in-kr-puram' },
                                 { label: 'Boys PG in Thanisandra', to: '/pg-for-boys-in-thanisandra' },
                                 { label: 'Boys PG in Manyata Tech Park', to: '/pg-for-boys-in-manyata-tech-park' },
+                                { label: 'Boys PG in Bommanahalli', to: '/pg-for-boys-in-bommanahalli' },
                             ].map((item) => (
                                 <li key={item.to}>
                                     <Link to={item.to} className="hover:text-brand-red hover:underline">
@@ -131,6 +132,7 @@ export function HomeBelowFold({
                                 { label: 'Girls PG in Thanisandra', to: '/pg-for-girls-in-thanisandra' },
                                 { label: 'Girls PG in Yeshwanthpur', to: '/pg-for-girls-in-yeshwanthpur' },
                                 { label: 'Girls PG in Rajajinagar', to: '/pg-for-girls-in-rajajinagar' },
+                                { label: 'Girls PG in Bommanahalli', to: '/pg-for-girls-in-bommanahalli' },
                             ].map((item) => (
                                 <li key={item.to}>
                                     <Link to={item.to} className="hover:text-brand-red hover:underline">
