@@ -285,6 +285,30 @@ export const PG_LOCALITY_DEEP_PROFILES: PgLocalityDeepProfile[] = [
         extraFaqs: [],
         comparisons: [],
     },
+    {
+        slug: 'bommanahalli',
+        name: 'Bommanahalli',
+        quickAnswer:
+            'Bommanahalli is a South Bangalore residential and commercial hub along Hosur Road (NH 44), served by Bommanahalli Metro Station on the Namma Metro Yellow Line. Residential pockets like Roopena Agrahara, Hosapalya, and Hongasandra offer verified PG for rent, boys PG, girls PG, and coliving stays near HSR Layout and Electronic City.',
+        rent: { shared: 'See live listings', single: 'See live listings' },
+        metro: 'Bommanahalli Metro Station on the Namma Metro Yellow Line along Hosur Road (NH 44).',
+        commute: 'Direct road access along Hosur Road (NH 44) toward Electronic City, Silk Board Junction, HSR Layout, BTM Layout, and Koramangala.',
+        nearbyOffices: ['AMR Tech Park (Hongasandra)', 'Electronic City corridor', 'HSR Layout & ORR workplaces'],
+        nearbyColleges: ['The Oxford College of Engineering', 'NIFT Bangalore (HSR Layout)', 'PES University (EC Campus)'],
+        bestStreets: ['Roopena Agrahara', 'Hosapalya', 'Hongasandra'],
+        safety: 'Verify property-level CCTV, access control, and house rules on each listing before scheduling a visit.',
+        foodNightlife: 'Local eateries, supermarkets, and daily-needs stores along Bommanahalli Main Road, Roopena Agrahara, and Hosapalya.',
+        internet: 'Check individual listing details on MakeMyStay.ai for WiFi, power backup, and meal inclusions.',
+        idealFor: {
+            students: 'Students attending The Oxford Educational Institutions and nearby South Bangalore colleges.',
+            professionals: 'Working professionals commuting to Electronic City, AMR Tech Park, HSR Layout, or Outer Ring Road.',
+        },
+        entities: ['Hosur Road', 'Bommanahalli Metro Station', 'Roopena Agrahara', 'Hosapalya', 'Hongasandra'],
+        nearbySlugs: ['hsr-layout', 'btm', 'electronic-city', 'hosur-road'],
+        genderPaths: true,
+        extraFaqs: [],
+        comparisons: [],
+    },
 ];
 
 const PROFILE_BY_SLUG = new Map(PG_LOCALITY_DEEP_PROFILES.map((p) => [p.slug, p]));

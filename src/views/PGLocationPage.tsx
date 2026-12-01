@@ -1,6 +1,5 @@
 'use server';
 
-import { BreadcrumbSchema } from '@/components/seo/BreadcrumbSchema';
 import { FaqSection } from '@/components/seo/FaqSection';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -298,7 +297,6 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
     <div className="min-h-screen bg-page text-ink font-sans flex flex-col">
       <SEOHead {...helmet} noindex={effectiveNoindex} />
       <JsonLd data={effectiveCombinedLd} id="pg-location-ld" />
-      <BreadcrumbSchema items={effectiveBreadcrumbs} />
 
       <PlaceSchema name={name} description={profile?.description} />
       <ItemListSchema items={initialProperties.map(p => ({ url: getPropertyDetailPath(p), name: p.title }))} />

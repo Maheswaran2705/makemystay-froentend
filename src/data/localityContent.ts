@@ -218,6 +218,23 @@ export const LOCALITY_CONTENT: Record<string, LocalityContent> = {
     faq: []
 
   },
+  bommanahalli: {
+    overview: "Bommanahalli is a major residential and commercial locality in South Bangalore situated along Hosur Road (NH 44), between Silk Board Junction and Electronic City. The area includes established residential neighbourhoods such as Roopena Agrahara, Hosapalya, Hongasandra, and Begur Road pockets, making it a practical choice for paying guest accommodation in Bommanahalli. With direct road connectivity to HSR Layout, BTM Layout, Koramangala, and Electronic City, both students and working professionals look for PG for rent in Bommanahalli to stay close to South Bangalore workplaces and campuses.",
+    rentTrends: "Monthly rent for a PG in Bommanahalli depends on occupancy type (single, double, or triple sharing), room size, and included services. Check the live verified listings above on MakeMyStay.ai to compare current monthly pricing, deposit terms, and room availability for boys PG, girls PG, and coliving options.",
+    metroConnectivity: "Bommanahalli is served by Bommanahalli Metro Station on the Namma Metro Yellow Line (RV Road to Bommasandra corridor) along Hosur Road, connecting commuters toward Silk Board, Jayadeva, and Electronic City alongside BMTC bus routes on Hosur Road (NH 44).",
+    safety: "Main residential pockets across Roopena Agrahara, Hosapalya, and Hongasandra remain active through the day due to local markets and Hosur Road transit. Tenants evaluating boys PG or girls PG in Bommanahalli should verify property-level security features such as CCTV, access control, and house rules on each listing before booking.",
+    nearbyITParks: "Bommanahalli offers direct corridor access along Hosur Road (NH 44) to Electronic City employment hubs, AMR Tech Park in Hongasandra, and workplaces across HSR Layout, Koramangala, and the Outer Ring Road (Bellandur) belt.",
+    nearbyColleges: "Students staying in Bommanahalli have convenient access to The Oxford College of Engineering and The Oxford Educational Institutions in the Bommanahalli / HSR Layout border area, as well as colleges along Hosur Road and Electronic City such as PES University (EC Campus) and NIFT Bangalore in HSR Layout.",
+    foodAndLifestyle: "Local commercial stretches along Bommanahalli Main Road, Roopena Agrahara, and Hosapalya feature supermarkets, pharmacies, clinics, bakeries, and South and North Indian eateries, with broader dining and retail options nearby in HSR Layout and BTM Layout.",
+    whoShouldStayHere: "Bommanahalli suits working professionals commuting along Hosur Road toward Electronic City, HSR Layout, or Outer Ring Road, as well as college students attending nearby institutions who want well-connected paying guest accommodation.",
+    prosAndCons: "Pros: Direct position on Hosur Road (NH 44), Bommanahalli Metro Station on the Yellow Line, and established residential lanes in Roopena Agrahara, Hosapalya, and Hongasandra. Cons: Hosur Road and Silk Board approaches experience heavy peak-hour road traffic.",
+    faq: [
+      { q: "Where is Bommanahalli located in Bangalore?", a: "Bommanahalli is in South Bangalore along Hosur Road (NH 44), positioned between Silk Board Junction and Electronic City, adjacent to HSR Layout and BTM Layout." },
+      { q: "Which metro line serves Bommanahalli?", a: "Bommanahalli Metro Station is on the Namma Metro Yellow Line along Hosur Road, linking the locality with Silk Board and Electronic City." },
+      { q: "Which residential pockets in Bommanahalli are popular for PGs?", a: "Roopena Agrahara, Hosapalya, and Hongasandra are among the primary residential areas where PGs and coliving stays are located." },
+      { q: "Are separate boys PG and girls PG options available in Bommanahalli?", a: "Yes, MakeMyStay.ai lists dedicated boys PG, girls PG, and coliving accommodations in Bommanahalli. You can filter listings by gender and check verified details on each property page." }
+    ],
+  },
 };
 
 export default LOCALITY_CONTENT;
