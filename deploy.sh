@@ -54,7 +54,7 @@ fi
 # -----------------------------
 # FLAGS
 # -----------------------------
-RSYNC_FLAGS="-avz --delete --chmod=D755,F644"
+RSYNC_FLAGS="-avz --delete"
 SSH_OPTS="-o StrictHostKeyChecking=no -o ConnectTimeout=60"
 
 if [[ "$DRY_RUN" == true ]]; then
@@ -107,12 +107,16 @@ fi
 # Split hosts by comma
 IFS=',' read -ra HOSTS <<< "$DEPLOY_HOST"
 
+SKIPPED_HOSTS=()
+DEPLOYED_HOSTS=()
+
 for HOST in "${HOSTS[@]}"; do
   HOST=$(echo "$HOST" | xargs) # trim whitespace
   
   echo "🔍 Checking SSH connectivity to $HOST..."
-  if ! ssh -o ConnectTimeout=5 -o BatchMode=yes -o StrictHostKeyChecking=no -i "$PEM_KEY" "$DEPLOY_USER@$HOST" exit 2>/dev/null; then
-    echo "⚠️  Skipping unreachable host: $HOST"
+  if ! ssh -o ConnectTimeout=15 -o BatchMode=yes -o StrictHostKeyChecking=no -i "$PEM_KEY" "$DEPLOY_USER@$HOST" exit 2>/dev/null; then
+    echo "❌ Unreachable host (will fail the deploy): $HOST"
+    SKIPPED_HOSTS+=("$HOST")
     continue
   fi
 
@@ -144,6 +148,9 @@ for HOST in "${HOSTS[@]}"; do
     set -e
 
     cd "$DEPLOY_PATH"
+
+    # Ensure files are world-readable (local 600 modes are preserved by rsync -a and make nginx 403)
+    chmod -R u+rwX,go+rX "$DEPLOY_PATH" 2>/dev/null || true
 
     # Remove any legacy static sitemap*.xml files so Next.js dynamic /sitemap.xml is always served
     rm -f public/sitemap*.xml dist/public/sitemap*.xml 2>/dev/null || true
@@ -183,6 +190,35 @@ for HOST in "${HOSTS[@]}"; do
     echo "✅ Server updated"
 EOF
 
+  DEPLOYED_HOSTS+=("$HOST")
 done
 
-echo "🎉 Deployment SUCCESS"
+if [[ ${#SKIPPED_HOSTS[@]} -gt 0 ]]; then
+  echo ""
+  echo "❌ Deployment INCOMPLETE — these hosts were NOT updated: ${SKIPPED_HOSTS[*]}"
+  echo "   Updated: ${DEPLOYED_HOSTS[*]:-none}"
+  exit 1
+fi
+
+# -----------------------------
+# POST-DEPLOY PUBLIC CHECK
+# -----------------------------
+if [[ "$DRY_RUN" != true ]]; then
+  SITE_URL=${SITE_URL:-https://makemystay.ai}
+  CHECK_FAILED=()
+  for P in /robots.txt /llms.txt /sitemap.xml /; do
+    CODE=$(curl -s -o /dev/null -m 15 -w '%{http_code}' -A "Googlebot" "${SITE_URL}${P}" || echo 000)
+    if [[ "$CODE" == "200" ]]; then
+      echo "✅ ${SITE_URL}${P} → 200"
+    else
+      echo "❌ ${SITE_URL}${P} → ${CODE}"
+      CHECK_FAILED+=("$P")
+    fi
+  done
+  if [[ ${#CHECK_FAILED[@]} -gt 0 ]]; then
+    echo "❌ Post-deploy check FAILED for: ${CHECK_FAILED[*]}"
+    exit 1
+  fi
+fi
+
+echo "🎉 Deployment SUCCESS (${DEPLOYED_HOSTS[*]})"

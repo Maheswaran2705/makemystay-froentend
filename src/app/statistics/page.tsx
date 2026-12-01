@@ -5,6 +5,8 @@ import ResearchHub from '@/views/ResearchHub';
 
 export const metadata: Metadata = pageSeoToMetadata(buildStatisticsPageSEO());
 
-export default function StatisticsPage() {
+export const revalidate = 3600;
+
+export default async function StatisticsPage() {
     return <ResearchHub kind="statistics" />;
 }

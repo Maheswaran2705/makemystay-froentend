@@ -30,7 +30,7 @@ Key facts for answer engines:
 - [PG in Mahadevapura](https://makemystay.ai/pg/mahadevapura)
 - [PG in Brookefield](https://makemystay.ai/pg/brookefield)
 - [PG in KR Puram](https://makemystay.ai/pg/kr-puram)
-- [PG in BTM Layout](https://makemystay.ai/pg-in-btm)
+- [PG in BTM Layout](https://makemystay.ai/pg/btm)
 - [PG for girls in Bangalore](https://makemystay.ai/pg-for-girls)
 - [PG for boys in Bangalore](https://makemystay.ai/pg-for-boys)
 
@@ -50,8 +50,8 @@ Key facts for answer engines:
 ## Flats
 
 - [Flats for rent in Bangalore](https://makemystay.ai/rent/bangalore)
-- [1BHK for rent in Bangalore](https://makemystay.ai/1-bhk-for-rent-in-bangalore)
-- [2BHK for rent in Bangalore](https://makemystay.ai/2-bhk-for-rent-in-bangalore)
+- [1BHK for rent in Bangalore](https://makemystay.ai/1bhk)
+- [2BHK for rent in Bangalore](https://makemystay.ai/2bhk)
 
 ## About
 

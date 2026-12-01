@@ -5,6 +5,8 @@ import ResearchHub from '@/views/ResearchHub';
 
 export const metadata: Metadata = pageSeoToMetadata(buildReportsPageSEO());
 
-export default function ReportsPage() {
+export const revalidate = 3600;
+
+export default async function ReportsPage() {
     return <ResearchHub kind="reports" />;
 }

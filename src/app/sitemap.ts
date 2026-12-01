@@ -173,7 +173,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 6. Blog posts
     add('/blog', 'weekly', 0.8);
     for (const post of BLOG_POSTS) {
-        if (post.slug) add(`/blog/${post.slug}`, 'monthly', 0.8, post.updatedAt);
+        // A post never edited was last modified when it was published
+        if (post.slug) add(`/blog/${post.slug}`, 'monthly', 0.8, post.updatedAt ?? post.publishedAt);
     }
 
     // 7. Static informational pages

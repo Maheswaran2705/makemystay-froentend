@@ -13,9 +13,31 @@ import { DEFAULT_OG_IMAGE } from '@/lib/siteConfig';
 import type { PgLocalityStats } from '@/lib/listingInventoryStats';
 
 const MAX_DESCRIPTION_LENGTH = 160;
+/** Descriptions are filled up to this length; Google shows roughly 150-160 characters. */
+const TARGET_DESCRIPTION_LENGTH = 155;
+/** Keep titles within what Google typically displays before truncating. */
+const MAX_TITLE_LENGTH = 60;
 
 function inr(n: number): string {
     return `₹${n.toLocaleString('en-IN')}`;
+}
+
+/** Compact rupee amount for tight descriptions: 5500 -> "₹5.5K", 7000 -> "₹7K". */
+function inrShort(n: number): string {
+    if (n < 1000) return `₹${n}`;
+    const k = Math.round((n / 1000) * 10) / 10;
+    return `₹${k}K`;
+}
+
+/** "Triple ₹5.5K, double ₹7K, single ₹11K." from live per-sharing minimum prices (only types that exist). */
+function sharingPriceSegment(stats: PgLocalityStats): string | null {
+    const parts: string[] = [];
+    if (stats.triple) parts.push(`triple ${inrShort(stats.triple.min)}`);
+    if (stats.double) parts.push(`double ${inrShort(stats.double.min)}`);
+    if (stats.single) parts.push(`single ${inrShort(stats.single.min)}`);
+    if (parts.length < 2) return null; // a single price just repeats the "from" price in the lead
+    const text = parts.join(', ');
+    return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
 /**
@@ -32,19 +54,36 @@ export function buildLocalityTitleAndDescription(
     const hasPrice = !!stats && stats.minPrice != null;
 
     // Brand suffix (" | MakeMyStay") is appended by buildPageSEO.
-    const title = hasPrice
+    // Lead with the live listing count + lowest price (both come from real inventory, so never stale).
+    const fallbackTitle = hasPrice
         ? `PG in ${name} Bangalore from ${inr(stats!.minPrice!)} – Verified`
         : `PG in ${name}, Bangalore – Verified, Zero Brokerage`;
+    const richTitle =
+        hasPrice && hasCount
+            ? `PG in ${name} Bangalore – ${stats!.count} Verified from ${inr(stats!.minPrice!)}`
+            : null;
+    const title = richTitle && richTitle.length <= MAX_TITLE_LENGTH ? richTitle : fallbackTitle;
 
     const lead = hasCount
         ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''}.`
         : `Find verified PGs in ${name}, Bangalore.`;
     const cta = 'Zero brokerage – book a free site visit today.';
+
+    // Optional segments, in order of value; each is added only if it still fits.
     const rooms = stats && stats.count > 0 && !stats.single ? 'Shared rooms' : 'Shared & private rooms';
-    const koramangalaAnchor =
-        locality.slug === 'koramangala' ? 'Christ University, St. John\'s & 5th Block' : park;
-    const withPark = koramangalaAnchor ? `${lead} ${rooms} near ${koramangalaAnchor}. ${cta}` : `${lead} ${cta}`;
-    const description = withPark.length <= MAX_DESCRIPTION_LENGTH ? withPark : `${lead} ${cta}`;
+    const landmarkAnchor =
+        locality.slug === 'koramangala' ? "Christ University, St. John's & 5th Block" : park;
+    const optional: string[] = [];
+    const sharing = stats && hasCount ? sharingPriceSegment(stats) : null;
+    if (sharing) optional.push(sharing);
+    if (landmarkAnchor) optional.push(`${rooms} near ${landmarkAnchor}.`);
+
+    const accepted: string[] = [];
+    for (const segment of optional) {
+        const next = [...accepted, segment];
+        if (`${lead} ${next.join(' ')} ${cta}`.length <= TARGET_DESCRIPTION_LENGTH) accepted.push(segment);
+    }
+    const description = [lead, ...accepted, cta].join(' ');
 
     return { title, description };
 }
