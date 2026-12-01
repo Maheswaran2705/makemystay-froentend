@@ -325,7 +325,7 @@ export const SEO_LOCALITIES: Locality[] = [
         longitude: 77.6245,
         nearbyLocalities: ['hsr-layout', 'bellandur', 'electronic-city', 'bommanahalli'],
         nearbyTechParks: ['embassy-techvillage', 'ecospace'],
-        nearbyMetroStations: ['koramangala-metro', 'central-silk-board-metro'],
+        nearbyMetroStations: ['central-silk-board-metro', 'btm-layout-metro', 'bommanahalli-metro'],
         nearbyHospitals: ['st-johns-medical-college-hospital', 'narayana-multispeciality-hsr'],
         nearbyColleges: ['st-johns-medical-college', 'christ-university-central', 'jyoti-nivas-college', 'nift-bangalore'],
         nearbyCompanies: ['bosch-india', 'flipkart', 'swiggy', 'ibm-india'],

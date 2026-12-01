@@ -67,14 +67,31 @@ export function formatSqftRange(min: number, max: number): string {
     return min === max ? `${a} sq ft` : `${a} – ${b} sq ft`;
 }
 
-/** Live PG pricing stats for a locality, computed from available listings. */
+/** Live PG pricing and amenity stats for a locality, computed from available listings. */
 export interface PgLocalityStats {
     count: number;
     minPrice: number | null;
+    maxPrice: number | null;
     single: { min: number; max: number } | null;
     double: { min: number; max: number } | null;
     triple: { min: number; max: number } | null;
+    amenityCounts: Record<string, number>;
 }
+
+const AMENITY_MATCHERS: ReadonlyArray<[string, RegExp]> = [
+    ['high-speed-wifi', /\bwi-?fi\b|\binternet\b|\bbroadband\b/i],
+    ['air-conditioning', /\ba\/?c\b|\bair[\s-]?condition/i],
+    ['attached-bathroom', /\battached\s*(bath|washroom)\b|\bgeyser\b|\bhot\s*water\b/i],
+    ['daily-housekeeping', /\bhousekeeping\b|\broom\s*clean/i],
+    ['power-backup', /\bpower\s*backup\b|\bgenerator\b|\binverter\b/i],
+    ['homely-meals', /\bfood\b|\bmeal|\bdining\b|\bbreakfast\b|\bdinner\b/i],
+    ['self-cooking-kitchen', /\bkitchen\b|\bpantry\b|\bcooking\b/i],
+    ['biometric-access', /\bbiometric\b|\bfingerprint\b|\brfid\b|\bsmart\s*access\b/i],
+    ['cctv-surveillance', /\bcctv\b|\bsecurity\b|\bguard\b/i],
+    ['laundry-service', /\blaundry\b|\bwashing\s*machine\b/i],
+    ['gym-fitness-center', /\bgym\b|\bfitness\b/i],
+    ['two-wheeler-parking', /\bparking\b|\bbike\b/i],
+];
 
 function positivePrices(values: Array<number | undefined>): number[] {
     return values.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0);
@@ -85,7 +102,7 @@ function range(values: number[]): { min: number; max: number } | null {
 }
 
 /**
- * Compute listing count, lowest starting price and per-sharing price ranges for PG listings.
+ * Compute listing count, lowest starting price, per-sharing price ranges, and amenity counts for PG listings.
  * `total` is the API's total count (may exceed `list.length` when paginated).
  */
 export function computePgLocalityStats(list: Property[], total?: number): PgLocalityStats {
@@ -93,6 +110,7 @@ export function computePgLocalityStats(list: Property[], total?: number): PgLoca
     const single: number[] = [];
     const double: number[] = [];
     const triple: number[] = [];
+    const amenityCounts: Record<string, number> = {};
     for (const p of list) {
         if (!p) continue;
         const candidates = positivePrices([p.starting_price, p.triple_price, p.double_price, p.single_price, p.private_price]);
@@ -102,12 +120,23 @@ export function computePgLocalityStats(list: Property[], total?: number): PgLoca
         single.push(...positivePrices([p.single_price, p.private_price]));
         double.push(...positivePrices([p.double_price]));
         triple.push(...positivePrices([p.triple_price]));
+
+        const featureText = Array.isArray(p.features) ? p.features.join(' | ') : '';
+        if (featureText) {
+            for (const [slug, regex] of AMENITY_MATCHERS) {
+                if (regex.test(featureText)) {
+                    amenityCounts[slug] = (amenityCounts[slug] ?? 0) + 1;
+                }
+            }
+        }
     }
     return {
         count: typeof total === 'number' && total >= list.length ? total : list.length,
         minPrice: starts.length ? Math.min(...starts) : null,
+        maxPrice: starts.length ? Math.max(...starts) : null,
         single: range(single),
         double: range(double),
         triple: range(triple),
+        amenityCounts,
     };
 }

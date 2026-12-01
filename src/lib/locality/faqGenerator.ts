@@ -14,6 +14,9 @@ import type { PgLocalityStats } from '@/lib/listingInventoryStats';
  * Generate 15 SEO-friendly FAQs dynamically from the SEO data layer.
  */
 export function generateLocalityFaqs(locality: HydratedLocality, stats?: PgLocalityStats | null): FaqItem[] {
+    if (locality.slug === 'koramangala') {
+        return generateKoramangalaFaqs(locality, stats);
+    }
     const locName = locality.name;
     const topTechPark = locality.nearbyTechParks[0]?.name || 'nearby IT parks';
     const topMetro = locality.nearbyMetroStations[0]?.name || 'the nearest Namma Metro station';
@@ -96,4 +99,86 @@ function liveRentAnswer(locName: string, stats?: PgLocalityStats | null): string
     ].filter(Boolean);
     const detail = parts.length ? ` Current rents are ${parts.join(', ')} per month.` : '';
     return `PGs in ${locName} on MakeMyStay start from ${fmt(stats.minPrice)} per month across ${stats.count} verified ${stats.count === 1 ? 'listing' : 'listings'}.${detail} Inclusions such as meals and housekeeping vary by property.`;
+}
+
+function generateKoramangalaFaqs(locality: HydratedLocality, stats?: PgLocalityStats | null): FaqItem[] {
+    const locName = locality.name;
+    const operationalMetros = locality.nearbyMetroStations
+        .filter((s) => s.isOperational)
+        .map((s) => s.name);
+    const metroLabel =
+        operationalMetros.length >= 2
+            ? `${operationalMetros[0]} and ${operationalMetros[1]}`
+            : operationalMetros[0] || 'Central Silk Board Metro Station';
+    const topHospital = locality.nearbyHospitals[0]?.name || "St. John's Medical College Hospital";
+    const topCollege = locality.nearbyColleges[0]?.name || "St. John's Medical College";
+    const companyNames = locality.nearbyCompanies.map((c) => c.name).slice(0, 3).join(', ') || 'major nearby employers';
+    const minPriceLabel = stats && stats.minPrice != null ? `₹${stats.minPrice.toLocaleString('en-IN')}` : null;
+
+    return [
+        {
+            question: `What is the average rent for a PG in ${locName}, Bangalore?`,
+            answer:
+                liveRentAnswer(locName, stats) ??
+                `Monthly rent for a PG in ${locName} varies by sharing type, block, and included services. Check the live verified listings above on ${SITE_NAME} for current pricing.`,
+        },
+        {
+            question: `Which is the nearest metro station to PGs in ${locName}?`,
+            answer: `${locName}'s blocks do not have a metro station inside the neighbourhood yet; commuters typically connect via BMTC buses, autos, or cabs toward operational Yellow Line stations such as ${metroLabel}.`,
+        },
+        {
+            question: `Which blocks in ${locName} are popular for PGs and coliving?`,
+            answer: `Residents commonly explore PGs across ${locName}'s 8 blocks, including pockets around 5th Block, 7th Block, 80 Feet Road, Sony World Signal, and Nexus Forum Mall, as well as 1st and 8th Blocks near major colleges.`,
+        },
+        {
+            question: `Which companies are located near ${locName} PGs?`,
+            answer: `${locName} offers road connectivity to startup offices across its blocks as well as workplaces such as ${companyNames} and the Inner Ring Road / Outer Ring Road corridors. Commute times vary with traffic.`,
+        },
+        {
+            question: `Do PGs in ${locName} provide meals and food options?`,
+            answer: `Many PGs in ${locName} offer meal plans or shared pantry access, while others are room-only. Meal timings, menus, and inclusions vary by property — check each listing for details.`,
+        },
+        {
+            question: `Are Wi-Fi and power backup available in ${locName} PGs?`,
+            answer: `Wi-Fi and power backup availability vary by property. Check individual ${locName} listings on ${SITE_NAME} to confirm internet, power backup, and work-from-home facilities before booking.`,
+        },
+        {
+            question: `What safety features should I check in ladies PGs in ${locName}, Bangalore?`,
+            answer: `Security amenities such as CCTV, access control, visitor policies, and on-site staff vary by property. Review the listed amenities on each ladies PG page and verify them during a site visit.`,
+        },
+        {
+            question: `Are single rooms and shared rooms available in ${locName} PGs?`,
+            answer: `Yes, ${locName} offers both shared and private room options across owner-run PGs and coliving stays. Exact room types and attachments vary by property — check each listing for current availability.`,
+        },
+        {
+            question: `How is the commute from ${locName} to other Bangalore hubs?`,
+            answer: `${locName} connects to HSR Layout, BTM Layout, Indiranagar, and Inner Ring Road via 80 Feet Road, 100 Feet Road, and Hosur Road. Actual travel times depend on peak-hour traffic.`,
+        },
+        {
+            question: `Is two-wheeler or car parking available in ${locName} PGs?`,
+            answer: `Parking availability varies by building in ${locName}, especially for four-wheelers. Check individual property details on ${SITE_NAME} to confirm two-wheeler or car parking.`,
+        },
+        {
+            question: `Can students studying at ${topCollege} or Christ University find PG stays in ${locName}?`,
+            answer: minPriceLabel
+                ? `Yes. Students attending ${topCollege}, Christ University, and Jyoti Nivas College can browse verified PGs in ${locName} starting from ${minPriceLabel} per month on ${SITE_NAME}. Sharing types and meal inclusions vary by property.`
+                : `Yes. Students attending ${topCollege}, Christ University, and Jyoti Nivas College can browse verified PGs in ${locName} on ${SITE_NAME}. Check each listing for current rent, sharing options, and meal inclusions.`,
+        },
+        {
+            question: `What are the nearby hospitals around ${locName}?`,
+            answer: `Residents in ${locName} have access to nearby healthcare facilities including ${topHospital} along with local clinics and pharmacies across the blocks.`,
+        },
+        {
+            question: `Is there any brokerage fee to book a PG in ${locName} on MakeMyStay?`,
+            answer: `No. ${SITE_NAME} lists verified PGs with zero brokerage so you can compare photos, check pricing, and schedule visits directly.`,
+        },
+        {
+            question: `What are the notice period and lock-in terms for PGs in ${locName}?`,
+            answer: `Notice periods, security deposits, and lock-in terms vary by PG operator and building. Confirm the exact agreement terms on the listing or during your property visit.`,
+        },
+        {
+            question: `Why is ${locName} popular among students and working professionals?`,
+            answer: `${locName} combines central South-East Bangalore access, proximity to Christ University and ${topCollege}, active commercial stretches around 5th Block and Nexus Forum Mall, and a wide mix of PGs and coliving stays.`,
+        },
+    ];
 }

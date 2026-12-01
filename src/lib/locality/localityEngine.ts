@@ -98,7 +98,7 @@ export function generateLocalitySeoProfile(localitySlug: string, stats?: PgLocal
     const quickAnswer = generateLocalityQuickAnswer(locality, stats);
     const aboutArea = generateLocalityAbout(locality);
     const rentalGuide = generateLocalityRentalGuide(locality, stats);
-    const topAmenities = generateLocalityAmenities(locality);
+    const topAmenities = generateLocalityAmenities(locality, stats);
     const whoShouldStay = generateWhoShouldStay(locality);
     const reviewsSummary = generateReviewsSummary(locality);
 

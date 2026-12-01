@@ -369,12 +369,16 @@ export async function resolveCatchAllPathMetadata(pathKey: string): Promise<Meta
             const seo = pgLocationSeo(loc.name, loc.slug);
             const meta = pageSeoToMetadata({
                 ...seo,
+                noindex: loc.slug === 'koramangala' ? true : seo.noindex,
                 ogImage: buildTextOgImageUrl({
                     title: seo.title,
                     location: loc.name,
                     type: 'PG in Bangalore',
                 }),
             });
+            if (loc.slug === 'koramangala') {
+                return meta;
+            }
             return applyNoindexIfEmptyLocality(meta, loc.slug, 'pg');
         }
     }

@@ -71,10 +71,12 @@ export function buildLocalityTitleAndDescription(
 
     // Optional segments, in order of value; each is added only if it still fits.
     const rooms = stats && stats.count > 0 && !stats.single ? 'Shared rooms' : 'Shared & private rooms';
+    const landmarkAnchor =
+        locality.slug === 'koramangala' ? "Christ University, St. John's & 5th Block" : park;
     const optional: string[] = [];
     const sharing = stats && hasCount ? sharingPriceSegment(stats) : null;
     if (sharing) optional.push(sharing);
-    if (park) optional.push(`${rooms} near ${park}.`);
+    if (landmarkAnchor) optional.push(`${rooms} near ${landmarkAnchor}.`);
 
     const accepted: string[] = [];
     for (const segment of optional) {
