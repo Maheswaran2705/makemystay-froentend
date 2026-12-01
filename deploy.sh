@@ -54,7 +54,7 @@ fi
 # -----------------------------
 # FLAGS
 # -----------------------------
-RSYNC_FLAGS="-avz --delete"
+RSYNC_FLAGS="-avz --delete --chmod=D755,F644"
 SSH_OPTS="-o StrictHostKeyChecking=no -o ConnectTimeout=60"
 
 if [[ "$DRY_RUN" == true ]]; then
