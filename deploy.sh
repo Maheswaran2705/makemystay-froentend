@@ -107,12 +107,16 @@ fi
 # Split hosts by comma
 IFS=',' read -ra HOSTS <<< "$DEPLOY_HOST"
 
+SKIPPED_HOSTS=()
+DEPLOYED_HOSTS=()
+
 for HOST in "${HOSTS[@]}"; do
   HOST=$(echo "$HOST" | xargs) # trim whitespace
   
   echo "🔍 Checking SSH connectivity to $HOST..."
-  if ! ssh -o ConnectTimeout=5 -o BatchMode=yes -o StrictHostKeyChecking=no -i "$PEM_KEY" "$DEPLOY_USER@$HOST" exit 2>/dev/null; then
-    echo "⚠️  Skipping unreachable host: $HOST"
+  if ! ssh -o ConnectTimeout=15 -o BatchMode=yes -o StrictHostKeyChecking=no -i "$PEM_KEY" "$DEPLOY_USER@$HOST" exit 2>/dev/null; then
+    echo "❌ Unreachable host (will fail the deploy): $HOST"
+    SKIPPED_HOSTS+=("$HOST")
     continue
   fi
 
@@ -186,6 +190,14 @@ for HOST in "${HOSTS[@]}"; do
     echo "✅ Server updated"
 EOF
 
+  DEPLOYED_HOSTS+=("$HOST")
 done
 
-echo "🎉 Deployment SUCCESS"
+if [[ ${#SKIPPED_HOSTS[@]} -gt 0 ]]; then
+  echo ""
+  echo "❌ Deployment INCOMPLETE — these hosts were NOT updated: ${SKIPPED_HOSTS[*]}"
+  echo "   Updated: ${DEPLOYED_HOSTS[*]:-none}"
+  exit 1
+fi
+
+echo "🎉 Deployment SUCCESS (${DEPLOYED_HOSTS[*]})"
