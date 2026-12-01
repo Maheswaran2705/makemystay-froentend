@@ -200,4 +200,25 @@ if [[ ${#SKIPPED_HOSTS[@]} -gt 0 ]]; then
   exit 1
 fi
 
+# -----------------------------
+# POST-DEPLOY PUBLIC CHECK
+# -----------------------------
+if [[ "$DRY_RUN" != true ]]; then
+  SITE_URL=${SITE_URL:-https://makemystay.ai}
+  CHECK_FAILED=()
+  for P in /robots.txt /llms.txt /sitemap.xml /; do
+    CODE=$(curl -s -o /dev/null -m 15 -w '%{http_code}' -A "Googlebot" "${SITE_URL}${P}" || echo 000)
+    if [[ "$CODE" == "200" ]]; then
+      echo "✅ ${SITE_URL}${P} → 200"
+    else
+      echo "❌ ${SITE_URL}${P} → ${CODE}"
+      CHECK_FAILED+=("$P")
+    fi
+  done
+  if [[ ${#CHECK_FAILED[@]} -gt 0 ]]; then
+    echo "❌ Post-deploy check FAILED for: ${CHECK_FAILED[*]}"
+    exit 1
+  fi
+fi
+
 echo "🎉 Deployment SUCCESS (${DEPLOYED_HOSTS[*]})"
