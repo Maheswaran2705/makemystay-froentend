@@ -104,13 +104,15 @@ export function LocalitySeoProfileSections({ profile, pricesUpdatedOn }: Localit
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {[
-                        rentalGuide.singleSharing,
-                        rentalGuide.doubleSharing,
-                        rentalGuide.tripleSharing,
-                        rentalGuide.luxuryPg,
-                        rentalGuide.budgetPg
-                    ].map((tier) => (
+                    {(
+                        rentalGuide.tiers ?? [
+                            rentalGuide.singleSharing,
+                            rentalGuide.doubleSharing,
+                            rentalGuide.tripleSharing,
+                            rentalGuide.luxuryPg,
+                            rentalGuide.budgetPg,
+                        ]
+                    ).map((tier) => (
                         <div
                             key={tier.category}
                             className="rounded-xl border border-slate-200 bg-slate-50/50 p-5 flex flex-col justify-between hover:border-slate-300 transition-colors"

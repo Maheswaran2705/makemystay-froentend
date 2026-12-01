@@ -88,7 +88,7 @@ export default function ProgrammaticSeoCatchAll({ pathKey }: { pathKey: string }
     if (pgIn) {
         const baseSlug = hubSlugToPgSlug(pgIn[1]);
         if (!isKnownLocality(baseSlug)) notFound();
-        return <PGLocationPage overrideSlug={baseSlug} />;
+        return <PGLocationPage overrideSlug={baseSlug} forceNoindex={baseSlug === 'koramangala'} />;
     }
 
     notFound();

@@ -41,7 +41,9 @@ export function buildLocalityTitleAndDescription(
         : `Find verified PGs in ${name}, Bangalore.`;
     const cta = 'Zero brokerage – book a free site visit today.';
     const rooms = stats && stats.count > 0 && !stats.single ? 'Shared rooms' : 'Shared & private rooms';
-    const withPark = park ? `${lead} ${rooms} near ${park}. ${cta}` : `${lead} ${cta}`;
+    const koramangalaAnchor =
+        locality.slug === 'koramangala' ? 'Christ University, St. John\'s & 5th Block' : park;
+    const withPark = koramangalaAnchor ? `${lead} ${rooms} near ${koramangalaAnchor}. ${cta}` : `${lead} ${cta}`;
     const description = withPark.length <= MAX_DESCRIPTION_LENGTH ? withPark : `${lead} ${cta}`;
 
     return { title, description };

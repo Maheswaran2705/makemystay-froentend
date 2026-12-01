@@ -45,10 +45,11 @@ export interface PGLocationPageProps {
     overrideMaxPrice?: string;
     overrideGender?: string;
     overrideFeature?: string;
+    forceNoindex?: boolean;
 }
 
 
-export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPrice, overrideGender, overrideFeature }: PGLocationPageProps) {
+export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPrice, overrideGender, overrideFeature, forceNoindex }: PGLocationPageProps) {
   const actualSlug = overrideSlug || slug || '';
   const normalizedGender: 'male' | 'female' | undefined =
     overrideGender?.toLowerCase() === 'female'
@@ -121,7 +122,7 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
     const isProgrammatic = !!(overrideMaxPrice || overrideGender || overrideFeature);
     // Only noindex when a page has 0 listings AND lacks rich server-rendered guide content (< 300 words).
     const hasRichGuideContent = Boolean(normalizedGender || localitySeoProfile);
-    const effectiveNoindex = helmet.noindex || (isProgrammatic && initialProperties.length === 0 && !hasRichGuideContent);
+    const effectiveNoindex = Boolean(forceNoindex) || helmet.noindex || (isProgrammatic && initialProperties.length === 0 && !hasRichGuideContent);
 
     const heroTitle = normalizedGender
       ? `${genderLabel} in ${localitySeoProfile.locality.name}`

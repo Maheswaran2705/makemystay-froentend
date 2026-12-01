@@ -37,6 +37,8 @@ export interface RentalGuideItem {
 export interface LocalityRentalGuide {
     /** Overall average monthly rent range */
     averageRent: string;
+    /** Optional explicit list of live-backed tiers to render instead of the 5 static defaults */
+    tiers?: RentalGuideItem[];
     /** Single sharing occupancy details */
     singleSharing: RentalGuideItem;
     /** Double sharing occupancy details */
@@ -112,6 +114,9 @@ export function generateLocalityQuickAnswer(locality: HydratedLocality, stats?: 
  * Generate comprehensive "About Area" SEO narrative content.
  */
 export function generateLocalityAbout(locality: HydratedLocality): string {
+    if (locality.slug === 'koramangala') {
+        return `Koramangala is divided into 8 planned blocks in South-East Bangalore and is one of the city's most established residential, student, and startup neighborhoods. Popular pockets around 5th Block, 7th Block, 80 Feet Road, Sony World Signal, and Nexus Forum Mall combine tree-lined residential lanes with dense dining, coworking, and retail infrastructure. Students attending Christ University, St. John's Medical College, and Jyoti Nivas College frequently shortlist PGs around 1st, 7th, and 8th Blocks, while working professionals use Koramangala as a central base with road access toward HSR Layout, Indiranagar, and Inner Ring Road. Room types, meals, and amenities vary across owner-run PGs and managed coliving buildings—compare each verified listing above before scheduling a visit.`;
+    }
     const companies = locality.nearbyCompanies.map((c) => c.name).slice(0, 4).join(', ');
 
     const employers = companies ? `Major employers nearby include ${companies}, so many residents can reach work in a short commute.` : `The area is well connected to Bangalore's main IT corridors.`;
@@ -121,8 +126,55 @@ export function generateLocalityAbout(locality: HydratedLocality): string {
 /**
  * Generate a structured rental pricing guide across all occupancy tiers.
  */
-export function generateLocalityRentalGuide(_locality?: HydratedLocality, stats?: PgLocalityStats | null): LocalityRentalGuide {
+export function generateLocalityRentalGuide(locality?: HydratedLocality, stats?: PgLocalityStats | null): LocalityRentalGuide {
     const guide = baseRentalGuide();
+    if (locality?.slug === 'koramangala') {
+        const liveTiers: RentalGuideItem[] = [];
+        if (stats && stats.count > 0) {
+            if (stats.minPrice != null) {
+                guide.averageRent = `From ${inr(stats.minPrice)} / month`;
+            }
+            if (stats.triple) {
+                liveTiers.push({
+                    category: 'Triple Sharing PG',
+                    priceRange: `${inrRange(stats.triple)} / month`,
+                    description: 'Live monthly rent range across Koramangala listings with triple-sharing availability. Check each listing for meal and utility inclusions.',
+                });
+            }
+            if (stats.double) {
+                liveTiers.push({
+                    category: 'Double Sharing PG',
+                    priceRange: `${inrRange(stats.double)} / month`,
+                    description: 'Live monthly rent range across Koramangala listings with double-sharing availability. Check each listing for room amenities and deposit terms.',
+                });
+            }
+            if (stats.single) {
+                liveTiers.push({
+                    category: 'Single Sharing PG',
+                    priceRange: `${inrRange(stats.single)} / month`,
+                    description: 'Live monthly rent range across Koramangala listings with private single-room availability. Check each listing for inclusions.',
+                });
+            }
+            if (liveTiers.length === 0 && stats.minPrice != null) {
+                const rangeLabel =
+                    stats.maxPrice != null && stats.maxPrice > stats.minPrice
+                        ? `${inr(stats.minPrice)} – ${inr(stats.maxPrice)} / month`
+                        : `From ${inr(stats.minPrice)} / month`;
+                liveTiers.push({
+                    category: 'Verified PG Stays in Koramangala',
+                    priceRange: rangeLabel,
+                    description: `Starting monthly rents across ${stats.count} verified ${stats.count === 1 ? 'listing' : 'listings'} in Koramangala. Open individual property pages to compare sharing options and exact inclusions.`,
+                });
+            }
+            guide.tiers = liveTiers;
+            guide.note = `Prices reflect ${stats.count} live ${stats.count === 1 ? 'listing' : 'listings'} in Koramangala on MakeMyStay. Sharing options and inclusions (meals, electricity, Wi-Fi, housekeeping) vary by property — check each listing for details.`;
+            return guide;
+        }
+        guide.averageRent = 'See live listings';
+        guide.tiers = [];
+        guide.note = 'Check individual Koramangala listings above for current monthly rent, sharing options, and inclusions.';
+        return guide;
+    }
     if (!stats || stats.count === 0) return guide;
     if (stats.minPrice != null) guide.averageRent = `From ${inr(stats.minPrice)} / month`;
     if (stats.single) guide.singleSharing.priceRange = `${inrRange(stats.single)} / month`;
@@ -167,8 +219,22 @@ function baseRentalGuide(): LocalityRentalGuide {
 /**
  * Generate top amenities available in the locality from src/data/amenities.ts.
  */
-export function generateLocalityAmenities(_locality?: HydratedLocality): Amenity[] {
+export function generateLocalityAmenities(locality?: HydratedLocality, stats?: PgLocalityStats | null): Amenity[] {
     const allAmenities = getAllAmenities();
+    if (locality?.slug === 'koramangala') {
+        const counts = stats?.amenityCounts;
+        const total = stats?.count ?? 0;
+        if (!counts || total <= 0) return [];
+        return allAmenities
+            .filter((amenity) => (counts[amenity.slug] ?? 0) > 0)
+            .map((amenity) => {
+                const matched = counts[amenity.slug] ?? 0;
+                return {
+                    ...amenity,
+                    description: `Listed on ${matched} of ${total} verified ${locality.name} PG ${total === 1 ? 'listing' : 'listings'}. Availability varies by property — check each listing for details.`,
+                };
+            });
+    }
     // Return all core amenities sorted or customized for locality significance
     return allAmenities;
 }

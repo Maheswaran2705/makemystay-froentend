@@ -178,12 +178,34 @@ export const METRO_STATIONS: MetroStation[] = [
         id: 'metro-hsr-layout',
         slug: 'hsr-layout-metro',
         name: 'HSR Layout Metro Station',
-        line: 'Yellow',
+        line: 'Blue',
         locality: 'hsr-layout',
         coordinates: { latitude: 12.9123, longitude: 77.6441 },
         isOperational: false,
-        description: 'Upcoming Yellow Line metro station serving HSR Layout Sectors 1, 2, and 3 along Central Silk Board corridor.',
-        keywords: ['PG near HSR Layout metro', 'HSR Layout metro station PG', 'Yellow line HSR PG']
+        description: 'Upcoming Blue Line metro station serving HSR Layout Sectors 1, 2, and 3 along the Central Silk Board to KR Puram ORR corridor.',
+        keywords: ['PG near HSR Layout metro', 'HSR Layout metro station PG', 'Blue line HSR PG']
+    },
+    {
+        id: 'metro-central-silk-board',
+        slug: 'central-silk-board-metro',
+        name: 'Central Silk Board Metro Station',
+        line: 'Yellow',
+        locality: 'hsr-layout',
+        coordinates: { latitude: 12.9165, longitude: 77.6206 },
+        isOperational: true,
+        description: 'Operational Namma Metro Yellow Line station at Central Silk Board Junction serving Koramangala, HSR Layout, BTM Layout, and Hosur Road commuters.',
+        keywords: ['PG near Central Silk Board metro', 'Silk Board metro station PG', 'Yellow line Silk Board PG']
+    },
+    {
+        id: 'metro-btm-layout',
+        slug: 'btm-layout-metro',
+        name: 'BTM Layout Metro Station',
+        line: 'Yellow',
+        locality: 'btm',
+        coordinates: { latitude: 12.9166, longitude: 77.6083 },
+        isOperational: true,
+        description: 'Operational Namma Metro Yellow Line station serving BTM Layout and nearby South Bangalore neighbourhoods including Koramangala.',
+        keywords: ['PG near BTM Layout metro', 'BTM Layout metro station PG', 'Yellow line BTM PG']
     },
     {
         id: 'metro-ibbalur',
