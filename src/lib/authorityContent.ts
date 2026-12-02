@@ -19,8 +19,13 @@ export function getAuthorityFaqs(profile: LocalityAuthorityProfile): FaqItem[] {
     return profile.faqs.map(f => ({ question: f.question, answer: f.answer }));
 }
 
-export function buildAuthorityGraph(profile: LocalityAuthorityProfile, canonicalPath: string) {
+export function buildAuthorityGraph(
+    profile: LocalityAuthorityProfile,
+    canonicalPath: string,
+    overrideFaqs?: FaqItem[],
+) {
     const url = `${SITE_URL}${canonicalPath}`;
+    const effectiveFaqs = overrideFaqs ?? profile.faqs;
     
     const webPage = {
         '@type': 'WebPage',
@@ -34,7 +39,7 @@ export function buildAuthorityGraph(profile: LocalityAuthorityProfile, canonical
     
     const faqPage = {
         '@type': 'FAQPage',
-        mainEntity: profile.faqs.map(f => ({
+        mainEntity: effectiveFaqs.map(f => ({
             '@type': 'Question',
             name: f.question,
             acceptedAnswer: {
@@ -60,14 +65,14 @@ export function buildAuthorityGraph(profile: LocalityAuthorityProfile, canonical
     const place = {
         '@type': 'Place',
         '@id': `${url}#place`,
-        name: profile.name,
+        name: `${profile.name}, Bangalore`,
         description: profile.introduction.slice(0, 300),
         geo: {
             '@type': 'GeoCoordinates',
             latitude: profile.geo.lat,
             longitude: profile.geo.lng,
         },
-        ...(profile.aggregateRating ? {
+        ...(profile.slug !== 'bellandur' && profile.aggregateRating ? {
             aggregateRating: {
                 '@type': 'AggregateRating',
                 ratingValue: profile.aggregateRating.ratingValue,
@@ -76,7 +81,7 @@ export function buildAuthorityGraph(profile: LocalityAuthorityProfile, canonical
         } : {})
     };
     
-    const localBusiness = {
+    const localBusiness = profile.slug === 'bellandur' ? null : {
         '@type': ['LocalBusiness', 'RealEstateAgent'],
         '@id': `${SITE_URL}/#localbusiness`,
         name: SITE_NAME,
@@ -105,13 +110,16 @@ export function buildAuthorityGraph(profile: LocalityAuthorityProfile, canonical
         isAccessibleForFree: true
     } : null;
 
-    const graphNodes = [
+    const graphNodes: Record<string, unknown>[] = [
         stripContext(webPage),
         stripContext(faqPage),
         stripContext(breadcrumbs),
         stripContext(place),
-        stripContext(localBusiness)
     ];
+
+    if (localBusiness) {
+        graphNodes.push(stripContext(localBusiness));
+    }
 
     if (dataset) {
         graphNodes.push(stripContext(dataset));

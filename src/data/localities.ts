@@ -282,7 +282,7 @@ export const SEO_LOCALITIES: Locality[] = [
         longitude: 77.6446,
         nearbyLocalities: ['koramangala', 'bellandur', 'sarjapur-road', 'electronic-city', 'bommanahalli'],
         nearbyTechParks: ['ecospace', 'rmz-ecoworld', 'embassy-techvillage'],
-        nearbyMetroStations: ['hsr-layout-metro', 'central-silk-board-metro', 'ibbalur-metro'],
+        nearbyMetroStations: ['central-silk-board-metro', 'hsr-layout-metro', 'ibbalur-metro'],
         nearbyHospitals: [
             'narayana-multispeciality-hsr',
             'st-johns-medical-college-hospital',
@@ -458,7 +458,7 @@ export const SEO_LOCALITIES: Locality[] = [
         longitude: 77.6602,
         nearbyLocalities: ['hsr-layout', 'koramangala', 'sarjapur-road', 'bommanahalli'],
         nearbyTechParks: ['electronic-city-phase-1'],
-        nearbyMetroStations: ['electronic-city-metro', 'hsr-layout-metro'],
+        nearbyMetroStations: ['electronic-city-metro', 'bommanahalli-metro', 'central-silk-board-metro'],
         nearbyHospitals: ['kauvery-hospital-electronic-city', 'narayana-health-city-electronic-city'],
         nearbyColleges: ['pes-university-ecity', 'iiit-bangalore', 'ifim-business-school-ecity'],
         nearbyCompanies: ['infosys', 'wipro', 'tcs', 'bosch-india'],
@@ -485,7 +485,7 @@ export const SEO_LOCALITIES: Locality[] = [
             ]
         },
         description:
-            'Electronic City is Bangalore pioneering tech township in South Bangalore, housing the global headquarters of Infosys, Wipro, and over 200 electronics and IT corporations. With upcoming Yellow Line metro connectivity, it offers high-value residential stay options.'
+            "Electronic City is Bangalore's pioneering tech township in South Bangalore, housing major campuses of Infosys, Wipro, and numerous electronics and IT corporations. Served by operational Namma Metro Yellow Line connectivity and the Hosur Road Elevated Expressway, it offers practical residential stay options across Phase 1, Phase 2, and Neeladri Road."
     },
     {
         id: 'loc-mahadevapura',
@@ -733,6 +733,310 @@ export const SEO_LOCALITIES: Locality[] = [
         },
         description:
             'Bommanahalli is a well-connected residential and commercial locality in South Bangalore along Hosur Road (NH 44), positioned between Silk Board Junction and Electronic City. Served by Bommanahalli Metro Station on the Namma Metro Yellow Line, residential pockets such as Roopena Agrahara, Hosapalya, and Hongasandra offer practical paying guest accommodation for students and working professionals.'
+    },
+    {
+        id: 'loc-jp-nagar',
+        slug: 'jp-nagar',
+        name: 'JP Nagar',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        latitude: 12.9063,
+        longitude: 77.5857,
+        nearbyLocalities: ['koramangala', 'hsr-layout', 'bommanahalli', 'electronic-city'],
+        nearbyTechParks: [],
+        nearbyMetroStations: ['jp-nagar-metro', 'rv-road-metro', 'jp-nagar-4th-phase-metro'],
+        nearbyHospitals: ['st-johns-medical-college-hospital', 'narayana-multispeciality-hsr'],
+        nearbyColleges: ['christ-university-central', 'oxford-college-hsr'],
+        nearbyCompanies: ['bosch-india', 'oracle-india', 'infosys'],
+        keywords: {
+            primary: 'PG in JP Nagar',
+            secondary: [
+                'Best PG in JP Nagar',
+                'PG in JP Nagar Bangalore',
+                'coliving in JP Nagar',
+                'PG near JP Nagar Metro'
+            ],
+            longTail: [
+                'ladies PG in JP Nagar Bangalore',
+                'gents PG in JP Nagar near Bannerghatta Road',
+                'PG in JP Nagar Phase 2 and Phase 6',
+                'verified PG near JP Nagar Metro Station'
+            ],
+            commercial: [
+                'PG in JP Nagar',
+                'Coliving JP Nagar',
+                'PG near JP Nagar Metro',
+                'PG near Bannerghatta Road'
+            ]
+        },
+        description:
+            'JP Nagar (Jayaprakash Narayan Nagar) is a well-established South Bangalore residential neighbourhood spread across Phases 1 to 9 between Bannerghatta Road and Kanakapura Road, served by the operational Namma Metro Green Line at J.P. Nagar Metro Station.'
+    },
+    {
+        id: 'loc-jayanagar',
+        slug: 'jayanagar',
+        name: 'Jayanagar',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        latitude: 12.9308,
+        longitude: 77.5838,
+        nearbyLocalities: ['jp-nagar', 'koramangala', 'hsr-layout', 'bommanahalli'],
+        nearbyTechParks: [],
+        nearbyMetroStations: ['jayanagar-metro', 'south-end-circle-metro', 'rv-road-metro'],
+        nearbyHospitals: ['st-johns-medical-college-hospital'],
+        nearbyColleges: ['christ-university-central'],
+        nearbyCompanies: ['bosch-india', 'oracle-india'],
+        keywords: {
+            primary: 'PG in Jayanagar',
+            secondary: [
+                'Best PG in Jayanagar',
+                'PG in Jayanagar Bangalore',
+                'coliving in Jayanagar',
+                'PG near Jayanagar Metro'
+            ],
+            longTail: [
+                'PG in Jayanagar 4th Block Bangalore',
+                'verified PG near Jayanagar Metro Station',
+                'student PG in Jayanagar Bangalore',
+                'coliving near South End Circle Jayanagar'
+            ],
+            commercial: [
+                'PG in Jayanagar',
+                'Coliving Jayanagar',
+                'PG near Jayanagar Metro',
+                'PG near Jayanagar 4th Block'
+            ]
+        },
+        description:
+            'Jayanagar is one of South Bangalore\'s oldest planned residential neighbourhoods, organized across Blocks 1 to 9 around Jayanagar 4th Block Shopping Complex, 11th Main Road, and South End Circle, with operational Namma Metro Green Line connectivity.'
+    },
+    {
+        id: 'loc-indiranagar',
+        slug: 'indiranagar',
+        name: 'Indiranagar',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        latitude: 12.9784,
+        longitude: 77.6408,
+        nearbyLocalities: ['koramangala', 'marathahalli', 'mahadevapura', 'kr-puram'],
+        nearbyTechParks: ['bagmane-tech-park'],
+        nearbyMetroStations: ['indiranagar-metro', 'halasuru-metro', 'sv-road-metro'],
+        nearbyHospitals: ['st-johns-medical-college-hospital'],
+        nearbyColleges: ['christ-university-central'],
+        nearbyCompanies: ['google-bangalore', 'microsoft-bangalore', 'goldman-sachs'],
+        keywords: {
+            primary: 'PG in Indiranagar',
+            secondary: [
+                'Best PG in Indiranagar',
+                'PG in Indiranagar Bangalore',
+                'coliving in Indiranagar',
+                'PG near Indiranagar Metro'
+            ],
+            longTail: [
+                'PG in Indiranagar 100 Feet Road Bangalore',
+                'verified PG near Indiranagar Metro Station',
+                'ladies PG in Indiranagar HAL 2nd Stage',
+                'gents PG near CMH Road Indiranagar'
+            ],
+            commercial: [
+                'PG in Indiranagar',
+                'Coliving Indiranagar',
+                'PG near Indiranagar Metro',
+                'PG near 100 Feet Road Indiranagar'
+            ]
+        },
+        description:
+            'Indiranagar is one of East-Central Bangalore\'s most established residential and commercial neighbourhoods, centred around 100 Feet Road, 12th Main Road, CMH Road, and HAL 2nd Stage with direct operational Namma Metro Purple Line connectivity.'
+    },
+    {
+        id: 'loc-halasuru',
+        slug: 'halasuru',
+        name: 'Halasuru',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        latitude: 12.9765,
+        longitude: 77.6245,
+        nearbyLocalities: ['indiranagar', 'koramangala', 'marathahalli', 'kr-puram'],
+        nearbyTechParks: ['bagmane-tech-park'],
+        nearbyMetroStations: ['halasuru-metro', 'trinity-metro', 'indiranagar-metro'],
+        nearbyHospitals: ['st-johns-medical-college-hospital'],
+        nearbyColleges: ['christ-university-central'],
+        nearbyCompanies: ['google-bangalore', 'microsoft-bangalore', 'goldman-sachs'],
+        keywords: {
+            primary: 'PG in Halasuru',
+            secondary: [
+                'Best PG in Halasuru',
+                'PG in Halasuru Bangalore',
+                'coliving in Halasuru',
+                'PG near Halasuru Metro'
+            ],
+            longTail: [
+                'PG in Halasuru near Ulsoor Lake Bangalore',
+                'verified PG near Halasuru Metro Station',
+                'PG near Cambridge Layout Halasuru',
+                'PG near Trinity Circle and MG Road'
+            ],
+            commercial: [
+                'PG in Halasuru',
+                'Coliving Halasuru',
+                'PG near Halasuru Metro',
+                'PG near Ulsoor Lake'
+            ]
+        },
+        description:
+            'Halasuru (Ulsoor) is a well-connected central-east Bangalore neighbourhood around Ulsoor Lake, Old Madras Road, Cambridge Layout, and Trinity Circle, served directly by operational Namma Metro Purple Line stations.'
+    },
+    {
+        id: 'loc-aecs-layout',
+        slug: 'aecs-layout',
+        name: 'AECS Layout',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        latitude: 12.9665,
+        longitude: 77.7165,
+        nearbyLocalities: ['brookefield', 'marathahalli', 'whitefield', 'hoodi', 'mahadevapura'],
+        nearbyTechParks: ['kalyani-tech-park', 'itpl'],
+        nearbyMetroStations: ['kundalahalli-metro', 'seetharamapalya-metro', 'hoodi-metro'],
+        nearbyHospitals: ['brookefield-hospital', 'rxdx-healthcare-whitefield'],
+        nearbyColleges: ['cmrit-whitefield'],
+        nearbyCompanies: ['sap-labs', 'qualcomm-india', 'dell-technologies'],
+        keywords: {
+            primary: 'PG in AECS Layout',
+            secondary: [
+                'Best PG in AECS Layout',
+                'PG in AECS Layout Bangalore',
+                'coliving in AECS Layout',
+                'PG near CMRIT AECS Layout'
+            ],
+            longTail: [
+                'PG in AECS Layout near Kundalahalli Metro',
+                'verified PG in AECS Layout Brookefield Bangalore',
+                'coliving on AECS Layout Main Road Bangalore',
+                'PG near ITPL Main Road AECS Layout'
+            ],
+            commercial: [
+                'PG in AECS Layout',
+                'Coliving AECS Layout',
+                'PG near CMRIT',
+                'PG near Kundalahalli Gate'
+            ]
+        },
+        description:
+            'AECS Layout is a planned residential neighbourhood in East Bangalore between Brookefield and Kundalahalli Gate, organised across Blocks A to D along AECS Layout Main Road near CMRIT, ITPL Main Road, and operational Namma Metro Purple Line stations.'
+    },
+    {
+        id: 'loc-btm',
+        slug: 'btm',
+        name: 'BTM Layout',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        latitude: 12.9166,
+        longitude: 77.6101,
+        nearbyLocalities: ['koramangala', 'hsr-layout', 'jp-nagar', 'jayanagar', 'bommanahalli'],
+        nearbyTechParks: [],
+        nearbyMetroStations: ['btm-layout-metro', 'central-silk-board-metro', 'rv-road-metro'],
+        nearbyHospitals: ['st-johns-medical-college-hospital', 'narayana-multispeciality-hsr'],
+        nearbyColleges: ['christ-university-central', 'oxford-college-hsr'],
+        nearbyCompanies: ['bosch-india', 'oracle-india', 'infosys'],
+        keywords: {
+            primary: 'PG in BTM Layout',
+            secondary: [
+                'Best PG in BTM Layout',
+                'PG in BTM Layout Bangalore',
+                'coliving in BTM Layout',
+                'PG in BTM Layout 2nd Stage'
+            ],
+            longTail: [
+                'PG in BTM Layout near Silk Board and Yellow Line Metro',
+                'verified PG in BTM 1st Stage and 2nd Stage Bangalore',
+                'PG near Udupi Garden BTM Layout Bangalore',
+                'ladies and gents PG near 16th Main BTM Layout'
+            ],
+            commercial: [
+                'PG in BTM Layout',
+                'Coliving BTM Layout',
+                'PG near BTM Layout Metro',
+                'PG near Silk Board'
+            ]
+        },
+        description:
+            'BTM Layout (Byrasandra, Tavarekere, and Madiwala Layout) is a well-connected South Bangalore residential hub across 1st Stage and 2nd Stage along Outer Ring Road and Bannerghatta Road, served directly by operational Namma Metro Yellow Line stations.'
+    },
+    {
+        id: 'loc-hebbal',
+        slug: 'hebbal',
+        name: 'Hebbal',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        latitude: 13.0358,
+        longitude: 77.5970,
+        nearbyLocalities: ['indiranagar', 'kr-puram', 'mahadevapura'],
+        nearbyTechParks: ['manyata-tech-park'],
+        nearbyMetroStations: ['hebbal-metro'],
+        nearbyHospitals: [],
+        nearbyColleges: [],
+        nearbyCompanies: ['ibm-india', 'accenture'],
+        keywords: {
+            primary: 'PG in Hebbal',
+            secondary: [
+                'Best PG in Hebbal',
+                'PG in Hebbal Bangalore',
+                'coliving in Hebbal',
+                'PG near Manyata Tech Park Hebbal'
+            ],
+            longTail: [
+                'PG in Hebbal near Hebbal Flyover and Outer Ring Road',
+                'verified PG near Manyata Tech Park and Hebbal Lake',
+                'PG near Bellary Road NH 44 Hebbal Bangalore',
+                'coliving near Kirloskar Business Park Hebbal'
+            ],
+            commercial: [
+                'PG in Hebbal',
+                'Coliving Hebbal',
+                'PG near Manyata Tech Park',
+                'PG near Hebbal Lake'
+            ]
+        },
+        description:
+            'Hebbal is a major North Bangalore residential and transit junction at the intersection of Outer Ring Road and Bellary Road (NH 44), positioned near Hebbal Lake, Manyata Tech Park, Kirloskar Business Park, and Esteem Mall.'
+    },
+    {
+        id: 'loc-beml-layout',
+        slug: 'beml-layout',
+        name: 'BEML Layout',
+        city: 'Bangalore',
+        state: 'Karnataka',
+        latitude: 12.9647,
+        longitude: 77.7102,
+        nearbyLocalities: ['brookefield', 'aecs-layout', 'marathahalli', 'whitefield', 'hoodi'],
+        nearbyTechParks: ['kalyani-tech-park', 'itpl'],
+        nearbyMetroStations: ['kundalahalli-metro', 'seetharamapalya-metro', 'hoodi-metro'],
+        nearbyHospitals: ['brookefield-hospital', 'rxdx-healthcare-whitefield'],
+        nearbyColleges: ['cmrit-whitefield'],
+        nearbyCompanies: ['sap-labs', 'qualcomm-india', 'dell-technologies'],
+        keywords: {
+            primary: 'PG in BEML Layout',
+            secondary: [
+                'Best PG in BEML Layout',
+                'PG in BEML Layout Bangalore',
+                'coliving in BEML Layout',
+                'PG near Brigade Tech Gardens BEML Layout'
+            ],
+            longTail: [
+                'PG in BEML Layout Brookefield Bangalore',
+                'verified PG near Brigade Tech Gardens and ITPL Main Road',
+                'PG near Kundalahalli Gate BEML Layout',
+                'AC PG in BEML Layout East Bangalore'
+            ],
+            commercial: [
+                'PG in BEML Layout',
+                'Coliving BEML Layout',
+                'PG near Brigade Tech Gardens',
+                'PG near Brookefield Mall'
+            ]
+        },
+        description:
+            'BEML Layout (Brookefield / Tubarahalli) is an established East Bangalore residential neighbourhood off ITPL Main Road, positioned near Brigade Tech Gardens, AECS Layout, Kundalahalli Gate, and operational Namma Metro Purple Line stations.'
     }
 ];
 

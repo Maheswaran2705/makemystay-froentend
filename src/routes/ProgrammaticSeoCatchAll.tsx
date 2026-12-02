@@ -88,7 +88,31 @@ export default function ProgrammaticSeoCatchAll({ pathKey }: { pathKey: string }
     if (pgIn) {
         const baseSlug = hubSlugToPgSlug(pgIn[1]);
         if (!isKnownLocality(baseSlug)) notFound();
-        return <PGLocationPage overrideSlug={baseSlug} forceNoindex={baseSlug === 'koramangala'} />;
+        return (
+            <PGLocationPage
+                overrideSlug={baseSlug}
+                forceNoindex={
+                    baseSlug === 'koramangala' ||
+                    baseSlug === 'brookefield' ||
+                    baseSlug === 'electronic-city' ||
+                    baseSlug === 'marathahalli' ||
+                    baseSlug === 'bellandur' ||
+                    baseSlug === 'kadubeesanahalli' ||
+                    baseSlug === 'hsr-layout' ||
+                    baseSlug === 'jp-nagar' ||
+                    baseSlug === 'jayanagar' ||
+                    baseSlug === 'indiranagar' ||
+                    baseSlug === 'halasuru' ||
+                    baseSlug === 'aecs-layout' ||
+                    baseSlug === 'btm' ||
+                    baseSlug === 'whitefield' ||
+                    baseSlug === 'bommanahalli' ||
+                    baseSlug === 'mahadevapura' ||
+                    baseSlug === 'hebbal' ||
+                    baseSlug === 'beml-layout'
+                }
+            />
+        );
     }
 
     notFound();

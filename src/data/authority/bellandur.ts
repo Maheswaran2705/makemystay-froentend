@@ -36,9 +36,10 @@ export const bellandurProfile: LocalityAuthorityProfile = {
     ],
     
     nearbyMetro: [
-        { name: 'Agara Metro (Green Line)', distance: '2.5 km', note: 'Operational Phase 2 station' },
-        { name: 'Silk Board Metro (Green Line)', distance: '4.0 km', note: 'Major interchange' },
-        { name: 'Proposed Bellandur ORR Metro', distance: '0 km', note: 'Under construction (Phase 2A)' }
+        { name: 'Central Silk Board Metro Station (Yellow Line)', distance: 'ORR / Hosur Rd', note: 'Operational Yellow Line station (upcoming Blue Line interchange)' },
+        { name: 'Bellandur Metro Station (Blue Line)', distance: 'Outer Ring Road', note: 'Under construction (Phase 2A)' },
+        { name: 'Ibbalur Metro Station (Blue Line)', distance: 'ORR / Sarjapur Jct', note: 'Under construction (Phase 2A)' },
+        { name: 'Agara Metro Station (Blue Line)', distance: 'Outer Ring Road', note: 'Under construction (Phase 2A)' }
     ],
     
     nearbyBmtcStops: [
@@ -55,31 +56,13 @@ export const bellandurProfile: LocalityAuthorityProfile = {
         { destination: 'Whitefield (ITPB)', mode: 'Cab/Bus', peakTime: '50-70 mins', offPeakTime: '30-40 mins', distance: '10.0 km' },
     ],
     
-    averageRentTable: [
-        { roomType: 'Triple Sharing PG', priceRange: '₹6,500 – ₹9,500/mo', description: 'Most economical option; includes basic meals and WiFi.' },
-        { roomType: 'Double Sharing PG', priceRange: '₹8,500 – ₹14,000/mo', description: 'Standard for tech professionals; better space and amenities.' },
-        { roomType: 'Single Occupancy PG', priceRange: '₹13,500 – ₹20,000/mo', description: 'Maximum privacy; often includes AC and attached washroom.' },
-        { roomType: 'Premium Coliving Studio', priceRange: '₹18,000 – ₹30,000/mo', description: 'Fully managed spaces with gyms, gaming zones, and community events.' }
-    ],
+    averageRentTable: [],
     
-    pgPriceTrends: [
-        { year: '2023', averagePrice: '₹10,500', percentageChange: '+8%' },
-        { year: '2024', averagePrice: '₹11,500', percentageChange: '+9.5%' },
-        { year: '2025', averagePrice: '₹13,000', percentageChange: '+13%' },
-        { year: '2026', averagePrice: '₹14,500', percentageChange: '+11.5%' }
-    ],
+    pgPriceTrends: [],
     
-    rkPriceTrends: [
-        { year: '2024', averagePrice: '₹16,000', percentageChange: '+10%' },
-        { year: '2025', averagePrice: '₹18,500', percentageChange: '+15%' },
-        { year: '2026', averagePrice: '₹21,000', percentageChange: '+13.5%' }
-    ],
+    rkPriceTrends: [],
     
-    bhkPriceTrends: [
-        { year: '2024', averagePrice: '₹28,000', percentageChange: '+12%' },
-        { year: '2025', averagePrice: '₹34,000', percentageChange: '+21%' },
-        { year: '2026', averagePrice: '₹40,000', percentageChange: '+17.6%' }
-    ],
+    bhkPriceTrends: [],
     
     safety: 'Bellandur is generally considered very safe due to the high density of corporate professionals and 24/7 activity around the tech parks. Most PGs and apartment complexes employ dedicated security personnel, CCTV surveillance, and biometric access. However, during the monsoon season, specific low-lying areas near Bellandur Lake are prone to waterlogging, so it is crucial to verify the property\'s drainage history.',
     
@@ -146,86 +129,74 @@ export const bellandurProfile: LocalityAuthorityProfile = {
     ],
     
     bestPgAreas: [
-        'Bellandur Main Road: Highest density of options; very walkable to ORR.',
-        'Green Glen Layout: Quieter, slightly more premium residential feel.',
-        'Wind Tunnel Road (South end): Good budget options close to Ecospace.'
+        'Bellandur Main Road: Established residential lanes with convenient access to Outer Ring Road.',
+        'Green Glen Layout: Quieter residential pocket popular with working professionals.',
+        'Ecospace / ORR Stretch: Close to RMZ Ecospace and Embassy Tech Village business parks.',
+        'Ibbalur: South-west Bellandur junction connecting Outer Ring Road and Sarjapur Road.'
     ],
     
     bestApartments: [
-        'Adarsh Palm Retreat: Ultra-premium villas and apartments near RMZ Ecoworld.',
-        'Salarpuria Sattva Greenage: Massive complex near Silk Board with resort-like amenities.',
-        'Sobha Hibiscus: High-quality build, popular with senior IT management.'
+        'Adarsh Palm Retreat: Residential enclave near RMZ Ecoworld.',
+        'Sobha Hibiscus: Established residential complex in Bellandur.'
     ],
-    
-    marketDashboard: {
-        activeListingsCount: 142,
-        averageRentMale: 11500,
-        averageRentFemale: 12500,
-        averageRentUnisex: 14000,
-        occupancyRate: '92%',
-        demandTrend: 'High',
-        dataDate: '2026-07-08'
-    },
     
     personaGuides: [
         {
             persona: 'Working Professional',
-            description: 'The dominant demographic in Bellandur. Proximity to work is the #1 priority to avoid the notorious ORR traffic.',
-            idealAreas: ['Bellandur Main Road', 'Green Glen Layout'],
-            tips: ['Opt for PGs within walking distance to Ecospace or ETV.', 'Check if your company offers a shuttle service from main ORR points.']
+            description: 'The dominant demographic in Bellandur. Staying close to Outer Ring Road tech parks helps reduce daily commute friction.',
+            idealAreas: ['Bellandur Main Road', 'Green Glen Layout', 'Ecospace / ORR stretch'],
+            tips: ['Compare distance from your specific PG to Ecospace, Embassy Tech Village, or RMZ Ecoworld.', 'Check whether your workplace offers shuttle pickups along Outer Ring Road.']
         },
         {
             persona: 'Student',
-            description: 'While Bellandur is IT-heavy, students from nearby institutions often seek budget options here.',
-            idealAreas: ['Wind Tunnel Road (South)', 'Ibbalur'],
-            tips: ['Look for double or triple sharing to keep costs under ₹10,000.', 'BMTC connectivity is excellent for college commutes.']
+            description: 'Students and interns commuting along Outer Ring Road or Sarjapur Road often consider shared PG rooms in Bellandur.',
+            idealAreas: ['Ibbalur', 'Bellandur Main Road'],
+            tips: ['Compare triple and double sharing options across live listings above.', 'Check BMTC bus stops along Outer Ring Road for daily campus commutes.']
         },
         {
             persona: 'Family',
-            description: 'Families often prefer gated communities or premium standalone apartments over PGs.',
+            description: 'Families typically prefer independent flats or gated communities in quieter pockets of Bellandur.',
             idealAreas: ['Green Glen Layout', 'Near Bellandur Lake (avoiding low-lying zones)'],
-            tips: ['Verify water logging history of the street before renting.', 'Proximity to international schools is a major plus in this area.']
+            tips: ['Verify drainage and waterlogging history of the specific street before renting.', 'Check proximity to schools and supermarkets along Bellandur Main Road.']
         }
     ],
     
     localInsights: {
         costOfLiving: [
-            { category: 'PG Rent (Double Sharing)', estimatedCost: '₹10,000 - ₹14,000/mo' },
-            { category: '1 BHK Rent', estimatedCost: '₹18,000 - ₹25,000/mo' },
-            { category: 'Food & Groceries (if cooking)', estimatedCost: '₹4,000 - ₹6,000/mo' },
-            { category: 'Commute (Cab/Auto)', estimatedCost: '₹2,000 - ₹4,000/mo' }
+            { category: 'PG Rent', estimatedCost: 'Check live verified Bellandur listings above' },
+            { category: 'Utilities & Extras', estimatedCost: 'Varies by property — confirm electricity and deposit terms' }
         ],
-        crimeAwareness: 'Bellandur is very safe, heavily patrolled due to tech parks. However, beware of online rental scams (fake QR codes for booking amounts). Never pay a deposit without physically verifying the property.',
+        crimeAwareness: 'Bellandur is an active corporate corridor, but tenants should stay alert for online rental scams (such as fake booking QR codes). Never pay a deposit without verifying the property.',
         weekendPlaces: [
-            { name: 'Byg Brewski (Sarjapur Rd)', distance: '3.5 km', note: 'Asia\'s largest brewpub.' },
-            { name: 'Koramangala Social', distance: '6.0 km', note: 'Iconic nightlife hub.' },
-            { name: 'Play Arena', distance: '4.5 km', note: 'Paintball, go-karting, and sports.' }
+            { name: 'Byg Brewski (Sarjapur Rd)', distance: 'Nearby', note: 'Popular brewpub along Sarjapur Road.' },
+            { name: 'Koramangala', distance: 'Nearby', note: 'Major dining and nightlife hub.' },
+            { name: 'Play Arena', distance: 'Nearby', note: 'Sports and recreation center.' }
         ],
         moveInChecklist: [
-            'Verify the exact distance to your tech park during peak hours.',
-            'Confirm if the quoted rent includes GST and maintenance.',
-            'Check for municipal (Kaveri) water supply vs. tanker dependency.',
-            'Inspect the room for proper ventilation and natural light.'
+            'Verify the exact distance from the PG to your workplace during peak hours.',
+            'Confirm whether the quoted rent includes electricity, maintenance, or GST.',
+            'Check water supply arrangements and power backup details with the operator.',
+            'Inspect the room for ventilation, natural light, and security features.'
         ],
-        rentalAgreementGuide: 'Standard PG agreements in Bellandur have a 1-2 month lock-in period and require 1-2 months rent as a security deposit. Always insist on a written or digital agreement outlining the refund policy and notice period (usually 30 days).'
+        rentalAgreementGuide: 'Lock-in periods, security deposits, notice periods, and any onboarding or maintenance fees vary by property. Check the individual PG listing and review a written agreement before paying a deposit.'
     },
     
     faqs: [
-        { question: 'What is the average PG rent in Bellandur?', answer: 'The average rent for a double-sharing PG in Bellandur is between ₹8,500 and ₹14,000 per month, which typically includes Wi-Fi, housekeeping, and two meals a day. Single rooms range from ₹13,500 to ₹20,000.' },
-        { question: 'Which PG is closest to Embassy Tech Village in Bellandur?', answer: 'PGs located on Bellandur Main Road and near the Bellandur Gate junction are the closest, typically requiring a 5 to 15-minute walk to Embassy Tech Village.' },
-        { question: 'Is Bellandur a safe area for working professionals?', answer: 'Yes, Bellandur is considered highly safe for working professionals. The streets are active 24/7 due to different tech shifts, and most accommodations provide dedicated security.' },
-        { question: 'Which metro station is nearest to Bellandur?', answer: 'Currently, the nearest operational metro station is Agara Metro Station (Green Line), which is about 2.5 km away. The upcoming ORR Metro line will have dedicated stations in Bellandur.' },
-        { question: 'How long is the commute from Bellandur to Koramangala?', answer: 'The commute to Koramangala (about 5.5 km away) typically takes 15-20 minutes during off-peak hours and 30-45 minutes during peak traffic via the Outer Ring Road.' },
-        { question: 'Which major companies are located near Bellandur?', answer: 'Bellandur is surrounded by major tech parks housing giants like Cisco, Intel, Goldman Sachs, Amazon, JP Morgan, Broadcom, and Wells Fargo.' },
-        { question: 'What are the best areas to find a PG in Bellandur?', answer: 'Bellandur Main Road and Green Glen Layout are the most preferred areas. Bellandur Main Road offers maximum convenience, while Green Glen Layout is quieter.' },
-        { question: 'Do PGs in Bellandur include food?', answer: 'Yes, the vast majority of PGs in Bellandur include food in their monthly rent. Typically, this covers breakfast and dinner on weekdays, and all three meals on weekends.' },
-        { question: 'What is the security deposit for PGs in Bellandur?', answer: 'The standard security deposit is 1 to 2 months\' rent. Premium coliving spaces may also charge a non-refundable onboarding or maintenance fee of around ₹2,000 - ₹5,000.' },
-        { question: 'Are there good hospitals near Bellandur?', answer: 'Yes, Sakra World Hospital on the ORR is a major multi-specialty hospital with 24/7 emergency services, located just 1.5 km from central Bellandur.' },
-        { question: 'Does Bellandur have waterlogging issues?', answer: 'Yes, certain low-lying pockets near Bellandur Lake have historically experienced waterlogging during heavy monsoon rains. It is advisable to check the specific street\'s history before renting.' },
-        { question: 'What are the alternatives to Bellandur for tech workers?', answer: 'If Bellandur is too expensive or congested, tech professionals often consider Kadubeesanahalli, Marathahalli, or HSR Layout as viable alternatives with similar proximity to ORR tech parks.' },
-        { question: 'Are there gyms in Bellandur?', answer: 'Bellandur has a robust fitness infrastructure, including multiple Cult.fit centers, Gold\'s Gym, Anytime Fitness, and numerous local independent gyms.' },
-        { question: 'Can I find 1 RK apartments in Bellandur?', answer: 'Yes, 1 RK (Room Kitchen) apartments are available, typically ranging from ₹18,000 to ₹25,000 per month, though supply is lower compared to standard PGs.' },
-        { question: 'Is Bellandur good for nightlife?', answer: 'While Bellandur itself has some good pubs, it is strategically located near major nightlife hubs like Sarjapur Road (Byg Brewski), Koramangala, and Indiranagar, making it very convenient.' }
+        { question: 'What is the average PG rent in Bellandur?', answer: 'Monthly PG rent in Bellandur depends on sharing type and included services. Check the live verified listings above on MakeMyStay.ai for current pricing and availability.' },
+        { question: 'Which areas in Bellandur are closest to Embassy Tech Village and RMZ Ecospace?', answer: 'Bellandur Main Road, Green Glen Layout, and the Ecospace / ORR stretch are commonly preferred by professionals working at Embassy Tech Village, RMZ Ecospace, and RMZ Ecoworld. Exact distance varies by building — check the individual PG listing.' },
+        { question: 'Is Bellandur a safe area for working professionals?', answer: 'Bellandur is an active residential and IT corridor along Outer Ring Road. Property-level security features such as CCTV, access control, and on-site staff vary by property. Check the individual PG listing and verify during a visit.' },
+        { question: 'Which metro station is nearest to Bellandur?', answer: 'Bellandur, Ibbalur, and Agara stations on the Outer Ring Road Blue Line are currently under construction (not yet operational). Today, commuters typically connect via BMTC buses, autos, or cabs to the operational Yellow Line at Central Silk Board Metro Station.' },
+        { question: 'How is connectivity from Bellandur to Koramangala, HSR Layout, and Marathahalli?', answer: 'Bellandur sits on Outer Ring Road between HSR Layout and Marathahalli, with road access toward Koramangala and Sarjapur Road via Ibbalur. Actual travel times depend on peak-hour ORR traffic.' },
+        { question: 'Which major companies are located near Bellandur?', answer: 'Bellandur is surrounded by major tech parks housing offices of Cisco, Intel, Goldman Sachs, Amazon, JP Morgan, Broadcom, and Wells Fargo.' },
+        { question: 'What are the best areas to find a PG in Bellandur?', answer: 'Bellandur Main Road, Green Glen Layout, the Ecospace / ORR stretch, and Ibbalur are popular pockets for PG stays in Bellandur.' },
+        { question: 'Do PGs in Bellandur include food?', answer: 'Food plans, meal timings, and kitchen access vary by property. Check the individual PG listing on MakeMyStay.ai to confirm whether meals are included.' },
+        { question: 'What are the security deposit, notice period, and lock-in terms for PGs in Bellandur?', answer: 'Security deposits, notice periods, lock-in durations, and any additional charges vary by property. Check the individual PG listing or confirm terms during your visit.' },
+        { question: 'Are there good hospitals near Bellandur?', answer: 'Yes, Sakra World Hospital and Cloudnine Hospital are located along the Bellandur / Outer Ring Road corridor, along with neighbourhood clinics and pharmacies.' },
+        { question: 'Does Bellandur have waterlogging issues?', answer: 'Certain low-lying pockets near Bellandur Lake have historically experienced waterlogging during heavy monsoon rains. It is advisable to check the specific street\'s drainage history before renting.' },
+        { question: 'What are the alternatives to Bellandur for tech workers?', answer: 'Professionals working on Outer Ring Road also consider nearby localities such as Kadubeesanahalli, Marathahalli, Sarjapur Road, or HSR Layout.' },
+        { question: 'Are there gyms in Bellandur?', answer: 'Yes, Bellandur has multiple fitness centers and local gyms around Bellandur Main Road, Green Glen Layout, and ORR. On-site PG gym availability varies by property — check the individual PG listing.' },
+        { question: 'Are Wi-Fi and power backup available in Bellandur PGs?', answer: 'Facilities such as Wi-Fi, power backup, housekeeping, and laundry vary by property. Check the individual PG listing on MakeMyStay.ai for exact inclusions.' },
+        { question: 'Is Bellandur convenient for dining and weekend hangouts?', answer: 'Bellandur has local cafes, supermarkets, and restaurants along Bellandur Main Road and ORR, with easy road access toward Sarjapur Road and Koramangala.' }
     ],
     
     nearbyLocalities: [
@@ -237,9 +208,5 @@ export const bellandurProfile: LocalityAuthorityProfile = {
     ],
     
     geo: { lat: 12.9304, lng: 77.6784 },
-    aggregateRating: {
-        ratingValue: 4.6,
-        reviewCount: 312
-    },
-    lastUpdated: '2026-07-08'
+    lastUpdated: '2026-12-02'
 };

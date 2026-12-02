@@ -8,6 +8,9 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { Link } from '@/lib/navigation';
 import { buildAuthorityGraph, buildAuthorityBreadcrumbs, getAuthorityFaqs } from '@/lib/authorityContent';
 import { fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
+import { fetchPgLocalityStats } from '@/lib/server/localityInventory';
+import { getAllAmenities } from '@/data/amenities';
+import { getAmenityIcon } from '@/lib/amenityIcons';
 import { AuthorityIntro } from '@/components/seo/authority/AuthorityIntro';
 import { AuthorityCommuteTable } from '@/components/seo/authority/AuthorityCommuteTable';
 import { AuthorityRentTable } from '@/components/seo/authority/AuthorityRentTable';
@@ -33,10 +36,11 @@ import {
     ShoppingCart,
     Building2,
     Shield,
+    Sparkles,
     TrendingUp,
     Briefcase
 } from 'lucide-react';
-import type { LocalityAuthorityProfile } from '@/data/authority/types';
+import type { AuthorityRentTableRow, LocalityAuthorityProfile } from '@/data/authority/types';
 
 interface AuthorityLocalityPageProps {
     profile: LocalityAuthorityProfile;
@@ -72,9 +76,12 @@ export default async function AuthorityLocalityPage({
         if (overrideFeature.toLowerCase() === 'ac') filterObj.hasAC = true;
     }
 
+    const isBellandur = profile.slug === 'bellandur';
     const dynamicTitle = normalizedGender
         ? `${normalizedGender === 'female' ? 'Girls' : 'Boys'} PG in ${profile.name}`
-        : `PG & Coliving in ${profile.name}${programmaticModifier}`;
+        : !programmaticModifier && isBellandur
+          ? `PG in ${profile.name}, Bangalore`
+          : `PG & Coliving in ${profile.name}${programmaticModifier}`;
     const metaTitle = overrideMaxPrice || normalizedGender || overrideFeature
         ? `${dynamicTitle} | Verified Stays | MakeMyStay.ai`
         : profile.metaTitle;
@@ -95,20 +102,89 @@ export default async function AuthorityLocalityPage({
         ? `/pg-in-${profile.slug}-with-${overrideFeature.toLowerCase()}`
         : `/pg/${profile.slug}`;
 
+    const [{ items: initialProperties, total, propertyCounts }, liveStats] = await Promise.all([
+        fetchPropertiesServer(filterObj),
+        isBellandur ? fetchPgLocalityStats(profile.slug) : Promise.resolve(null),
+    ]);
+
+    const fmtInr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+    const fmtRange = (r: { min: number; max: number }) =>
+        r.min === r.max ? `${fmtInr(r.min)}/mo` : `${fmtInr(r.min)} – ${fmtInr(r.max)}/mo`;
+
+    const effectiveRentRows: AuthorityRentTableRow[] = (() => {
+        if (!isBellandur) return profile.averageRentTable;
+        if (!liveStats || liveStats.count === 0) return [];
+        const rows: AuthorityRentTableRow[] = [];
+        if (liveStats.triple) {
+            rows.push({
+                roomType: 'Triple Sharing PG',
+                priceRange: fmtRange(liveStats.triple),
+                description: `Live triple-sharing rent across verified ${profile.name} listings. Inclusions vary by property — check the individual PG listing.`,
+            });
+        }
+        if (liveStats.double) {
+            rows.push({
+                roomType: 'Double Sharing PG',
+                priceRange: fmtRange(liveStats.double),
+                description: `Live double-sharing rent across verified ${profile.name} listings. Inclusions vary by property — check the individual PG listing.`,
+            });
+        }
+        if (liveStats.single) {
+            rows.push({
+                roomType: 'Single Occupancy PG',
+                priceRange: fmtRange(liveStats.single),
+                description: `Live single-room rent across verified ${profile.name} listings. Inclusions vary by property — check the individual PG listing.`,
+            });
+        }
+        if (rows.length === 0 && liveStats.minPrice != null) {
+            rows.push({
+                roomType: `Verified PG Stays in ${profile.name}`,
+                priceRange:
+                    liveStats.maxPrice != null && liveStats.maxPrice > liveStats.minPrice
+                        ? `${fmtInr(liveStats.minPrice)} – ${fmtInr(liveStats.maxPrice)}/mo`
+                        : `From ${fmtInr(liveStats.minPrice)}/mo`,
+                description: `Starting monthly rents across ${liveStats.count} verified ${profile.name} listings. Check individual property pages for sharing options and inclusions.`,
+            });
+        }
+        return rows;
+    })();
+
+    const liveAmenities = (() => {
+        if (!isBellandur || !liveStats || liveStats.count <= 0) return [];
+        const counts = liveStats.amenityCounts;
+        return getAllAmenities()
+            .filter((a) => (counts[a.slug] ?? 0) > 0)
+            .map((a) => ({
+                ...a,
+                matchedCount: counts[a.slug] ?? 0,
+            }));
+    })();
+
+    const baseFaqs = getAuthorityFaqs(profile);
+    const faqs = (() => {
+        if (!isBellandur || !liveStats || liveStats.count === 0 || liveStats.minPrice == null) return baseFaqs;
+        const parts = [
+            liveStats.triple && `${fmtRange(liveStats.triple)} for triple sharing`,
+            liveStats.double && `${fmtRange(liveStats.double)} for double sharing`,
+            liveStats.single && `${fmtRange(liveStats.single)} for single occupancy`,
+        ].filter(Boolean);
+        const tierDetail = parts.length ? ` Current sharing rates include ${parts.join(', ')}.` : '';
+        const liveRentAnswer = `PGs in ${profile.name} on MakeMyStay start from ${fmtInr(liveStats.minPrice)} per month across ${liveStats.count} verified ${liveStats.count === 1 ? 'listing' : 'listings'}.${tierDetail} Facilities and inclusions vary by property. Check the individual PG listing.`;
+        return baseFaqs.map((item, idx) =>
+            idx === 0 ? { ...item, answer: liveRentAnswer } : item,
+        );
+    })();
+
     const jsonLd = buildAuthorityGraph({
         ...profile,
         metaTitle,
         metaDescription: metaDesc,
-    }, canonicalPath);
+    }, canonicalPath, faqs);
     
     const breadcrumbItems = buildAuthorityBreadcrumbs(profile);
     if (programmaticModifier) {
         breadcrumbItems.push({ name: dynamicTitle, path: canonicalPath });
     }
-    
-    const faqs = getAuthorityFaqs(profile);
-
-    const { items: initialProperties, total, propertyCounts } = await fetchPropertiesServer(filterObj);
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
@@ -207,16 +283,54 @@ export default async function AuthorityLocalityPage({
                             <AuthorityCalculators />
 
                             {/* Rent & Price Trends */}
-                            <section className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm" aria-labelledby="rent-heading">
-                                <h2 id="rent-heading" className="text-2xl font-bold text-slate-900 mb-6 flex items-center gap-2">
-                                    <TrendingUp className="w-6 h-6 text-brand-red" />
-                                    {profile.name} Rent Insights
-                                </h2>
-                                <AuthorityRentTable rows={profile.averageRentTable} />
-                                <div className="mt-8 space-y-6">
-                                    <AuthorityPriceTrends rows={profile.pgPriceTrends} />
-                                </div>
-                            </section>
+                            {(effectiveRentRows.length > 0 || profile.pgPriceTrends.length > 0) && (
+                                <section id="rental-guide" className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm" aria-labelledby="rent-heading">
+                                    <h2 id="rent-heading" className="text-2xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                        <TrendingUp className="w-6 h-6 text-brand-red" />
+                                        {profile.name} Rent Insights
+                                    </h2>
+                                    {isBellandur && liveStats && liveStats.count > 0 && liveStats.minPrice != null && (
+                                        <p className="text-sm text-slate-600 mb-5">
+                                            Starting from <strong className="text-slate-900">{fmtInr(liveStats.minPrice)}/month</strong> across{' '}
+                                            <strong className="text-slate-900">{liveStats.count} verified {profile.name} PG listings</strong>. Sharing options and inclusions vary by property — check the individual PG listing.
+                                        </p>
+                                    )}
+                                    {effectiveRentRows.length > 0 && <AuthorityRentTable rows={effectiveRentRows} />}
+                                    {profile.pgPriceTrends.length > 0 && (
+                                        <div className="mt-8 space-y-6">
+                                            <AuthorityPriceTrends rows={profile.pgPriceTrends} />
+                                        </div>
+                                    )}
+                                </section>
+                            )}
+
+                            {/* Inventory-Backed PG Amenities */}
+                            {liveAmenities.length > 0 && liveStats && (
+                                <section id="amenities" className="bg-white rounded-2xl p-8 border border-slate-200 shadow-sm" aria-labelledby="pg-amenities-heading">
+                                    <h2 id="pg-amenities-heading" className="text-2xl font-bold text-slate-900 mb-2 flex items-center gap-2">
+                                        <Sparkles className="w-6 h-6 text-brand-red" />
+                                        Verified PG Amenities in {profile.name}
+                                    </h2>
+                                    <p className="text-sm text-slate-600 mb-6">
+                                        Based on amenities listed across {liveStats.count} active verified PG listings in {profile.name}. Availability varies by property — check the individual PG listing.
+                                    </p>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        {liveAmenities.map((amenity) => (
+                                            <div key={amenity.id} className="rounded-xl border border-slate-200 p-4 bg-white flex items-start gap-3">
+                                                <div className="text-brand-red mt-0.5 shrink-0">
+                                                    {getAmenityIcon(amenity.name)}
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-semibold text-slate-900 text-sm">{amenity.name}</h3>
+                                                    <p className="text-xs text-slate-600 mt-0.5">
+                                                        Listed on {amenity.matchedCount} of {liveStats.count} verified {profile.name} PG listings. Availability varies by property — check the individual PG listing.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
 
                             {/* Local Insights */}
                             {profile.localInsights && (
