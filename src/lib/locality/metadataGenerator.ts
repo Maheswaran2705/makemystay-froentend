@@ -71,6 +71,38 @@ export function buildLocalityTitleAndDescription(
 
     // Optional segments, in order of value; each is added only if it still fits.
     const rooms = stats && stats.count > 0 && !stats.single ? 'Shared rooms' : 'Shared & private rooms';
+
+    // Bellandur: prioritize live count + starting rent + key ORR tech park landmarks within 155 chars.
+    if (locality.slug === 'bellandur') {
+        const bellandurDesc = hasCount
+            ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''} near RMZ Ecospace & RMZ Ecoworld. ${rooms}, zero brokerage – book a free visit.`
+            : `Find verified PGs in ${name}, Bangalore near RMZ Ecospace & RMZ Ecoworld. ${rooms}, zero brokerage – book a free visit.`;
+        return { title, description: bellandurDesc };
+    }
+
+    // Marathahalli: include accurate local landmarks alongside live count and starting rent within 155 chars.
+    if (locality.slug === 'marathahalli') {
+        const marathahalliDesc = hasCount
+            ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''} near Outer Ring Road & Spice Garden. ${rooms}, zero brokerage – book a visit.`
+            : `Find verified PGs in ${name}, Bangalore near Outer Ring Road & Spice Garden. ${rooms}, zero brokerage – book a visit.`;
+        return { title, description: marathahalliDesc };
+    }
+
+    // Koramangala: include accurate local landmarks alongside live count and starting rent within 155 chars.
+    if (locality.slug === 'koramangala') {
+        const koramangalaDesc = hasCount
+            ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''} near Christ University & 5th Block. ${rooms}, zero brokerage – book a free visit.`
+            : `Find verified PGs in ${name}, Bangalore near Christ University & 5th Block. ${rooms}, zero brokerage – book a free visit.`;
+        return { title, description: koramangalaDesc };
+    }
+
+    // Electronic City: include accurate IT hub landmarks alongside live count and starting rent within 155 chars.
+    if (locality.slug === 'electronic-city') {
+        const ecityDesc = hasCount
+            ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''} near Phase 1, Infosys & Wipro. ${rooms}, zero brokerage – book a free visit.`
+            : `Find verified PGs in ${name}, Bangalore near Phase 1, Infosys & Wipro. ${rooms}, zero brokerage – book a free visit.`;
+        return { title, description: ecityDesc };
+    }
     const landmarkAnchor =
         locality.slug === 'koramangala'
             ? "Christ University, St. John's & 5th Block"
@@ -98,7 +130,9 @@ export function buildLocalityTitleAndDescription(
                                   ? 'Manyata Tech Park & Hebbal Lake'
                                   : locality.slug === 'beml-layout'
                                     ? 'Brigade Tech Gardens & ITPL Rd'
-                                    : park;
+                                    : locality.slug === 'brookefield'
+                                      ? 'ITPL & Kundalahalli Metro'
+                                      : park;
     const optional: string[] = [];
     const sharing = stats && hasCount ? sharingPriceSegment(stats) : null;
     if (sharing) optional.push(sharing);

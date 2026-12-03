@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getLocalityBySlug } from '@/data/localities';
 import { getPgLocationBySlug, resolveLegacyPgSlug } from '@/data/pgLocations';
-import { fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
+import { fetchCuratedPgPropertiesServer, fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
 import { SITE_URL } from '@/lib/siteConfig';
 import { computePgLocalityStats, type PgLocalityStats } from '@/lib/listingInventoryStats';
 
@@ -171,6 +171,19 @@ export async function fetchPgLocalityStats(citySlug: string): Promise<PgLocality
             limit: 100,
             sort_by: 'newest',
         });
+        return computePgLocalityStats(items, total);
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Fetch live city-wide PG stats for `/pg/bangalore` using the same curated Bangalore inventory fetcher.
+ * Returns null on API failure so callers can fall back cleanly without hardcoded rent figures.
+ */
+export async function fetchBangalorePgHubStats(): Promise<PgLocalityStats | null> {
+    try {
+        const { items, total } = await fetchCuratedPgPropertiesServer();
         return computePgLocalityStats(items, total);
     } catch {
         return null;

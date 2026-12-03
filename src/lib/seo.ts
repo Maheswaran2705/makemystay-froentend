@@ -251,12 +251,36 @@ export function propertyDetailPageSeo(property: Property, detailPath: string): P
     };
 }
 
+export interface PgBangaloreHubSeoStats {
+    count?: number | null;
+    minPrice?: number | null;
+}
+
 /** City hub: `/pg/bangalore` — primary “PG in Bangalore” landing. */
-export function pgBangaloreHubSeo(): PageSEOInput {
+export function pgBangaloreHubSeo(stats?: PgBangaloreHubSeoStats | null): PageSEOInput {
+    const count = typeof stats?.count === 'number' && stats.count > 0 ? stats.count : null;
+    const minPrice = typeof stats?.minPrice === 'number' && stats.minPrice > 0 ? stats.minPrice : null;
+    const formattedMin = minPrice != null ? `₹${minPrice.toLocaleString('en-IN')}` : null;
+
+    const title = formattedMin
+        ? `PG in Bangalore from ${formattedMin} | Verified Stays`
+        : 'PG in Bangalore | Verified Stays & Coliving';
+
+    let description: string;
+    if (count != null && formattedMin != null) {
+        description = `Browse ${count} verified PGs in Bangalore from ${formattedMin}/mo in Whitefield, Marathahalli, HSR, Bellandur & Koramangala. Real photos, zero brokerage.`;
+    } else if (count != null) {
+        description = `Browse ${count} verified PGs in Bangalore across Whitefield, Marathahalli, HSR, Bellandur & Koramangala. Real photos, transparent rent & zero brokerage.`;
+    } else if (formattedMin != null) {
+        description = `Browse verified PGs in Bangalore from ${formattedMin}/mo in Whitefield, Marathahalli, HSR, Bellandur & Koramangala. Real photos, zero brokerage.`;
+    } else {
+        description =
+            'Browse verified PGs in Bangalore across Whitefield, Marathahalli, HSR, Bellandur & Koramangala. Real photos, transparent rent & zero brokerage.';
+    }
+
     return {
-        title: 'PG in Bangalore from ₹6K | Verified Stays',
-        description:
-            'Browse verified PGs in Bangalore from ₹6,000/mo. Zero brokerage, real photos, and transparent pricing. Book your stay on MakeMyStay.ai today.',
+        title,
+        description,
         path: '/pg/bangalore',
         canonicalUrl: 'https://makemystay.ai/pg/bangalore',
     };

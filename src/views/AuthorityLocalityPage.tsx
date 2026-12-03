@@ -7,6 +7,7 @@ import { FaqSection } from '@/components/seo/FaqSection';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Link } from '@/lib/navigation';
 import { buildAuthorityGraph, buildAuthorityBreadcrumbs, getAuthorityFaqs } from '@/lib/authorityContent';
+import { buildPgHubItemListSchema } from '@/lib/schema';
 import { fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
 import { fetchPgLocalityStats } from '@/lib/server/localityInventory';
 import { getAllAmenities } from '@/data/amenities';
@@ -180,6 +181,11 @@ export default async function AuthorityLocalityPage({
         metaTitle,
         metaDescription: metaDesc,
     }, canonicalPath, faqs);
+
+    const itemListLd = buildPgHubItemListSchema(initialProperties, {
+        name: `PG listings in ${profile.name}, Bangalore`,
+        description: `Verified paying guest stays in ${profile.name}, Bangalore — same URLs as on-page listing cards.`,
+    });
     
     const breadcrumbItems = buildAuthorityBreadcrumbs(profile);
     if (programmaticModifier) {
@@ -189,6 +195,7 @@ export default async function AuthorityLocalityPage({
     return (
         <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
             <JsonLd data={jsonLd} id="locality-authority-jsonld" />
+            {itemListLd ? <JsonLd data={itemListLd} id="locality-authority-itemlist-jsonld" /> : null}
             <Navbar />
 
             <main id="main-content" className="flex-grow pt-20 pb-16">
@@ -219,14 +226,14 @@ export default async function AuthorityLocalityPage({
 
                 {/* ── Properties Widget (Full-Width, Displayed First — Above Content) ── */}
                 <section
-                    aria-labelledby="properties-heading"
+                    aria-label={`Verified PG listings in ${profile.name}`}
                     className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8"
                 >
-                    <div className="mb-4 flex items-center justify-between">
-                        <h2 id="properties-heading" className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                            <Building2 className="w-6 h-6 text-brand-red" />
-                            Top PGs in {profile.name}
-                        </h2>
+                    <div className="mb-3 flex items-center gap-2 text-sm font-medium text-slate-600">
+                        <Building2 className="w-4 h-4 text-brand-red shrink-0" aria-hidden />
+                        <span>
+                            Verified stays near RMZ Ecospace, RMZ Ecoworld &amp; Outer Ring Road — filter by budget, sharing type, and food plan.
+                        </span>
                     </div>
                     <Properties
                         hideChrome
