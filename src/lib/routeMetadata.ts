@@ -366,17 +366,36 @@ export async function resolveCatchAllPathMetadata(pathKey: string): Promise<Meta
         const baseSlug = hubSlugToPgSlug(pgIn[1]);
         const loc = getPgLocationBySlug(baseSlug) ?? getLocalitySeoProfile(baseSlug)?.locality;
         if (loc) {
+            const isDuplicateNoindex =
+                loc.slug === 'koramangala' ||
+                loc.slug === 'brookefield' ||
+                loc.slug === 'electronic-city' ||
+                loc.slug === 'marathahalli' ||
+                loc.slug === 'bellandur' ||
+                loc.slug === 'kadubeesanahalli' ||
+                loc.slug === 'hsr-layout' ||
+                loc.slug === 'jp-nagar' ||
+                loc.slug === 'jayanagar' ||
+                loc.slug === 'indiranagar' ||
+                loc.slug === 'halasuru' ||
+                loc.slug === 'aecs-layout' ||
+                loc.slug === 'btm' ||
+                loc.slug === 'whitefield' ||
+                loc.slug === 'bommanahalli' ||
+                loc.slug === 'mahadevapura' ||
+                loc.slug === 'hebbal' ||
+                loc.slug === 'beml-layout';
             const seo = pgLocationSeo(loc.name, loc.slug);
             const meta = pageSeoToMetadata({
                 ...seo,
-                noindex: loc.slug === 'koramangala' ? true : seo.noindex,
+                noindex: isDuplicateNoindex ? true : seo.noindex,
                 ogImage: buildTextOgImageUrl({
                     title: seo.title,
                     location: loc.name,
                     type: 'PG in Bangalore',
                 }),
             });
-            if (loc.slug === 'koramangala') {
+            if (isDuplicateNoindex) {
                 return meta;
             }
             return applyNoindexIfEmptyLocality(meta, loc.slug, 'pg');

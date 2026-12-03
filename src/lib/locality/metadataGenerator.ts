@@ -72,7 +72,33 @@ export function buildLocalityTitleAndDescription(
     // Optional segments, in order of value; each is added only if it still fits.
     const rooms = stats && stats.count > 0 && !stats.single ? 'Shared rooms' : 'Shared & private rooms';
     const landmarkAnchor =
-        locality.slug === 'koramangala' ? "Christ University, St. John's & 5th Block" : park;
+        locality.slug === 'koramangala'
+            ? "Christ University, St. John's & 5th Block"
+            : locality.slug === 'hsr-layout'
+              ? '27th Main Road & Sectors 1–7'
+              : locality.slug === 'jp-nagar'
+                ? 'JP Nagar Metro & Bannerghatta Road'
+                : locality.slug === 'jayanagar'
+                  ? 'Jayanagar Metro & 4th Block'
+                  : locality.slug === 'indiranagar'
+                    ? 'Indiranagar Metro & 100 Ft Road'
+                    : locality.slug === 'halasuru'
+                      ? 'Halasuru Metro & Ulsoor Lake'
+                      : locality.slug === 'aecs-layout'
+                        ? 'CMRIT & Kundalahalli Metro'
+                        : locality.slug === 'btm'
+                          ? 'BTM Metro & Silk Board'
+                          : locality.slug === 'whitefield'
+                            ? 'ITPL & Kadugodi Metro'
+                            : locality.slug === 'bommanahalli'
+                              ? 'Bommanahalli Metro & Hosur Road'
+                              : locality.slug === 'mahadevapura'
+                                ? 'Phoenix Marketcity & Bagmane'
+                                : locality.slug === 'hebbal'
+                                  ? 'Manyata Tech Park & Hebbal Lake'
+                                  : locality.slug === 'beml-layout'
+                                    ? 'Brigade Tech Gardens & ITPL Rd'
+                                    : park;
     const optional: string[] = [];
     const sharing = stats && hasCount ? sharingPriceSegment(stats) : null;
     if (sharing) optional.push(sharing);

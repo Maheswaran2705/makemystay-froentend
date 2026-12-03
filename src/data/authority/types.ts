@@ -116,7 +116,7 @@ export interface LocalityAuthorityProfile {
     bestApartments: string[];
     
     // Section 8: Insights & Guides (NEW)
-    marketDashboard: AuthorityMarketDashboardData;
+    marketDashboard?: AuthorityMarketDashboardData;
     personaGuides: AuthorityPersonaGuide[];
     localInsights: AuthorityLocalInsights;
     
