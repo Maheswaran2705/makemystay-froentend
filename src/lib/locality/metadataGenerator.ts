@@ -69,12 +69,22 @@ export function buildLocalityTitleAndDescription(
     candidates.push(`PG in ${name}, Bangalore – Verified, Zero Brokerage`);
     const title = candidates.find((t) => t.length <= MAX_TITLE_LENGTH) ?? candidates[candidates.length - 1];
 
-    // Typical (median) rent is what renters and AI answers actually quote; only shown with 3+ priced listings.
-    const hasMedian = !!stats && stats.pricedCount >= 3 && stats.medianPrice != null;
-    const lead = hasCount
-        ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''}${hasMedian ? `, typical ${inr(stats!.medianPrice!)}` : ''}.`
+    // Typical (median) rent is shown only with 3+ priced listings and when distinct from minPrice
+    // (avoids awkward duplicates like "from ₹9,000/mo, typical ₹9,000").
+    const hasDistinctMedian =
+        !!stats &&
+        stats.pricedCount >= 3 &&
+        stats.medianPrice != null &&
+        (!hasPrice || stats.medianPrice !== stats.minPrice);
+    const leadBase = hasCount
+        ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''}.`
         : `Find verified PGs in ${name}, Bangalore.`;
-    const cta = 'Zero brokerage – book a free site visit today.';
+    const leadWithMedian =
+        hasCount && hasDistinctMedian
+            ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''}, typical ${inr(stats!.medianPrice!)}.`
+            : leadBase;
+    const ctaFull = 'Zero brokerage – book a free site visit today.';
+    const ctaShort = 'Zero brokerage – book a free visit.';
 
     // Optional segments, in order of value; each is added only if it still fits.
     const rooms = stats && stats.count > 0 && !stats.single ? 'Shared rooms' : 'Shared & private rooms';
@@ -140,17 +150,31 @@ export function buildLocalityTitleAndDescription(
                                     : locality.slug === 'brookefield'
                                       ? 'ITPL & Kundalahalli Metro'
                                       : park;
-    const optional: string[] = [];
+    const landmarkSegment = landmarkAnchor ? `${rooms} near ${landmarkAnchor}.` : null;
     const sharing = stats && hasCount ? sharingPriceSegment(stats) : null;
-    if (sharing) optional.push(sharing);
-    if (landmarkAnchor) optional.push(`${rooms} near ${landmarkAnchor}.`);
 
-    const accepted: string[] = [];
-    for (const segment of optional) {
-        const next = [...accepted, segment];
-        if (`${lead} ${next.join(' ')} ${cta}`.length <= TARGET_DESCRIPTION_LENGTH) accepted.push(segment);
+    let description: string;
+    if (landmarkSegment) {
+        // Prioritize preserving the configured locality landmark within 155 chars:
+        // keep typical median rent when it fits alongside the landmark (shortening CTA if needed),
+        // otherwise drop typical rent before ever dropping the landmark.
+        const descCandidates: string[] = [];
+        if (hasDistinctMedian) {
+            descCandidates.push(`${leadWithMedian} ${landmarkSegment} ${ctaFull}`);
+            descCandidates.push(`${leadWithMedian} ${landmarkSegment} ${ctaShort}`);
+        }
+        descCandidates.push(`${leadBase} ${landmarkSegment} ${ctaFull}`);
+        descCandidates.push(`${leadBase} ${landmarkSegment} ${ctaShort}`);
+        description =
+            descCandidates.find((d) => d.length <= TARGET_DESCRIPTION_LENGTH) ??
+            `${leadBase} ${ctaFull}`;
+    } else {
+        const accepted: string[] = [];
+        if (sharing && `${leadWithMedian} ${sharing} ${ctaFull}`.length <= TARGET_DESCRIPTION_LENGTH) {
+            accepted.push(sharing);
+        }
+        description = [leadWithMedian, ...accepted, ctaFull].join(' ');
     }
-    const description = [lead, ...accepted, cta].join(' ');
 
     return { title, description };
 }
