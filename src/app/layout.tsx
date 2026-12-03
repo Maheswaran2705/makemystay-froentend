@@ -61,7 +61,14 @@ export const metadata: Metadata = {
         site: '@Makemystay16268',
     },
     icons: {
-        icon: '/icon.svg',
+        // Raster icons first: Bing and Google search results need a .ico/.png favicon (≥48px);
+        // with only an SVG, Bing shows a generic globe next to makemystay.ai results.
+        icon: [
+            { url: '/favicon.ico', sizes: '48x48' },
+            { url: '/favicon-96.png', type: 'image/png', sizes: '96x96' },
+            { url: '/icon.svg', type: 'image/svg+xml' },
+        ],
+        shortcut: '/favicon.ico',
         apple: '/apple-touch-icon.png',
     },
     manifest: '/manifest.json',
