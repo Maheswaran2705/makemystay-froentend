@@ -75,6 +75,19 @@ export function middleware(request: NextRequest) {
     });
   }
 
+  // 0d. Spaces in locality URLs, e.g. "/pg/hsr layout" or "/pg/kr%20puram" -> "/pg/hsr-layout"
+  if (/^\/(pg|rent)\/[^/]*\s/.test(decodedLower)) {
+    const spaced = request.nextUrl.clone();
+    const host = (request.headers.get('x-forwarded-host') || request.headers.get('host') || spaced.host).split(':')[0];
+    if (!host.startsWith('localhost') && !host.startsWith('127.0.0.1')) {
+      spaced.host = host.replace(/^www\./, '');
+      spaced.port = '';
+    }
+    spaced.pathname = decodedLower.replace(/\s+/g, '-');
+    spaced.search = '';
+    return NextResponse.redirect(spaced, 301);
+  }
+
   const url = request.nextUrl.clone();
   const forwardedHost = request.headers.get('x-forwarded-host') || request.headers.get('host') || url.host;
   const cleanHost = forwardedHost.split(':')[0]; // Strip any internal port (e.g. :3000)

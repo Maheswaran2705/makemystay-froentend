@@ -20,6 +20,7 @@ import { OFFICES } from '@/data/offices';
 import { generateOfficeSeoInput } from '@/lib/officeSeoGenerator';
 import { haversineDistance } from '@/lib/geo';
 import type { Property } from '@/types/api';
+import { getPropertyDetailPath } from '@/lib/propertyRouting';
 
 /**
  * Server component that renders the office hub page.
@@ -91,7 +92,7 @@ export default async function OfficeLandingPage({ slug = '' }: { slug?: string }
       />
       <BreadcrumbSchema items={breadcrumbItems} />
       <PlaceSchema name={office.name} description={`Office hub near ${office.name}, Bangalore – listings of PGs, coliving spaces and rentals within close proximity.`} />
-      <ItemListSchema items={nearby.map((p) => ({ url: `/property/${p.slug ?? p.id}`, name: p.title }))} />
+      <ItemListSchema items={nearby.map((p) => ({ url: getPropertyDetailPath(p), name: p.title }))} />
 
       <Navbar />
       <main id="main-content" className="flex-grow pt-20 pb-16">

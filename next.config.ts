@@ -66,6 +66,23 @@ const nextConfig: NextConfig = {
             { source: '/buy/bangalore', destination: '/buy/in/bangalore', permanent: true },
             { source: '/plot/bangalore', destination: '/plots/in/bangalore', permanent: true },
             { source: '/properties/id/:id', destination: '/properties/:id', permanent: true },
+            // Legacy tech-park / office URLs found as 404s in Search Console (Dec 2026)
+            { source: '/office/embassy-techvillage', destination: '/office/embassy-tech-village', permanent: true },
+            { source: '/office/itpl', destination: '/pg-near-itpl', permanent: true },
+            { source: '/office/rmz-infinity', destination: '/pg-near-rmz-infinity', permanent: true },
+            { source: '/office/helios-business-park', destination: '/pg-near-helios-business-park', permanent: true },
+            { source: '/office/cessna-business-park', destination: '/pg-near-cessna-business-park', permanent: true },
+            { source: '/office/electronic-city-phase-1', destination: '/pg/electronic-city', permanent: true },
+            { source: '/office/wipro-sarjapur-campus', destination: '/pg/sarjapur-road', permanent: true },
+            { source: '/office/rga-tech-park', destination: '/pg/sarjapur-road', permanent: true },
+            { source: '/pg-near-manyata-tech-park', destination: '/pg-near-manyata', permanent: true },
+            { source: '/pg-near-electronic-city-phase-1', destination: '/pg/electronic-city', permanent: true },
+            { source: '/pg-near-wipro-sarjapur-campus', destination: '/pg/sarjapur-road', permanent: true },
+            { source: '/pg-near-rga-tech-park', destination: '/pg/sarjapur-road', permanent: true },
+            // Old gender wording -> current girls/boys pages (unknown areas still 404 there)
+            { source: '/pg-for-female-in-:slug', destination: '/pg-for-girls-in-:slug', permanent: true },
+            { source: '/pg-for-male-in-:slug', destination: '/pg-for-boys-in-:slug', permanent: true },
+            { source: '/blog/ultimate-pg-rental-guide-bangalore', destination: '/blog/pg-in-bangalore-guide', permanent: true },
         ];
     },
     async rewrites() {
