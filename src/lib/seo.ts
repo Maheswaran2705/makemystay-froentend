@@ -1,3 +1,4 @@
+import type { PgLocalityStats } from '@/lib/listingInventoryStats';
 import { buildPropertyOgImageUrl } from '@/lib/ogImage';
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/siteConfig';
 import type { Property } from '@/types/api';
@@ -251,14 +252,32 @@ export function propertyDetailPageSeo(property: Property, detailPath: string): P
     };
 }
 
-/** City hub: `/pg/bangalore` — primary “PG in Bangalore” landing. */
-export function pgBangaloreHubSeo(): PageSEOInput {
-    return {
-        title: 'PG in Bangalore from ₹6K | Verified Stays',
-        description:
-            'Browse verified PGs in Bangalore from ₹6,000/mo. Zero brokerage, real photos, and transparent pricing. Book your stay on MakeMyStay.ai today.',
+/** City hub: `/pg/bangalore` — primary “PG in Bangalore” landing. Uses live inventory when available. */
+export function pgBangaloreHubSeo(stats?: PgLocalityStats | null): PageSEOInput {
+    const base = {
         path: '/pg/bangalore',
         canonicalUrl: 'https://makemystay.ai/pg/bangalore',
+    };
+    if (!stats || stats.count <= 0 || stats.minPrice == null) {
+        return {
+            ...base,
+            title: 'PG in Bangalore from ₹6K | Verified Stays',
+            description:
+                'Browse verified PGs in Bangalore from ₹6,000/mo. Zero brokerage, real photos, and transparent pricing. Book your stay on MakeMyStay.ai today.',
+        };
+    }
+    const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+    const month = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date());
+    const n = stats.count;
+    const titles = [
+        `PG in Bangalore: ${n} Verified PGs from ${inr(stats.minPrice)} (${month})`,
+        `PG in Bangalore: ${n} Verified from ${inr(stats.minPrice)}`,
+    ];
+    const typical = stats.pricedCount >= 3 && stats.medianPrice != null ? `, typical ${inr(stats.medianPrice)}` : '';
+    return {
+        ...base,
+        title: titles.find((t) => t.length <= 60) ?? titles[titles.length - 1],
+        description: `${n} verified PGs across Bangalore from ${inr(stats.minPrice)}/mo${typical}. Compare HSR, Koramangala, Whitefield & more. Zero brokerage, real photos.`.slice(0, 160),
     };
 }
 

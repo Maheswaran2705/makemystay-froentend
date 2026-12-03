@@ -23,20 +23,20 @@ export interface BlogPost {
 export const BLOG_POSTS: BlogPost[] = [
     {
         slug: 'pg-in-bangalore-guide',
-        title: 'PG in Bangalore 2026: Complete Guide to Rent, Areas & What to Look For',
+        title: 'PG in Bangalore 2026: Rent by Area, Deposits & What to Check',
         description:
-            'Complete 2026 guide to PG in Bangalore: area-wise prices, amenities checklist, deposit norms, and booking tips for professionals and students.',
+            'How much is a PG in Bangalore? Shared rooms ₹6K–15K, private ₹15K–25K a month. Rent by area, deposit and notice norms, and a checklist before you pay.',
         publishedAt: '2026-04-29',
-        updatedAt: '2026-04-29',
+        updatedAt: '2026-12-03',
         authorName: 'MakeMyStay Team',
         authorType: 'Organization',
         readTimeMin: 12,
         category: 'Guides',
         imageUrl: '/images/blog/pg-living.png',
         body: [
-            "Finding a PG in Bangalore does not have to be stressful. This guide covers average rent by area, what to check before booking, and how to avoid common mistakes.",
+            "A PG in Bangalore usually costs ₹6,000 to ₹15,000 a month for a shared room and ₹15,000 to ₹25,000 for a private room, with a deposit of 1 to 2 months' rent. For this month's median rent in each area, see the live MakeMyStay Bangalore PG Rent Index at makemystay.ai/reports, which is recalculated every hour from available listings.",
             'A PG (Paying Guest) in Bangalore is a shared accommodation where you rent a furnished room with meals, WiFi, and basic amenities on a monthly basis. PGs are popular for IT professionals, students, and new joiners because they usually need less upfront commitment.',
-            '2026 price benchmark: shared rooms usually fall in ₹6,000 to ₹15,000, while private rooms often range between ₹15,000 and ₹25,000 depending on area and inclusions.',
+            'Price benchmark: shared rooms usually fall in ₹6,000 to ₹15,000, while private rooms often range between ₹15,000 and ₹25,000 depending on area and inclusions. In December 2026 the median starting rent across 13 Bangalore localities on MakeMyStay was about ₹9,250 a month, lowest in Electronic City and highest around Kadubeesanahalli.',
             'Area snapshot: Koramangala and Indiranagar are premium, HSR and Whitefield sit in the mid-to-premium band, while Electronic City, Marathahalli, and BTM provide stronger budget-to-value options.',
             'For IT professionals, top picks remain Whitefield, Electronic City, Bellandur/Marathahalli, and Manyata corridor. For students, Koramangala and Jayanagar are frequent choices due to college proximity.',
             "A reliable PG should include high-speed WiFi, 24/7 security, power backup, meals, housekeeping, laundry support, and clean washrooms. Always verify these onsite instead of relying only on listing text.",

@@ -126,7 +126,7 @@ export async function resolvePgSlugMetadata(slug: string): Promise<Metadata> {
         return resolvePropertyPageMetadata(param);
     }
 
-    if (param === 'bangalore') return pageSeoToMetadata(pgBangaloreHubSeo());
+    if (param === 'bangalore') return pageSeoToMetadata(pgBangaloreHubSeo(await fetchPgLocalityStats('bangalore')));
     if (param === 'hyderabad') return pageSeoToMetadata(pgHyderabadHubSeo());
     if (param === 'pune') return pageSeoToMetadata(pgPuneHubSeo());
 

@@ -10,6 +10,7 @@ import { QuickAnswersBlock } from '@/components/seo/QuickAnswersBlock';
 import { FaqSection } from '@/components/seo/FaqSection';
 import { PG_LOCATIONS } from '@/data/pgLocations';
 import { buildPageSEO, pgBangaloreHubSeo } from '@/lib/seo';
+import type { PgLocalityStats } from '@/lib/listingInventoryStats';
 import { buildPgHubItemListSchema, buildPgLocationCombinedGraph } from '@/lib/schema';
 import type { Property } from '@/types/api';
 import Properties from '@/views/Properties';
@@ -53,15 +54,18 @@ const HUB_FAQS = [
 interface PGBangaloreHubProps {
     initialProperties?: Property[];
     initialTotalCount?: number;
+    /** Live city-wide PG stats for the title/description (fetched on the server). */
+    seoStats?: PgLocalityStats | null;
     initialPropertyCounts?: Record<string, number>;
 }
 
 export default function PGBangaloreHub({
     initialProperties,
     initialTotalCount,
+    seoStats,
     initialPropertyCounts,
 }: PGBangaloreHubProps = {}) {
-    const helmet = buildPageSEO(pgBangaloreHubSeo());
+    const helmet = buildPageSEO(pgBangaloreHubSeo(seoStats));
     const breadcrumbItems = [
         { name: 'Home', path: '/' },
         { name: 'PG', path: '/pg' },
