@@ -112,25 +112,27 @@ function buildBangaloreHubFaqs(stats: PgLocalityStats | null) {
 interface PGBangaloreHubProps {
     initialProperties?: Property[];
     initialTotalCount?: number;
+    /** Live city-wide PG stats for the title/description (fetched on the server). */
+    seoStats?: PgLocalityStats | null;
     initialPropertyCounts?: Record<string, number>;
 }
 
 export default function PGBangaloreHub({
     initialProperties,
     initialTotalCount,
+    seoStats,
     initialPropertyCounts,
 }: PGBangaloreHubProps = {}) {
     const hubStats = useMemo(
         () =>
             initialProperties?.length
                 ? computePgLocalityStats(initialProperties, initialTotalCount)
-                : null,
-        [initialProperties, initialTotalCount]
+                : (seoStats ?? null),
+        [initialProperties, initialTotalCount, seoStats]
     );
 
     const helmet = useMemo(() => buildPageSEO(pgBangaloreHubSeo(hubStats)), [hubStats]);
     const hubFaqs = useMemo(() => buildBangaloreHubFaqs(hubStats), [hubStats]);
-
     const breadcrumbItems = [
         { name: 'Home', path: '/' },
         { name: 'PG', path: '/pg' },

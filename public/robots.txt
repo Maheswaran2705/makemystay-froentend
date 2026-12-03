@@ -23,6 +23,8 @@ Disallow: /api/
 Disallow: /quick-pay
 Disallow: /wishlist
 Disallow: /schedule-demo
+Disallow: /*.js:
+Disallow: /*.js%3A
 
 User-agent: *
 Allow: /
@@ -31,5 +33,7 @@ Disallow: /api/
 Disallow: /quick-pay
 Disallow: /wishlist
 Disallow: /schedule-demo
+Disallow: /*.js:
+Disallow: /*.js%3A
 
 Sitemap: https://makemystay.ai/sitemap.xml

@@ -389,8 +389,12 @@ export function buildPropertyDetailGraph(
         };
     }
 
-    const reviewsList = ratingSummary.approvedReviews.filter((r) => r && (r.rating > 0 || r.comment?.trim()));
-    if (reviewsList && reviewsList.length > 0) {
+    // Individual reviews are emitted only alongside the AggregateRating (3+ approved reviews).
+    // Google flags "Multiple reviews without aggregateRating" when 1–2 reviews appear on their own.
+    const reviewsList = ratingSummary.showRating
+        ? ratingSummary.approvedReviews.filter((r) => r && (r.rating > 0 || r.comment?.trim()))
+        : [];
+    if (reviewsList.length > 0) {
         product.review = reviewsList.slice(0, 8).map((r) => {
             const node: Record<string, unknown> = {
                 '@type': 'Review',

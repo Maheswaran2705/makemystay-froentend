@@ -72,6 +72,10 @@ export interface PgLocalityStats {
     count: number;
     minPrice: number | null;
     maxPrice: number | null;
+    /** Median starting (lowest) monthly rent across priced listings. */
+    medianPrice: number | null;
+    /** Number of listings with a usable price (the sample behind min/median/max). */
+    pricedCount: number;
     single: { min: number; max: number } | null;
     double: { min: number; max: number } | null;
     triple: { min: number; max: number } | null;
@@ -95,6 +99,13 @@ const AMENITY_MATCHERS: ReadonlyArray<[string, RegExp]> = [
 
 function positivePrices(values: Array<number | undefined>): number[] {
     return values.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0);
+}
+
+function median(values: number[]): number | null {
+    if (!values.length) return null;
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
 }
 
 function range(values: number[]): { min: number; max: number } | null {
@@ -134,6 +145,8 @@ export function computePgLocalityStats(list: Property[], total?: number): PgLoca
         count: typeof total === 'number' && total >= list.length ? total : list.length,
         minPrice: starts.length ? Math.min(...starts) : null,
         maxPrice: starts.length ? Math.max(...starts) : null,
+        medianPrice: median(starts),
+        pricedCount: starts.length,
         single: range(single),
         double: range(double),
         triple: range(triple),

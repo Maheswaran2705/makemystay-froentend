@@ -1,3 +1,4 @@
+import type { PgLocalityStats } from '@/lib/listingInventoryStats';
 import { buildPropertyOgImageUrl } from '@/lib/ogImage';
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/siteConfig';
 import type { Property } from '@/types/api';
@@ -256,8 +257,8 @@ export interface PgBangaloreHubSeoStats {
     minPrice?: number | null;
 }
 
-/** City hub: `/pg/bangalore` — primary “PG in Bangalore” landing. */
-export function pgBangaloreHubSeo(stats?: PgBangaloreHubSeoStats | null): PageSEOInput {
+/** City hub: `/pg/bangalore` — primary “PG in Bangalore” landing. Uses live inventory when available. */
+export function pgBangaloreHubSeo(stats?: PgBangaloreHubSeoStats | PgLocalityStats | null): PageSEOInput {
     const count = typeof stats?.count === 'number' && stats.count > 0 ? stats.count : null;
     const minPrice = typeof stats?.minPrice === 'number' && stats.minPrice > 0 ? stats.minPrice : null;
     const formattedMin = minPrice != null ? `₹${minPrice.toLocaleString('en-IN')}` : null;

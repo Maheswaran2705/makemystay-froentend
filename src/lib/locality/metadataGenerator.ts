@@ -54,18 +54,25 @@ export function buildLocalityTitleAndDescription(
     const hasPrice = !!stats && stats.minPrice != null;
 
     // Brand suffix (" | MakeMyStay") is appended by buildPageSEO.
-    // Lead with the live listing count + lowest price (both come from real inventory, so never stale).
-    const fallbackTitle = hasPrice
-        ? `PG in ${name} Bangalore from ${inr(stats!.minPrice!)} – Verified`
-        : `PG in ${name}, Bangalore – Verified, Zero Brokerage`;
-    const richTitle =
-        hasPrice && hasCount
-            ? `PG in ${name} Bangalore – ${stats!.count} Verified from ${inr(stats!.minPrice!)}`
-            : null;
-    const title = richTitle && richTitle.length <= MAX_TITLE_LENGTH ? richTitle : fallbackTitle;
+    // Titles use live inventory only (count, price range, current month), so they are never stale:
+    // the page revalidates hourly and these numbers match what the page shows.
+    const month = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date());
+    const hasRange = hasPrice && stats!.maxPrice != null && stats!.maxPrice! > stats!.minPrice!;
+    const candidates: string[] = [];
+    if (hasPrice && hasCount) {
+        const n = stats!.count;
+        if (hasRange) candidates.push(`PG in ${name}: ${n} Verified, ${inr(stats!.minPrice!)}–${inr(stats!.maxPrice!)} (${month})`);
+        candidates.push(`PG in ${name}: ${n} Verified from ${inr(stats!.minPrice!)} (${month})`);
+        candidates.push(`PG in ${name} – ${n} Verified from ${inr(stats!.minPrice!)}`);
+    }
+    if (hasPrice) candidates.push(`PG in ${name} Bangalore from ${inr(stats!.minPrice!)} – Verified`);
+    candidates.push(`PG in ${name}, Bangalore – Verified, Zero Brokerage`);
+    const title = candidates.find((t) => t.length <= MAX_TITLE_LENGTH) ?? candidates[candidates.length - 1];
 
+    // Typical (median) rent is what renters and AI answers actually quote; only shown with 3+ priced listings.
+    const hasMedian = !!stats && stats.pricedCount >= 3 && stats.medianPrice != null;
     const lead = hasCount
-        ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''}.`
+        ? `${stats!.count} verified ${stats!.count === 1 ? 'PG' : 'PGs'} in ${name}, Bangalore${hasPrice ? ` from ${inr(stats!.minPrice!)}/mo` : ''}${hasMedian ? `, typical ${inr(stats!.medianPrice!)}` : ''}.`
         : `Find verified PGs in ${name}, Bangalore.`;
     const cta = 'Zero brokerage – book a free site visit today.';
 

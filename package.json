@@ -18,6 +18,7 @@
     "generate:next-pages": "node scripts/generate-next-pages.mjs",
     "install:next-ec2": "bash scripts/install-next-remote.sh",
     "deploy": "bash deploy.sh",
+    "indexnow": "node scripts/indexnow-ping.mjs",
     "nginx:cleanup-ec2": "bash scripts/nginx-cleanup-remote.sh",
     "nginx:next-ec2": "bash scripts/nginx-next-remote.sh",
     "clean:vite": "rm -rf node_modules/.vite",

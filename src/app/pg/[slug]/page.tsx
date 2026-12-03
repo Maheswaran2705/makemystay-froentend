@@ -44,8 +44,11 @@ export default async function Page({ params }: PageProps) {
 
     if (param === 'bangalore') {
         const { items: initialProperties, total, propertyCounts } = await fetchCuratedPgPropertiesServer();
+        const { fetchPgLocalityStats } = await import('@/lib/server/localityInventory');
+        const seoStats = await fetchPgLocalityStats('bangalore');
         return (
             <PGBangaloreHub
+                seoStats={seoStats}
                 initialProperties={initialProperties}
                 initialTotalCount={total}
                 initialPropertyCounts={propertyCounts}

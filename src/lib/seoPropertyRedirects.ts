@@ -10,8 +10,10 @@ const PG_LOCALITY_SLUGS = [...pgLocations.map((r) => r.slug)].sort((a, b) => b.l
 export const STATIC_301_REDIRECTS: Record<string, string> = {
     // Example old property / plot URLs
     '68-premium-residential-plot-upcoming-development-area-bangalore': '/properties/bangalore',
-    'pro4-laavish': '/pg/bangalore',
-    'silver-storm': '/pg/whitefield',
+    'pro4-laavish': '/property/167-pro4-laavish-pg-marathahalli-bangalore',
+    'silver-storm': '/property/156-silver-storm-1bhk-btm-layout-bangalore',
+    'orchid-house': '/property/153-orchid-house-pg-btm-layout-bangalore',
+    'urban-living-coliving-pg-marathahalli': '/property/277-urban-living-coliving-pg-marathahalli-bangalore',
     'pg-for-boys-in-magadi-road': '/pg/rajajinagar',
 };
 
@@ -22,6 +24,9 @@ export const STATIC_301_REDIRECTS: Record<string, string> = {
 export const STATIC_410_GONE_PATHS: Set<string> = new Set([
     '/rent/undefined',
     '/undefined',
+    '/pg/undefined',
+    '/property/undefined',
+    '/properties/undefined',
     // Dead URLs from Google Search Console — 404 audit (Nov 2026)
     '/pg/7-hills-1rk-marathahalli-bangalore',
     '/pg/baner',
