@@ -206,7 +206,7 @@ fi
 if [[ "$DRY_RUN" != true ]]; then
   SITE_URL=${SITE_URL:-https://makemystay.ai}
   CHECK_FAILED=()
-  for P in /robots.txt /llms.txt /sitemap.xml /; do
+  for P in /robots.txt /llms.txt /sitemap.xml /1b5990f2bdeeb5a71604df3773b66f31.txt /; do
     CODE=$(curl -s -o /dev/null -m 15 -w '%{http_code}' -A "Googlebot" "${SITE_URL}${P}" || echo 000)
     if [[ "$CODE" == "200" ]]; then
       echo "✅ ${SITE_URL}${P} → 200"
@@ -219,6 +219,14 @@ if [[ "$DRY_RUN" != true ]]; then
     echo "❌ Post-deploy check FAILED for: ${CHECK_FAILED[*]}"
     exit 1
   fi
+fi
+
+# -----------------------------
+# INDEXNOW: tell Bing (ChatGPT search / Copilot) the site changed
+# -----------------------------
+if [[ "$DRY_RUN" != true && "${SKIP_INDEXNOW:-false}" != true ]]; then
+  echo "📣 Pinging IndexNow..."
+  node scripts/indexnow-ping.mjs || echo "⚠️  IndexNow ping failed (deploy itself is fine). Retry: npm run indexnow"
 fi
 
 echo "🎉 Deployment SUCCESS (${DEPLOYED_HOSTS[*]})"
