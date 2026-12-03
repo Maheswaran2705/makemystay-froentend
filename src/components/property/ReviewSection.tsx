@@ -281,8 +281,6 @@ export function ReviewSection({ propertyId, initialReviews, onReviewAdded, calm 
                             <article
                                 key={review.id}
                                 className="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm"
-                                itemScope
-                                itemType="https://schema.org/Review"
                             >
                                 <div className="flex justify-between items-start gap-4 mb-4">
                                     <div className="flex items-center min-w-0">
@@ -291,7 +289,7 @@ export function ReviewSection({ propertyId, initialReviews, onReviewAdded, calm 
                                         </div>
                                         <div className="min-w-0">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <h5 className="font-bold text-slate-900" itemProp="author">
+                                                <h5 className="font-bold text-slate-900">
                                                     {review.user_name}
                                                 </h5>
                                                 {review.verified_stay && (
@@ -347,7 +345,7 @@ export function ReviewSection({ propertyId, initialReviews, onReviewAdded, calm 
                                         </div>
                                     )}
                                     {body && (
-                                        <p className="text-slate-600 leading-relaxed font-medium" itemProp="reviewBody">
+                                        <p className="text-slate-600 leading-relaxed font-medium">
                                             {body}
                                         </p>
                                     )}
