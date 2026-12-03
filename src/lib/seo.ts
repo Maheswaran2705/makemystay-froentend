@@ -252,32 +252,38 @@ export function propertyDetailPageSeo(property: Property, detailPath: string): P
     };
 }
 
+export interface PgBangaloreHubSeoStats {
+    count?: number | null;
+    minPrice?: number | null;
+}
+
 /** City hub: `/pg/bangalore` — primary “PG in Bangalore” landing. Uses live inventory when available. */
-export function pgBangaloreHubSeo(stats?: PgLocalityStats | null): PageSEOInput {
-    const base = {
+export function pgBangaloreHubSeo(stats?: PgBangaloreHubSeoStats | PgLocalityStats | null): PageSEOInput {
+    const count = typeof stats?.count === 'number' && stats.count > 0 ? stats.count : null;
+    const minPrice = typeof stats?.minPrice === 'number' && stats.minPrice > 0 ? stats.minPrice : null;
+    const formattedMin = minPrice != null ? `₹${minPrice.toLocaleString('en-IN')}` : null;
+
+    const title = formattedMin
+        ? `PG in Bangalore from ${formattedMin} | Verified Stays`
+        : 'PG in Bangalore | Verified Stays & Coliving';
+
+    let description: string;
+    if (count != null && formattedMin != null) {
+        description = `Browse ${count} verified PGs in Bangalore from ${formattedMin}/mo in Whitefield, Marathahalli, HSR, Bellandur & Koramangala. Real photos, zero brokerage.`;
+    } else if (count != null) {
+        description = `Browse ${count} verified PGs in Bangalore across Whitefield, Marathahalli, HSR, Bellandur & Koramangala. Real photos, transparent rent & zero brokerage.`;
+    } else if (formattedMin != null) {
+        description = `Browse verified PGs in Bangalore from ${formattedMin}/mo in Whitefield, Marathahalli, HSR, Bellandur & Koramangala. Real photos, zero brokerage.`;
+    } else {
+        description =
+            'Browse verified PGs in Bangalore across Whitefield, Marathahalli, HSR, Bellandur & Koramangala. Real photos, transparent rent & zero brokerage.';
+    }
+
+    return {
+        title,
+        description,
         path: '/pg/bangalore',
         canonicalUrl: 'https://makemystay.ai/pg/bangalore',
-    };
-    if (!stats || stats.count <= 0 || stats.minPrice == null) {
-        return {
-            ...base,
-            title: 'PG in Bangalore from ₹6K | Verified Stays',
-            description:
-                'Browse verified PGs in Bangalore from ₹6,000/mo. Zero brokerage, real photos, and transparent pricing. Book your stay on MakeMyStay.ai today.',
-        };
-    }
-    const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
-    const month = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date());
-    const n = stats.count;
-    const titles = [
-        `PG in Bangalore: ${n} Verified PGs from ${inr(stats.minPrice)} (${month})`,
-        `PG in Bangalore: ${n} Verified from ${inr(stats.minPrice)}`,
-    ];
-    const typical = stats.pricedCount >= 3 && stats.medianPrice != null ? `, typical ${inr(stats.medianPrice)}` : '';
-    return {
-        ...base,
-        title: titles.find((t) => t.length <= 60) ?? titles[titles.length - 1],
-        description: `${n} verified PGs across Bangalore from ${inr(stats.minPrice)}/mo${typical}. Compare HSR, Koramangala, Whitefield & more. Zero brokerage, real photos.`.slice(0, 160),
     };
 }
 

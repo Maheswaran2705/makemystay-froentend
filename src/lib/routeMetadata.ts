@@ -44,7 +44,11 @@ import { getLocalityComparison } from '@/data/localityComparisons';
 import { resolveLocalityProfile } from '@/lib/pgLocalityContent';
 import { buildTextOgImageUrl } from '@/lib/ogImage';
 import { pageSeoToMetadata } from '@/lib/nextMetadata';
-import { applyNoindexIfEmptyLocality, fetchPgLocalityStats } from '@/lib/server/localityInventory';
+import {
+    applyNoindexIfEmptyLocality,
+    fetchBangalorePgHubStats,
+    fetchPgLocalityStats,
+} from '@/lib/server/localityInventory';
 import { SITE_URL } from '@/lib/siteConfig';
 import { OFFICES } from '@/data/offices';
 
@@ -126,7 +130,10 @@ export async function resolvePgSlugMetadata(slug: string): Promise<Metadata> {
         return resolvePropertyPageMetadata(param);
     }
 
-    if (param === 'bangalore') return pageSeoToMetadata(pgBangaloreHubSeo(await fetchPgLocalityStats('bangalore')));
+    if (param === 'bangalore') {
+        const stats = await fetchBangalorePgHubStats();
+        return pageSeoToMetadata(pgBangaloreHubSeo(stats));
+    }
     if (param === 'hyderabad') return pageSeoToMetadata(pgHyderabadHubSeo());
     if (param === 'pune') return pageSeoToMetadata(pgPuneHubSeo());
 

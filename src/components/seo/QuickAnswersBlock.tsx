@@ -2,12 +2,14 @@ interface QuickAnswersBlockProps {
     locationName: string;
     /** `dark` matches charcoal footer surfaces; default is light cards for hub pages. */
     variant?: 'light' | 'dark';
+    /** Optional live-backed price summary override (used by `/pg/bangalore`). */
+    priceSummary?: string;
 }
 
 /**
  * AEO-oriented concise facts (voice + AI snippets).
  */
-export function QuickAnswersBlock({ locationName, variant = 'light' }: QuickAnswersBlockProps) {
+export function QuickAnswersBlock({ locationName, variant = 'light', priceSummary }: QuickAnswersBlockProps) {
     const isDark = variant === 'dark';
 
     const shell = isDark
@@ -26,7 +28,7 @@ export function QuickAnswersBlock({ locationName, variant = 'light' }: QuickAnsw
             <ul className={`mt-4 space-y-2.5 ${valueCls} list-none p-0`}>
                 <li className="flex gap-2">
                     <strong className={labelCls}>Price</strong>
-                    <span>₹6,000–₹15,000/mo (varies by sharing, AC, meals)</span>
+                    <span>{priceSummary ?? '₹6,000–₹15,000/mo (varies by sharing, AC, meals)'}</span>
                 </li>
                 <li className="flex gap-2">
                     <strong className={labelCls}>WiFi</strong>
