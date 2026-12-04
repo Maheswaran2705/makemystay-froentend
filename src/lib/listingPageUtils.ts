@@ -45,12 +45,29 @@ export function getListingHeaderCopy(category: ListingCategoryKey, cityLabel: st
     }
 }
 
-export function formatResultHeading(count: number, category: ListingCategoryKey, areaOrCity: string): string {
+export function formatResultHeading(
+    count: number,
+    category: ListingCategoryKey,
+    areaOrCity: string,
+    typeFilter?: string,
+): string {
     const plural = count !== 1;
     let noun = plural ? 'properties' : 'property';
     if (category === 'pg') noun = plural ? 'PGs' : 'PG';
-    else if (category === 'rent') noun = plural ? 'flats for rent' : 'flat for rent';
-    else if (category === 'buy') noun = plural ? 'homes to buy' : 'home to buy';
+    else if (category === 'rent') {
+        const tf = (typeFilter || '').toUpperCase().trim();
+        const bhkPrefix =
+            tf === '1BHK'
+                ? '1 BHK '
+                : tf === '2BHK'
+                  ? '2 BHK '
+                  : tf === '3BHK'
+                    ? '3 BHK '
+                    : tf === '1RK'
+                      ? '1 RK '
+                      : '';
+        noun = `${bhkPrefix}${plural ? 'flats for rent' : 'flat for rent'}`;
+    } else if (category === 'buy') noun = plural ? 'homes to buy' : 'home to buy';
     else if (category === 'plot') noun = plural ? 'plots' : 'plot';
     return `${count.toLocaleString('en-IN')} ${noun} in ${areaOrCity}`;
 }

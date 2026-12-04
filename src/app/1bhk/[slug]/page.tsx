@@ -1,17 +1,23 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { MapPin, Home, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { MapPin, Home, ChevronRight, CheckCircle2, Train, Building2 } from 'lucide-react';
 import { getPgLocationBySlug } from '@/data/pgLocations';
+import { getHydratedLocality } from '@/data/localities';
 import { applyQueryNoindex, pageSeoToMetadata } from '@/lib/nextMetadata';
 import { build1BhkLocalitySEO } from '@/lib/seo';
-import { build1BhkLocalityFaqs } from '@/lib/bhkLocalityFaqs';
-import { buildFaqPageSchema, buildBreadcrumbSchema } from '@/lib/schema';
-import { fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
+import { build1BhkLocalityFaqs, type BhkLocalityFaqContext } from '@/lib/bhkLocalityFaqs';
+import { buildFaqPageSchema, buildBreadcrumbSchema, buildPgHubItemListSchema } from '@/lib/schema';
+import { computeRentPlotStatsFromListings, formatInrRange } from '@/lib/listingInventoryStats';
+import {
+    fetchLocalityRentPropertiesByTypeServer,
+    MIN_INDEXABLE_1RK_INVENTORY,
+} from '@/lib/server/fetchPropertiesServer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { FaqSection } from '@/components/seo/FaqSection';
 import { Link } from '@/lib/navigation';
+import type { Property } from '@/types/api';
 import Properties from '@/views/Properties';
 
 type PageProps = {
@@ -19,12 +25,49 @@ type PageProps = {
     searchParams?: Promise<Record<string, string | string[] | undefined>>;
 };
 
+function getPrimaryLandmark(slug: string): string | null {
+    const hydrated = getHydratedLocality(slug);
+    if (!hydrated) return null;
+    if (hydrated.nearbyTechParks.length > 0) return hydrated.nearbyTechParks[0].name;
+    const opMetro = hydrated.nearbyMetroStations.find((m) => m.isOperational);
+    if (opMetro) return opMetro.name;
+    if (hydrated.nearbyHospitals.length > 0) return hydrated.nearbyHospitals[0].name;
+    return null;
+}
+
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
     const { slug } = await params;
     const loc = getPgLocationBySlug(slug);
     if (!loc) return {};
     const sp = searchParams ? await searchParams : undefined;
-    return applyQueryNoindex(pageSeoToMetadata(build1BhkLocalitySEO(loc.name, loc.slug)), sp, `/1bhk/${loc.slug}`);
+    let isEmptyInventory = false;
+    let liveCount: number | null = null;
+    let liveMinPrice: number | null = null;
+    try {
+        const { items } = await fetchLocalityRentPropertiesByTypeServer(loc.name, '1BHK');
+        isEmptyInventory = items.length === 0;
+        liveCount = items.length;
+        if (items.length > 0) {
+            const stats = computeRentPlotStatsFromListings(items);
+            liveMinPrice = stats.rentMinInr;
+        }
+    } catch {
+        // Fail open to index, follow on API/network errors so outages never deindex active pages.
+        isEmptyInventory = false;
+    }
+    const landmark = getPrimaryLandmark(loc.slug);
+    return applyQueryNoindex(
+        pageSeoToMetadata({
+            ...build1BhkLocalitySEO(loc.name, loc.slug, {
+                count: liveCount,
+                minPrice: liveMinPrice,
+                landmark,
+            }),
+            noindex: isEmptyInventory,
+        }),
+        sp,
+        `/1bhk/${loc.slug}`,
+    );
 }
 
 export const dynamic = 'force-dynamic';
@@ -34,19 +77,14 @@ export default async function Page({ params }: PageProps) {
     const loc = getPgLocationBySlug(slug);
     if (!loc) notFound();
 
-    const { name, slug: locationSlug, rentRange, landmarks } = loc;
+    const { name, slug: locationSlug } = loc;
+    const hydrated = getHydratedLocality(locationSlug);
 
-    let initialProperties;
-    let total;
-    let propertyCounts;
+    let initialProperties: Property[] | undefined = undefined;
+    let total: number | undefined = undefined;
+    let propertyCounts: Record<string, number> | undefined = undefined;
     try {
-        const res = await fetchPropertiesServer({
-            category: 'rent',
-            city: name,
-            is_available: true,
-            limit: 24,
-            sort_by: 'newest',
-        });
+        const res = await fetchLocalityRentPropertiesByTypeServer(name, '1BHK');
         initialProperties = res.items;
         total = res.total;
         propertyCounts = res.propertyCounts;
@@ -54,7 +92,28 @@ export default async function Page({ params }: PageProps) {
         // Client-side fallback
     }
 
-    const faqs = build1BhkLocalityFaqs(name, rentRange);
+    const rentStats = initialProperties?.length
+        ? computeRentPlotStatsFromListings(initialProperties)
+        : null;
+    const liveRentRange =
+        rentStats && rentStats.rentMinInr != null && rentStats.rentMaxInr != null
+            ? formatInrRange(rentStats.rentMinInr, rentStats.rentMaxInr)
+            : undefined;
+
+    const operationalMetros = (hydrated?.nearbyMetroStations ?? []).filter((m) => m.isOperational);
+    const upcomingMetros = (hydrated?.nearbyMetroStations ?? []).filter((m) => !m.isOperational);
+    const verifiedTechParks = hydrated?.nearbyTechParks ?? [];
+    const verifiedHospitals = hydrated?.nearbyHospitals ?? [];
+    const verifiedColleges = hydrated?.nearbyColleges ?? [];
+
+    const faqContext: BhkLocalityFaqContext = {
+        techParks: verifiedTechParks.map((tp) => tp.name),
+        operationalMetro: operationalMetros.map((m) => `${m.name} (${m.line} Line)`),
+        upcomingMetro: upcomingMetros.map((m) => `${m.name} (${m.line} Line)`),
+        hospitals: verifiedHospitals.map((h) => h.name),
+    };
+
+    const faqs = build1BhkLocalityFaqs(name, liveRentRange, faqContext);
     const breadcrumbItems = [
         { name: 'Home', path: '/' },
         { name: 'Flats for Rent', path: '/rent/bangalore' },
@@ -62,14 +121,76 @@ export default async function Page({ params }: PageProps) {
     ];
     const faqSchema = buildFaqPageSchema(faqs);
     const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
+    const itemListSchema = initialProperties?.length
+        ? buildPgHubItemListSchema(initialProperties.slice(0, 24), {
+            name: `1 BHK flats for rent in ${name}, Bangalore`,
+            description: `Verified 1 BHK flats and apartments for rent in ${name}, Bangalore — same URLs as on-page listing cards.`,
+        })
+        : null;
+
+    // Resolve active nearby 1BHK links (geographically relevant, no self-links, no empty/noindex targets)
+    const nearbyCandidates = (hydrated?.nearbyLocalities ?? []).filter((n) => n.slug !== locationSlug);
+    const [hasSibling2Bhk, hasSibling1Rk, activeNearby1Bhk] = await Promise.all([
+        fetchLocalityRentPropertiesByTypeServer(name, '2BHK')
+            .then((r) => r.items.length > 0)
+            .catch(() => false),
+        fetchLocalityRentPropertiesByTypeServer(name, '1RK')
+            .then((r) => r.items.length >= MIN_INDEXABLE_1RK_INVENTORY)
+            .catch(() => false),
+        Promise.all(
+            nearbyCandidates.map(async (nb) => {
+                try {
+                    const r = await fetchLocalityRentPropertiesByTypeServer(nb.name, '1BHK');
+                    return r.items.length > 0 ? nb : null;
+                } catch {
+                    return null;
+                }
+            }),
+        ).then((arr) => arr.filter((x): x is NonNullable<typeof x> => Boolean(x))),
+    ]);
+
+    const transitBullet =
+        operationalMetros.length > 0
+            ? `Operational Namma Metro access via ${operationalMetros
+                .slice(0, 2)
+                .map((m) => `${m.name} (${m.line} Line)`)
+                .join(' and ')}`
+            : upcomingMetros.length > 0
+                ? `Road and BMTC bus connectivity across Bangalore, with ${upcomingMetros[0].name} (${upcomingMetros[0].line} Line) currently under construction`
+                : `Connected via major arterial roads and BMTC bus routes across Bangalore`;
+
+    const techParkBullet =
+        verifiedTechParks.length > 0
+            ? `Convenient commute to major work hubs including ${verifiedTechParks
+                .slice(0, 3)
+                .map((tp) => tp.name)
+                .join(', ')}`
+            : `Accessible to Bangalore's primary commercial corridors and business hubs`;
+
+    const overviewDetail = [
+        verifiedTechParks.length > 0
+            ? `Commuters working near ${verifiedTechParks
+                .slice(0, 2)
+                .map((tp) => tp.name)
+                .join(' and ')} frequently shortlist 1 BHK apartments in ${name} for shorter daily travel.`
+            : null,
+        operationalMetros.length > 0
+            ? `The area benefits from operational Namma Metro connectivity at ${operationalMetros[0].name} (${operationalMetros[0].line} Line).`
+            : upcomingMetros.length > 0
+                ? `Daily travel is supported by arterial roads and BMTC routes, with ${upcomingMetros[0].name} (${upcomingMetros[0].line} Line) planned/under construction.`
+                : null,
+    ]
+        .filter(Boolean)
+        .join(' ');
 
     const pageTitle = `1 BHK for Rent in ${name}`;
-    const pageSubtitle = `Verified 1 BHK flats in ${name}, Bangalore — real photos, transparent rent, zero brokerage.`;
+    const pageSubtitle = `Verified 1 BHK flats and apartments in ${name}, Bangalore — real photos, transparent rent, zero brokerage.`;
 
     return (
         <div className="min-h-screen bg-page text-ink font-sans flex flex-col">
             <JsonLd data={faqSchema} id="1bhk-locality-faq-ld" />
             <JsonLd data={breadcrumbSchema} id="1bhk-locality-breadcrumb-ld" />
+            {itemListSchema && <JsonLd data={itemListSchema} id="1bhk-locality-itemlist-ld" />}
 
             <Navbar />
 
@@ -104,22 +225,22 @@ export default async function Page({ params }: PageProps) {
 
                 {/* Rich content section */}
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14 space-y-10">
-
                     {/* Quick answer / overview */}
                     <section className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm">
                         <h2 className="text-xl font-bold text-slate-900 mb-3 flex items-center gap-2">
                             <MapPin className="w-5 h-5 text-brand-red shrink-0" aria-hidden />
-                            1 BHK Flats for Rent in {name}, Bangalore
+                            1 BHK Flats &amp; Apartments for Rent in {name}, Bangalore
                         </h2>
                         <p className="text-slate-700 leading-relaxed">
-                            {name} is one of Bangalore's well-connected localities, making it a top choice for
-                            singles and couples searching for 1 BHK flats. MakeMyStay lists verified 1 BHK
-                            flats in {name} with real photos, transparent rent, and zero brokerage — so you
-                            see exactly what you are renting before you visit.
+                            {name} is a popular Bangalore neighbourhood for working professionals, singles, and
+                            couples looking for 1 BHK flats and 1 BHK apartments.{' '}
+                            {overviewDetail ? `${overviewDetail} ` : ''}
+                            MakeMyStay provides verified rental listings with real photos, transparent monthly rent,
+                            and zero brokerage.
                         </p>
-                        {rentRange && (
+                        {liveRentRange && (
                             <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-slate-100 px-4 py-1.5 text-sm font-medium text-slate-800">
-                                1 BHK Rent in {name}: <span className="font-bold text-brand-red">{rentRange}</span> / month
+                                1 BHK Rent in {name}: <span className="font-bold text-brand-red">{liveRentRange}</span> / month
                             </div>
                         )}
                     </section>
@@ -131,11 +252,21 @@ export default async function Page({ params }: PageProps) {
                         </h2>
                         <ul className="space-y-3">
                             {[
-                                `Well-connected to Bangalore's metro network and major IT corridors`,
-                                `Wide range of 1 BHK options — furnished, semi-furnished, and unfurnished`,
-                                `Good availability of restaurants, supermarkets, and cafes nearby`,
-                                `Suitable for working professionals, couples, and students`,
-                                `MakeMyStay verifies every listing with real photos — no fake listings`,
+                                techParkBullet,
+                                transitBullet,
+                                verifiedHospitals.length > 0
+                                    ? `Access to established healthcare including ${verifiedHospitals
+                                        .slice(0, 2)
+                                        .map((h) => h.name)
+                                        .join(' and ')}`
+                                    : `Everyday convenience with supermarkets, clinics, and dining options nearby`,
+                                verifiedColleges.length > 0
+                                    ? `Practical residential choice near educational institutions such as ${verifiedColleges
+                                        .slice(0, 2)
+                                        .map((c) => c.name)
+                                        .join(' and ')}`
+                                    : `Suitable for working professionals, couples, and students seeking independent space`,
+                                `Verified 1 BHK apartments in ${name} with real photos and zero brokerage`,
                             ].map((point) => (
                                 <li key={point} className="flex items-start gap-3 text-slate-700">
                                     <CheckCircle2 className="w-5 h-5 text-green-500 shrink-0 mt-0.5" aria-hidden />
@@ -145,34 +276,95 @@ export default async function Page({ params }: PageProps) {
                         </ul>
                     </section>
 
-                    {/* Nearby landmarks */}
-                    {landmarks && landmarks.length > 0 && (
-                        <section className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm">
-                            <h2 className="text-xl font-bold text-slate-900 mb-4">
-                                Nearby Landmarks in {name}
-                            </h2>
-                            <div className="flex flex-wrap gap-2">
-                                {landmarks.map((lm) => (
-                                    <span
-                                        key={lm}
-                                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-700"
-                                    >
-                                        <MapPin className="w-3.5 h-3.5 text-brand-red" aria-hidden />
-                                        {lm}
-                                    </span>
-                                ))}
-                            </div>
-                            <p className="mt-4 text-sm text-slate-600">
-                                Easy access to these landmarks makes {name} a convenient base for work and
-                                daily life in Bangalore.
-                            </p>
-                        </section>
-                    )}
+                    {/* Verified Tech Parks, Landmarks & Metro Connectivity */}
+                    {(verifiedTechParks.length > 0 ||
+                        operationalMetros.length > 0 ||
+                        upcomingMetros.length > 0 ||
+                        verifiedHospitals.length > 0) && (
+                            <section className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm space-y-6">
+                                <h2 className="text-xl font-bold text-slate-900">
+                                    Nearby Tech Parks, Landmarks &amp; Transit in {name}
+                                </h2>
 
-                    {/* Internal links to other BHK types */}
+                                {verifiedTechParks.length > 0 && (
+                                    <div>
+                                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                                            <Building2 className="w-4 h-4 text-brand-red" aria-hidden />
+                                            Major Tech Parks &amp; Employment Hubs
+                                        </h3>
+                                        <div className="flex flex-wrap gap-2">
+                                            {verifiedTechParks.map((tp) => (
+                                                <span
+                                                    key={tp.slug}
+                                                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-700"
+                                                >
+                                                    <MapPin className="w-3.5 h-3.5 text-brand-red" aria-hidden />
+                                                    {tp.name}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {(operationalMetros.length > 0 || upcomingMetros.length > 0) && (
+                                    <div>
+                                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                                            <Train className="w-4 h-4 text-brand-red" aria-hidden />
+                                            Namma Metro Connectivity
+                                        </h3>
+                                        <div className="flex flex-wrap gap-2">
+                                            {operationalMetros.map((m) => (
+                                                <span
+                                                    key={m.slug}
+                                                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm text-emerald-900"
+                                                >
+                                                    {m.name} ({m.line} Line — Operational)
+                                                </span>
+                                            ))}
+                                            {upcomingMetros.map((m) => (
+                                                <span
+                                                    key={m.slug}
+                                                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm text-amber-900"
+                                                >
+                                                    {m.name} ({m.line} Line — Under Construction)
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {(verifiedHospitals.length > 0 || verifiedColleges.length > 0) && (
+                                    <div>
+                                        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-500 mb-3">
+                                            Hospitals &amp; Educational Landmarks
+                                        </h3>
+                                        <div className="flex flex-wrap gap-2">
+                                            {verifiedHospitals.map((h) => (
+                                                <span
+                                                    key={h.slug}
+                                                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-700"
+                                                >
+                                                    {h.name}
+                                                </span>
+                                            ))}
+                                            {verifiedColleges.map((c) => (
+                                                <span
+                                                    key={c.slug}
+                                                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-sm text-slate-700"
+                                                >
+                                                    {c.name}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </section>
+                        )}
+
+                    {/* Internal links to verified active nearby localities & sibling categories */}
                     <section className="rounded-2xl border border-slate-200 bg-white p-6 md:p-8 shadow-sm">
                         <h2 className="text-xl font-bold text-slate-900 mb-4">
-                            More Rentals in {name}
+                            More Rentals in &amp; Around {name}
                         </h2>
                         <div className="flex flex-wrap gap-3">
                             <Link
@@ -181,36 +373,37 @@ export default async function Page({ params }: PageProps) {
                             >
                                 All Flats for Rent in {name}
                             </Link>
+                            {hasSibling2Bhk && (
+                                <Link
+                                    to={`/2bhk/${locationSlug}`}
+                                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                                >
+                                    2 BHK in {name}
+                                </Link>
+                            )}
+                            {hasSibling1Rk && (
+                                <Link
+                                    to={`/1rk/${locationSlug}`}
+                                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                                >
+                                    1 RK in {name}
+                                </Link>
+                            )}
                             <Link
                                 to={`/pg/${locationSlug}`}
                                 className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
                             >
                                 PG in {name}
                             </Link>
-                            <Link
-                                to="/1bhk/koramangala"
-                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
-                            >
-                                1 BHK in Koramangala
-                            </Link>
-                            <Link
-                                to="/1bhk/whitefield"
-                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
-                            >
-                                1 BHK in Whitefield
-                            </Link>
-                            <Link
-                                to="/1bhk/indiranagar"
-                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
-                            >
-                                1 BHK in Indiranagar
-                            </Link>
-                            <Link
-                                to="/1bhk/hsr-layout"
-                                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
-                            >
-                                1 BHK in HSR Layout
-                            </Link>
+                            {activeNearby1Bhk.map((nb) => (
+                                <Link
+                                    key={nb.slug}
+                                    to={`/1bhk/${nb.slug}`}
+                                    className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+                                >
+                                    1 BHK in {nb.name}
+                                </Link>
+                            ))}
                         </div>
                     </section>
 

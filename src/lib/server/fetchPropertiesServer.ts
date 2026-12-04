@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { api } from '@/lib/api/client';
 import {
     mapRealtyToProperty,
@@ -149,4 +150,70 @@ export async function fetchCuratedPgPropertiesServer(
         propertyCounts,
     };
 }
+
+/** Minimum exact available 1RK listings required for a `/1rk/[slug]` page to be indexed & included in sitemap. */
+export const MIN_INDEXABLE_1RK_INVENTORY = 3;
+
+/**
+ * Server-side fetcher for locality & city rental category pages (`/1bhk/[slug]`, `/2bhk/[slug]`, `/1rk/[slug]`, `/1rk-for-rent`):
+ * paginates through all available rental listings (avoiding arbitrary `limit: 24` truncation),
+ * strictly filters to the exact requested property type (excluding combined/unverified types such as `1 & 2 BHK`),
+ * and deduplicates identical calls within a single SSR request via React `cache()`.
+ */
+export const fetchLocalityRentPropertiesByTypeServer = cache(async function fetchLocalityRentPropertiesByTypeServerImpl(
+    city: string,
+    propertyType: '1BHK' | '2BHK' | '1RK',
+    timeoutMs = 15000,
+): Promise<{ items: Property[]; total: number; propertyCounts?: Record<string, number> }> {
+    const pageLimit = 200;
+    const first = await fetchPropertiesServer(
+        {
+            category: 'rent',
+            city,
+            is_available: true,
+            limit: pageLimit,
+            skip: 0,
+            sort_by: 'newest',
+        },
+        timeoutMs,
+    );
+
+    const allItems: Property[] = [...first.items];
+    let skip = first.items.length;
+    while (first.total > allItems.length && skip < first.total && skip < 2000) {
+        const nextBatch = await fetchPropertiesServer(
+            {
+                category: 'rent',
+                city,
+                is_available: true,
+                limit: pageLimit,
+                skip,
+                sort_by: 'newest',
+            },
+            timeoutMs,
+        );
+        if (nextBatch.items.length === 0) break;
+        allItems.push(...nextBatch.items);
+        skip += nextBatch.items.length;
+    }
+
+    const target = propertyType.toUpperCase().trim();
+    const seenIds = new Set<string>();
+    const items: Property[] = [];
+    for (const p of allItems) {
+        if (!p) continue;
+        const idKey = String(p.id);
+        if (seenIds.has(idKey)) continue;
+        if ((p.type || '').toUpperCase().trim() === target) {
+            seenIds.add(idKey);
+            items.push(p);
+        }
+    }
+
+    return {
+        items,
+        total: items.length,
+        propertyCounts: first.propertyCounts,
+    };
+});
 

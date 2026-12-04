@@ -6,7 +6,11 @@ import { OFFICES } from '@/data/offices';
 import { TECH_PARKS } from '@/data/techParks';
 import { STATIC_410_GONE_PATHS } from '@/lib/seoPropertyRedirects';
 import { getPropertyDetailPath } from '@/lib/propertyRouting';
-import { fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
+import {
+    fetchLocalityRentPropertiesByTypeServer,
+    fetchPropertiesServer,
+    MIN_INDEXABLE_1RK_INVENTORY,
+} from '@/lib/server/fetchPropertiesServer';
 
 export const revalidate = 3600; // Revalidate every hour
 
@@ -73,6 +77,27 @@ function isValidSitemapPath(rawPath: string): boolean {
 
 /** Hyderabad / Pune localities in PG_LOCATIONS (their hub pages stay in the sitemap). */
 const NON_BANGALORE_LOCALITY_SLUGS = new Set(['hafeezpet', 'gachibowli', 'nanakramguda', 'kondapur', 'viman-nagar']);
+
+const ONE_RK_TARGET_LOCALITIES = [
+    'koramangala',
+    'brookefield',
+    'electronic-city',
+    'marathahalli',
+    'kadubeesanahalli',
+    'hsr-layout',
+    'jp-nagar',
+    'jayanagar',
+    'indiranagar',
+    'halasuru',
+    'aecs-layout',
+    'btm',
+    'whitefield',
+    'bommanahalli',
+    'mahadevapura',
+    'hebbal',
+    'beml-layout',
+    'bellandur',
+];
 
 const TOP_BHK_LOCALITIES = [
     'whitefield',
@@ -154,12 +179,62 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
 
     // 4. BHK locality pages (/1bhk/[slug], /2bhk/[slug], /3bhk/[slug])
-    const validLocSlugs = new Set(PG_LOCATIONS.map((l) => l.slug));
-    for (const slug of TOP_BHK_LOCALITIES) {
-        if (!validLocSlugs.has(slug)) continue;
-        add(`/1bhk/${slug}`, 'daily', 0.85);
-        add(`/2bhk/${slug}`, 'daily', 0.85);
-        add(`/3bhk/${slug}`, 'weekly', 0.8);
+    // Include /1bhk and /2bhk only when exact matching inventory > 0 (fail open on API error).
+    const validLocBySlug = new Map(PG_LOCATIONS.map((l) => [l.slug, l]));
+    const bhkTargets = TOP_BHK_LOCALITIES.map((slug) => validLocBySlug.get(slug)).filter(
+        (loc): loc is NonNullable<typeof loc> => Boolean(loc),
+    );
+    const bhkConcurrency = 4;
+    for (let i = 0; i < bhkTargets.length; i += bhkConcurrency) {
+        const batch = bhkTargets.slice(i, i + bhkConcurrency);
+        const results = await Promise.all(
+            batch.map(async (loc) => {
+                let has1Bhk = true;
+                let has2Bhk = true;
+                try {
+                    const res1 = await fetchLocalityRentPropertiesByTypeServer(loc.name, '1BHK');
+                    has1Bhk = res1.items.length > 0;
+                } catch {
+                    has1Bhk = true; // Fail open on API error
+                }
+                try {
+                    const res2 = await fetchLocalityRentPropertiesByTypeServer(loc.name, '2BHK');
+                    has2Bhk = res2.items.length > 0;
+                } catch {
+                    has2Bhk = true; // Fail open on API error
+                }
+                return { slug: loc.slug, has1Bhk, has2Bhk };
+            }),
+        );
+        for (const { slug, has1Bhk, has2Bhk } of results) {
+            if (has1Bhk) add(`/1bhk/${slug}`, 'daily', 0.85);
+            if (has2Bhk) add(`/2bhk/${slug}`, 'daily', 0.85);
+            add(`/3bhk/${slug}`, 'weekly', 0.8);
+        }
+    }
+
+    // 4b. 1RK locality pages (/1rk/[slug])
+    // Include /1rk/[slug] only when exact matching 1RK inventory >= MIN_INDEXABLE_1RK_INVENTORY (fail open on API error).
+    const oneRkTargets = ONE_RK_TARGET_LOCALITIES.map((slug) => validLocBySlug.get(slug)).filter(
+        (loc): loc is NonNullable<typeof loc> => Boolean(loc),
+    );
+    for (let i = 0; i < oneRkTargets.length; i += bhkConcurrency) {
+        const batch = oneRkTargets.slice(i, i + bhkConcurrency);
+        const results = await Promise.all(
+            batch.map(async (loc) => {
+                let hasIndexable1Rk = true;
+                try {
+                    const res1Rk = await fetchLocalityRentPropertiesByTypeServer(loc.name, '1RK');
+                    hasIndexable1Rk = res1Rk.items.length >= MIN_INDEXABLE_1RK_INVENTORY;
+                } catch {
+                    hasIndexable1Rk = true; // Fail open on API error
+                }
+                return { slug: loc.slug, hasIndexable1Rk };
+            }),
+        );
+        for (const { slug, hasIndexable1Rk } of results) {
+            if (hasIndexable1Rk) add(`/1rk/${slug}`, 'daily', 0.85);
+        }
     }
 
     // 5. Tech park & office pages

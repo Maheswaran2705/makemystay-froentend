@@ -542,13 +542,13 @@ function PropertiesInner({
                     const pt = (p.type || '').toUpperCase().trim();
                     const target = typeFilter.toUpperCase().trim();
                     if (target === '1 & 2 BHK') {
-                        return pt === '1BHK' || pt === '2BHK' || pt === '1 & 2 BHK' || pt === '1_2_BHK' || pt === '1RK';
+                        return pt === '1BHK' || pt === '2BHK' || pt === '1 & 2 BHK' || pt === '1_2_BHK';
                     }
                     if (target === '1BHK') {
-                        return pt === '1BHK' || pt === '1RK' || pt === '1 & 2 BHK' || pt === '1_2_BHK';
+                        return pt === '1BHK';
                     }
                     if (target === '2BHK') {
-                        return pt === '2BHK' || pt === '1 & 2 BHK' || pt === '1_2_BHK';
+                        return pt === '2BHK';
                     }
                     return pt === target;
                 });
@@ -1137,7 +1137,7 @@ function PropertiesInner({
                         <h2 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight tabular-nums">
                             {loading && propertyListOrdered.length === 0
                                 ? `Searching ${LISTING_TAB_LABEL[activeTabKey].toLowerCase()} in ${cityLabelDisplay}...`
-                                : formatResultHeading(displayResultCount, activeTabKey, cityLabelDisplay)}
+                                : formatResultHeading(displayResultCount, activeTabKey, cityLabelDisplay, typeFilter)}
                         </h2>
                         {loadingMore && (
                             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate">
