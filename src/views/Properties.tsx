@@ -222,7 +222,10 @@ function PropertiesInner({
                 initialCity !== 'all' &&
                 locationFilter.trim().toLowerCase() === String(initialCity).trim().toLowerCase();
             if (locationFilter !== 'all' && !isDefaultCity) params.city = locationFilter;
-            if (typeFilter !== 'all') params.type = typeFilter;
+            const isDefaultType =
+                initialTypeFilter !== 'all' &&
+                typeFilter.trim().toLowerCase() === String(initialTypeFilter).trim().toLowerCase();
+            if (typeFilter !== 'all' && !isDefaultType) params.type = typeFilter;
             if (minPrice) params.min = minPrice;
             if (maxPrice) params.max = maxPrice;
             if (sortBy !== 'newest') params.sort = sortBy;
@@ -261,6 +264,7 @@ function PropertiesInner({
         furnishingFilter,
         plotSizeFilter,
         initialCity,
+        initialTypeFilter,
         hasUrlSynced,
         setSearchParams,
         searchParams,
