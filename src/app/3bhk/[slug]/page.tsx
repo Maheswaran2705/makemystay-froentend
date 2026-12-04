@@ -6,7 +6,7 @@ import { applyQueryNoindex, pageSeoToMetadata } from '@/lib/nextMetadata';
 import { build3BhkLocalitySEO } from '@/lib/seo';
 import { build3BhkLocalityFaqs } from '@/lib/bhkLocalityFaqs';
 import { buildFaqPageSchema, buildBreadcrumbSchema } from '@/lib/schema';
-import { fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
+import { fetchLocalityRentPropertiesByTypeServer, fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -24,7 +24,13 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     const loc = getPgLocationBySlug(slug);
     if (!loc) return {};
     const sp = searchParams ? await searchParams : undefined;
-    return applyQueryNoindex(pageSeoToMetadata(build3BhkLocalitySEO(loc.name, loc.slug)), sp, `/3bhk/${loc.slug}`);
+    let noindex = false;
+    try {
+        noindex = (await fetchLocalityRentPropertiesByTypeServer(loc.name, '3BHK')).items.length === 0;
+    } catch {
+        noindex = false; // API down: never noindex on a guess
+    }
+    return applyQueryNoindex(pageSeoToMetadata({ ...build3BhkLocalitySEO(loc.name, loc.slug), noindex }), sp, `/3bhk/${loc.slug}`);
 }
 
 export const dynamic = 'force-dynamic';

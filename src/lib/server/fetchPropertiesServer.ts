@@ -162,7 +162,7 @@ export const MIN_INDEXABLE_1RK_INVENTORY = 3;
  */
 export const fetchLocalityRentPropertiesByTypeServer = cache(async function fetchLocalityRentPropertiesByTypeServerImpl(
     city: string,
-    propertyType: '1BHK' | '2BHK' | '1RK',
+    propertyType: '1BHK' | '2BHK' | '3BHK' | '1RK',
     timeoutMs = 15000,
 ): Promise<{ items: Property[]; total: number; propertyCounts?: Record<string, number> }> {
     const pageLimit = 200;

@@ -26,7 +26,14 @@ export default async function RentSlugPage({ params }: PageProps) {
     const param = (slug || '').toLowerCase();
 
     if (['bangalore', 'hyderabad', 'pune'].includes(param)) {
-        return <RentSlugRoute />;
+        // Server-render city listings so search engines see them (not just the browser).
+        try {
+            const { fetchPropertiesServer } = await import('@/lib/server/fetchPropertiesServer');
+            const res = await fetchPropertiesServer({ category: 'rent', city: param, is_available: true, limit: 24, sort_by: 'newest' });
+            return <RentSlugRoute initialProperties={res.items} initialTotalCount={res.total} initialPropertyCounts={res.propertyCounts} />;
+        } catch {
+            return <RentSlugRoute />;
+        }
     }
 
     const { getPgLocationBySlug } = await import('@/data/pgLocations');

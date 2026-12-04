@@ -5,6 +5,7 @@ import { BLOG_POSTS } from '@/data/blogPosts';
 import { OFFICES } from '@/data/offices';
 import { TECH_PARKS } from '@/data/techParks';
 import { STATIC_410_GONE_PATHS } from '@/lib/seoPropertyRedirects';
+import { EMPTY_PG_PAGES_KEEP_INDEXED, hasLocalityInventory } from '@/lib/server/localityInventory';
 import { getPropertyDetailPath } from '@/lib/propertyRouting';
 import {
     fetchLocalityRentPropertiesByTypeServer,
@@ -165,13 +166,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     add('/pg-nearby', 'weekly', 0.8);
     add('/pg-single-room', 'weekly', 0.8);
 
-    // 3. Locality PG, Rent, and Gender hubs (from PG_LOCATIONS, excluding legacy redirects & 410 list)
-    for (const loc of PG_LOCATIONS) {
-        if (LEGACY_PG_SLUG_REDIRECTS[loc.slug]) continue;
+    // 3. Locality PG, Rent, and Gender hubs — only areas with live listings (empty-area pages are
+    //    noindex, so listing them here would send Google mixed signals). Fail open on API errors.
+    const localityTargets = PG_LOCATIONS.filter((loc) => !LEGACY_PG_SLUG_REDIRECTS[loc.slug]);
+    const inventory = new Map<string, { pg: boolean; rent: boolean }>();
+    for (let i = 0; i < localityTargets.length; i += 6) {
+        await Promise.all(
+            localityTargets.slice(i, i + 6).map(async (loc) => {
+                const check = async (cat: 'pg' | 'rent') => {
+                    try {
+                        return await hasLocalityInventory(loc.slug, cat);
+                    } catch {
+                        return true;
+                    }
+                };
+                const [pg, rent] = await Promise.all([check('pg'), check('rent')]);
+                inventory.set(loc.slug, { pg, rent });
+            }),
+        );
+    }
+    for (const loc of localityTargets) {
+        const inv = inventory.get(loc.slug) ?? { pg: true, rent: true };
         // Boys/girls hubs for Hyderabad/Pune localities are thin duplicates of /pg/{slug}
-        const genderHubs = !NON_BANGALORE_LOCALITY_SLUGS.has(loc.slug);
-        add(`/pg/${loc.slug}`, 'daily', 0.88);
-        add(`/rent/${loc.slug}`, 'daily', 0.85);
+        const genderHubs = !NON_BANGALORE_LOCALITY_SLUGS.has(loc.slug) && inv.pg;
+        if (inv.pg || EMPTY_PG_PAGES_KEEP_INDEXED.has(loc.slug)) add(`/pg/${loc.slug}`, 'daily', 0.88);
+        if (inv.rent) add(`/rent/${loc.slug}`, 'daily', 0.85);
         if (genderHubs) {
             add(`/pg-for-boys-in-${loc.slug}`, 'weekly', 0.8);
             add(`/pg-for-girls-in-${loc.slug}`, 'weekly', 0.8);
@@ -203,13 +222,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 } catch {
                     has2Bhk = true; // Fail open on API error
                 }
-                return { slug: loc.slug, has1Bhk, has2Bhk };
+                let has3Bhk = true;
+                try {
+                    has3Bhk = (await fetchLocalityRentPropertiesByTypeServer(loc.name, '3BHK')).items.length > 0;
+                } catch {
+                    has3Bhk = true; // Fail open on API error
+                }
+                return { slug: loc.slug, has1Bhk, has2Bhk, has3Bhk };
             }),
         );
-        for (const { slug, has1Bhk, has2Bhk } of results) {
+        for (const { slug, has1Bhk, has2Bhk, has3Bhk } of results) {
             if (has1Bhk) add(`/1bhk/${slug}`, 'daily', 0.85);
             if (has2Bhk) add(`/2bhk/${slug}`, 'daily', 0.85);
-            add(`/3bhk/${slug}`, 'weekly', 0.8);
+            if (has3Bhk) add(`/3bhk/${slug}`, 'weekly', 0.8);
         }
     }
 

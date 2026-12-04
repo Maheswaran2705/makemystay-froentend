@@ -46,6 +46,8 @@ import { buildTextOgImageUrl } from '@/lib/ogImage';
 import { pageSeoToMetadata } from '@/lib/nextMetadata';
 import {
     applyNoindexIfEmptyLocality,
+    EMPTY_PG_PAGES_KEEP_INDEXED,
+    hasLocalityInventory,
     fetchBangalorePgHubStats,
     fetchPgLocalityStats,
 } from '@/lib/server/localityInventory';
@@ -173,7 +175,7 @@ export async function resolvePgSlugMetadata(slug: string): Promise<Metadata> {
             return applyNoindexIfEmptyLocality(localitySeoProfile.metadata, param, 'pg');
         }
         const meta = generateLocalityMetadata(localitySeoProfile.locality, stats);
-        return stats.count > 0 ? meta : { ...meta, robots: { index: false, follow: true } };
+        return stats.count > 0 || EMPTY_PG_PAGES_KEEP_INDEXED.has(param) ? meta : { ...meta, robots: { index: false, follow: true } };
     }
 
     const loc = getPgLocationBySlug(param);
@@ -234,7 +236,15 @@ export async function resolvePgGenderLocalityMetadata(
         ? null
         : await loadGenderLocalityFacts(name, gender === 'male' || gender === 'men' ? 'male' : 'female');
     const meta = pageSeoToMetadata(pgGenderLocalitySeo(name, param, gender, live));
-    return isBangaloreCity ? meta : applyNoindexIfEmptyLocality(meta, canonicalSlug, 'pg');
+    if (isBangaloreCity || live) return meta;
+    // No listings here that take this gender: a thin page, so keep it out of the index (links still
+    // followed). Confirm the API is up first so an outage never noindexes a good page.
+    try {
+        await hasLocalityInventory(canonicalSlug, 'pg');
+    } catch {
+        return meta;
+    }
+    return { ...meta, robots: { index: false, follow: true } };
 }
 
 export function resolveBlogSlugMetadata(slug: string): Metadata {

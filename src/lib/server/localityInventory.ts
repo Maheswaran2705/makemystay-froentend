@@ -77,15 +77,31 @@ export function hasRichLocalityGuideContent(
  * Shared metadata helper: adds `robots: { index: false, follow: true }` ONLY when a locality
  * has 0 available listings AND lacks rich server-rendered guide content (< 300 words).
  */
+/**
+ * /pg/{area} pages with no listings that still get Search clicks (GSC, Nov 2026): keep indexable.
+ * Review monthly; remove an area once it has listings or stops getting clicks.
+ */
+export const EMPTY_PG_PAGES_KEEP_INDEXED = new Set(['hoodi', 'kr-puram', 'rajajinagar', 'manyata-tech-park']);
+
 export async function applyNoindexIfEmptyLocality(
     meta: Metadata,
     citySlug: string,
     category: LocalityInventoryCategory = 'pg',
 ): Promise<Metadata> {
-    if (hasRichLocalityGuideContent(citySlug, category)) {
+    // Empty-area pages share ~99% of their text with each other, so Google treats them as thin
+    // duplicates ("Crawled - currently not indexed"). Only a few empty PG pages that still earn
+    // search clicks stay indexable; everything else with 0 listings is noindex,follow.
+    const raw = (citySlug || '').trim().toLowerCase();
+    const canonicalSlug = resolveLegacyPgSlug(raw) ?? raw;
+    if (category === 'pg' && EMPTY_PG_PAGES_KEEP_INDEXED.has(canonicalSlug)) {
         return meta;
     }
-    const hasInventory = await hasLocalityInventory(citySlug, category);
+    let hasInventory = true;
+    try {
+        hasInventory = await hasLocalityInventory(citySlug, category);
+    } catch {
+        hasInventory = true; // API down: never noindex on a guess
+    }
     if (!hasInventory) {
         return {
             ...meta,
