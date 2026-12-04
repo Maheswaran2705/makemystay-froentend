@@ -52,6 +52,20 @@ const nextConfig: NextConfig = {
     },
     async redirects() {
         return [
+            // GSC 404 audit (4 Dec 2026)
+            { source: '/pg/kr', destination: '/pg/kr-puram', permanent: true },
+            { source: '/pg/cv', destination: '/pg/cv-raman-nagar', permanent: true },
+            { source: '/pg/electronic', destination: '/pg/electronic-city', permanent: true },
+            { source: '/pg/manyata', destination: '/pg-near-manyata', permanent: true },
+            { source: '/office/kalyani-tech-park', destination: '/pg/kr-puram', permanent: true },
+            { source: '/pg-near-kalyani-tech-park', destination: '/pg/kr-puram', permanent: true },
+            { source: '/pg-for-boys-in-bangalore', destination: '/pg-for-boys', permanent: true },
+            { source: '/pg-for-girls-in-bangalore', destination: '/pg-for-girls', permanent: true },
+            { source: '/pg-in-bellandur-with-food', destination: '/pg/bellandur', permanent: true },
+            { source: '/pg-in-vijayanagar-under-15000', destination: '/pg/rajajinagar', permanent: true },
+            { source: '/blog/how-to-save-daily-commute-bangalore-it-corridors', destination: '/blog', permanent: true },
+            { source: '/buy/:id(\\d+)-:rest(.*)', destination: '/property/:id', permanent: true },
+            { source: '/plot/:id(\\d+)-:rest(.*)', destination: '/property/:id', permanent: true },
             {
                 source: '/images/blog/hero-sunset.jpg',
                 destination: '/images/blog/hero-sunset.webp',

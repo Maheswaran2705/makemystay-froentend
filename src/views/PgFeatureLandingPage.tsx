@@ -10,6 +10,7 @@ import { BreadcrumbNav } from '@/components/seo/BreadcrumbNav';
 import { buildPageSEO, pgFeatureLandingSeo, pgFeaturePathToKind } from '@/lib/seo';
 import { buildPgLocationCombinedGraph } from '@/lib/schema';
 import Properties from '@/views/Properties';
+import type { Property } from '@/types/api';
 import { LiveDataAnswer } from '@/components/seo/LiveDataAnswer';
 import type { LiveAnswer } from '@/lib/server/pgMarketFacts';
 
@@ -98,7 +99,17 @@ export default function PgFeatureLandingPage() {
 }
 
 /** Same page with an optional server-computed live answer (used by /pg-with-food). */
-export function PgFeatureLandingView({ liveAnswer }: { liveAnswer?: LiveAnswer | null }) {
+export function PgFeatureLandingView({
+    liveAnswer,
+    areaLinks,
+    initialProperties,
+}: {
+    liveAnswer?: LiveAnswer | null;
+    /** Areas with matching PGs (girls/boys pages), linked to /pg-for-{girls|boys}-in-{area}. */
+    areaLinks?: { slug: string; name: string; count: number }[];
+    /** Server-fetched listings so the grid is in the HTML before JavaScript runs. */
+    initialProperties?: Property[];
+}) {
     const { pathname } = useLocation();
     const kind = pgFeaturePathToKind(pathname);
 
@@ -154,6 +165,23 @@ export function PgFeatureLandingView({ liveAnswer }: { liveAnswer?: LiveAnswer |
                         )}
                         <p className="mt-5 text-lg text-slate-600 leading-relaxed">{copy.lead}</p>
                         <p className="mt-4 text-slate-700 leading-relaxed">{copy.body}</p>
+                        {areaLinks && areaLinks.length > 0 && (kind === 'girls' || kind === 'boys') && (
+                            <nav aria-label={`${copy.h1} by area`} className="mt-6">
+                                <h2 className="text-base font-bold text-slate-900">{kind === 'girls' ? 'Girls' : 'Boys'} PG by area</h2>
+                                <ul className="mt-3 flex flex-wrap gap-2">
+                                    {areaLinks.map((a) => (
+                                        <li key={a.slug}>
+                                            <Link
+                                                to={`/pg-for-${kind}-in-${a.slug}`}
+                                                className="inline-block rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:border-brand-red hover:text-brand-red"
+                                            >
+                                                {kind === 'girls' ? 'Girls' : 'Boys'} PG in {a.name} ({a.count})
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </nav>
+                        )}
                         <p className="mt-4 text-sm">
                             <Link to="/pg/bangalore" className="font-semibold text-brand-red hover:underline">
                                 ← PG in Bangalore (city hub)
@@ -167,6 +195,7 @@ export function PgFeatureLandingView({ liveAnswer }: { liveAnswer?: LiveAnswer |
                         hideChrome
                         initialCategory="pg"
                         initialCity="Bangalore"
+                        initialProperties={initialProperties}
                         pageTitle={`${copy.h1} — listings`}
                         pageSubtitle="Filters applied for this page — scroll to refine further."
                     />

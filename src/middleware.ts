@@ -6,6 +6,7 @@ import pgLocations from '@/data/pg-locations.json';
 
 const VALID_BHK_AREAS = new Set(pgLocations.map((loc) => loc.slug.toLowerCase()));
 const REMOVED_RENT_TYPE_RE = /^\/rent\/(flat|apartment|furnished|1rk|service-apartment)(?:\/.*)?$/;
+const METRO_CITY_SLUGS = new Set(['bangalore', 'bengaluru', 'hyderabad', 'pune']);
 const LEGACY_RENT_BHK_RE = /^\/rent\/(1bhk|2bhk|3bhk)\/([^/]+)$/;
 
 /**
@@ -65,6 +66,7 @@ export function middleware(request: NextRequest) {
       if (!forwardedHost.startsWith('localhost') && !forwardedHost.startsWith('127.0.0.1')) {
         targetUrl.host = forwardedHost.split(':')[0].replace(/^www\./, '');
         targetUrl.port = '';
+        targetUrl.protocol = 'https:';
       }
       targetUrl.pathname = `/${bhkType}/${area}`;
       return NextResponse.redirect(targetUrl, 301);
@@ -82,10 +84,33 @@ export function middleware(request: NextRequest) {
     if (!host.startsWith('localhost') && !host.startsWith('127.0.0.1')) {
       spaced.host = host.replace(/^www\./, '');
       spaced.port = '';
+      spaced.protocol = 'https:';
     }
     spaced.pathname = decodedLower.replace(/\s+/g, '-');
     spaced.search = '';
     return NextResponse.redirect(spaced, 301);
+  }
+
+  // 0e. City hubs only exist for metro cities. Old links like /properties/in/koramangala
+  // 301 to the locality's PG page when we cover it, otherwise 410.
+  const hubMatch = lowerPath.match(/^\/(properties|buy|plots)\/in\/([^/]+)$/);
+  if (hubMatch && !METRO_CITY_SLUGS.has(hubMatch[2])) {
+    if (VALID_BHK_AREAS.has(hubMatch[2])) {
+      const hubTarget = request.nextUrl.clone();
+      const host = (request.headers.get('x-forwarded-host') || request.headers.get('host') || hubTarget.host).split(':')[0];
+      if (!host.startsWith('localhost') && !host.startsWith('127.0.0.1')) {
+        hubTarget.host = host.replace(/^www\./, '');
+        hubTarget.port = '';
+        hubTarget.protocol = 'https:';
+      }
+      hubTarget.pathname = `/pg/${hubMatch[2]}`;
+      hubTarget.search = '';
+      return NextResponse.redirect(hubTarget, 301);
+    }
+    return new NextResponse('Gone', {
+      status: 410,
+      headers: { 'X-Robots-Tag': 'noindex, nofollow' },
+    });
   }
 
   const url = request.nextUrl.clone();
@@ -93,6 +118,7 @@ export function middleware(request: NextRequest) {
   const cleanHost = forwardedHost.split(':')[0]; // Strip any internal port (e.g. :3000)
   url.host = cleanHost;
   url.port = ''; // Clear internal port so redirects never point to localhost:3000
+  if (!cleanHost.startsWith('localhost') && !cleanHost.startsWith('127.0.0.1')) url.protocol = 'https:';
 
   let shouldRedirect = false;
 

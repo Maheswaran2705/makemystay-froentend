@@ -25,6 +25,9 @@ export function homeHeroTabToListingsCategory(tab: HomeHeroNavigateTab): Listing
 }
 
 /** Normalized slug for URLs (undefined = no city / all-India listing index). */
+/** Cities that have /properties/in, /buy/in and /plots/in hub pages. */
+export const LISTINGS_METRO_CITY_SLUGS = new Set(['bangalore', 'bengaluru', 'hyderabad', 'pune']);
+
 export function normalizeCitySlug(city: string | undefined | null): string | undefined {
     if (city == null || typeof city !== 'string') return undefined;
     const s = city
@@ -92,6 +95,11 @@ export function listingsHubTabNavigateUrl(
     return s ? `${pathname}?${s}` : pathname;
   };
 
+  // Only metro cities have /properties|buy|plots/in/{city} pages. A locality slug
+  // (e.g. "koramangala") must not produce /properties/in/koramangala, which 404s.
+  if (city && !LISTINGS_METRO_CITY_SLUGS.has(city) && (cat === 'all' || cat === 'buy' || cat === 'plot')) {
+    return build('/properties', cat === 'all' ? { city } : { cat, city });
+  }
   if (cat === 'all')  return build(city ? `/properties/in/${city}` : '/properties', { _v: '1' });
   if (cat === 'pg')   return build(city ? `/pg/${city}` : '/pg', { _v: '1' });
   if (cat === 'rent') return build(listingsCategoryHubPath('rent', city), city ? { city } : {});

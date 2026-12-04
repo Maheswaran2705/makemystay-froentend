@@ -256,3 +256,53 @@ export async function loadGenderLocalityFacts(
         `. This covers ${label}-only and co-living PGs, with zero brokerage and real photos on every listing.`;
     return { count: rents.length, minPrice: min, medianPrice: med != null ? Math.round(med / 50) * 50 : null, answer, updatedIso: now.toISOString() };
 }
+
+// ---------- Girls / boys PG in Bangalore (city level) ----------
+
+/**
+ * Live answer for /pg-for-girls and /pg-for-boys: how many PGs take women/men, the typical rent,
+ * and a by-area table linking to the matching /pg-for-{girls|boys}-in-{area} pages.
+ * Uses the same gender filter as the listing grid.
+ */
+export function genderCityAnswer(
+    list: Property[],
+    gender: 'male' | 'female',
+    areas: ReadonlyArray<{ slug: string; name: string }>,
+    now = new Date(),
+): (LiveAnswer & { areaLinks: { slug: string; name: string; count: number }[] }) | null {
+    const matched = list.filter((p) => propertyMatchesPgGenderFilter(p, gender));
+    const priced = matched.map((p) => ({ p, rent: startingRent(p) })).filter((x): x is { p: Property; rent: number } => x.rent != null);
+    if (priced.length < MIN_SAMPLE) return null;
+    const rents = priced.map((x) => x.rent);
+    const med = median(rents) as number;
+    const month = monthLabel(now);
+    const who = gender === 'female' ? 'women' : 'men';
+    const label = gender === 'female' ? 'girls' : 'boys';
+
+    const byArea = areas
+        .map((a) => {
+            const name = a.name.toLowerCase();
+            const r = priced.filter((x) => (x.p.location || '').toLowerCase().includes(name) || (x.p.title || '').toLowerCase().includes(name)).map((x) => x.rent);
+            return { ...a, count: r.length, min: r.length ? Math.min(...r) : 0, med: r.length >= 3 ? median(r) : null };
+        })
+        .filter((a) => a.count > 0)
+        .sort((a, b) => b.count - a.count);
+
+    const top = byArea.slice(0, 3).map((a) => `${a.name} (${a.count})`).join(', ');
+    const answer =
+        `As of ${month}, MakeMyStay has ${priced.length} verified PGs in Bangalore that take ${who}, ` +
+        `starting from ${inr(Math.min(...rents))} a month with a typical (median) rent of ${inr50(med)}. ` +
+        (top ? `The most options are in ${top}. ` : '') +
+        `This covers ${label}-only and co-living PGs, with zero brokerage and real photos on every listing.`;
+
+    return {
+        eyebrow: `${month} · live data`,
+        answer,
+        headers: ['Area', 'PGs', 'From', 'Median rent'],
+        rows: byArea.map((a) => [a.name, String(a.count), inr(a.min), a.med != null ? inr50(a.med) : '—']),
+        footnote: `Monthly starting rent (lowest room type) across available MakeMyStay PG listings in Bangalore that accept ${who}, recalculated on every visit. Median shown where an area has 3 or more listings.`,
+        updatedIso: now.toISOString(),
+        faq: { question: `How many ${label} PGs are there in Bangalore and what do they cost?`, answer },
+        areaLinks: byArea.map(({ slug, name, count }) => ({ slug, name, count })),
+    };
+}
