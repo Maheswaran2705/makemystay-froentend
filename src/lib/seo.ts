@@ -464,22 +464,137 @@ export function build1BhkSEO(): PageSEOInput {
     };
 }
 
-export function build1BhkLocalitySEO(localityName: string, slug: string): PageSEOInput {
+export interface BhkLocalitySeoStats {
+    count?: number | null;
+    minPrice?: number | null;
+    landmark?: string | null;
+}
+
+function buildBhkLocalityTitleAndDescription(
+    bhkLabel: '1 BHK' | '2 BHK' | '1 RK',
+    localityName: string,
+    stats?: BhkLocalitySeoStats | null,
+): { title: string; description: string } {
+    const count = typeof stats?.count === 'number' && stats.count > 0 ? stats.count : null;
+    const minPrice = typeof stats?.minPrice === 'number' && stats.minPrice > 0 ? stats.minPrice : null;
+    const formattedMin = minPrice != null ? `₹${minPrice.toLocaleString('en-IN')}` : null;
+    const landmark = stats?.landmark?.trim() || null;
+
+    const titleCandidates: string[] = [];
+    if (count != null && formattedMin != null) {
+        titleCandidates.push(`${bhkLabel} Flats for Rent in ${localityName} – ${count} from ${formattedMin}`);
+        titleCandidates.push(`${bhkLabel} in ${localityName} – ${count} Verified from ${formattedMin}`);
+    } else if (count != null) {
+        titleCandidates.push(`${bhkLabel} Flats for Rent in ${localityName} – ${count} Verified`);
+    }
+    titleCandidates.push(`${bhkLabel} Flats for Rent in ${localityName}, Bangalore`);
+    titleCandidates.push(`${bhkLabel} for Rent in ${localityName}`);
+    const title = titleCandidates.find((t) => t.length <= TITLE_MAX) ?? titleCandidates[titleCandidates.length - 1];
+
+    const noun = count === 1 ? 'flat' : 'flats';
+    const descCandidates: string[] = [];
+    if (count != null && formattedMin != null) {
+        if (landmark) {
+            descCandidates.push(
+                `Browse ${count} verified ${bhkLabel} ${noun} & apartments for rent in ${localityName}, Bangalore from ${formattedMin}/mo near ${landmark}. Zero brokerage.`
+            );
+            descCandidates.push(
+                `Browse ${count} verified ${bhkLabel} ${noun} & apartments in ${localityName} from ${formattedMin}/mo near ${landmark}. Real photos, zero brokerage.`
+            );
+            descCandidates.push(
+                `${count} verified ${bhkLabel} ${noun} for rent in ${localityName} from ${formattedMin}/mo near ${landmark}. Real photos, zero brokerage.`
+            );
+        }
+        descCandidates.push(
+            `Browse ${count} verified ${bhkLabel} ${noun} & apartments for rent in ${localityName}, Bangalore from ${formattedMin}/mo. Real photos & zero brokerage.`
+        );
+        descCandidates.push(
+            `${count} verified ${bhkLabel} ${noun} for rent in ${localityName}, Bangalore from ${formattedMin}/mo. Real photos, transparent rent & zero brokerage.`
+        );
+    } else {
+        if (landmark) {
+            descCandidates.push(
+                `Explore verified ${bhkLabel} flats & apartments for rent in ${localityName}, Bangalore near ${landmark}. Real photos, transparent rent & zero brokerage.`
+            );
+        }
+        descCandidates.push(
+            `Explore verified ${bhkLabel} flats & apartments for rent in ${localityName}, Bangalore. Real photos, transparent monthly rent, and zero brokerage.`
+        );
+    }
+
+    const description =
+        descCandidates.find((d) => d.length <= DESCRIPTION_MAX) ??
+        descCandidates[descCandidates.length - 1];
+
+    return { title, description };
+}
+
+export function build1BhkLocalitySEO(
+    localityName: string,
+    slug: string,
+    stats?: BhkLocalitySeoStats | null,
+): PageSEOInput {
+    const { title, description } = buildBhkLocalityTitleAndDescription('1 BHK', localityName, stats);
     return {
-        title: `1 BHK for Rent in ${localityName} Bangalore | Verified Flats — MakeMyStay`,
-        description: `Find verified 1 BHK flats for rent in ${localityName}, Bangalore. Real photos, transparent rent, zero brokerage. Compare furnished & semi-furnished 1 BHK options in ${localityName} and book an instant site visit.`,
-        keywords: `1 bhk for rent in ${localityName.toLowerCase()}, 1 bhk in ${localityName.toLowerCase()}, 1bhk flat for rent ${localityName.toLowerCase()}, flat for rent in ${localityName.toLowerCase()} bangalore`,
+        title,
+        description,
+        keywords: `1 bhk for rent in ${localityName.toLowerCase()}, 1 bhk in ${localityName.toLowerCase()}, 1 bhk flats in ${localityName.toLowerCase()}, 1 bhk apartments in ${localityName.toLowerCase()}`,
         path: `/1bhk/${slug}`,
     };
 }
 
-export function build1RkSEO(): PageSEOInput {
+export function build1RkSEO(stats?: BhkLocalitySeoStats | null): PageSEOInput {
+    const count = typeof stats?.count === 'number' && stats.count > 0 ? stats.count : null;
+    const minPrice = typeof stats?.minPrice === 'number' && stats.minPrice > 0 ? stats.minPrice : null;
+    const formattedMin = minPrice != null ? `₹${minPrice.toLocaleString('en-IN')}` : null;
+
+    const titleCandidates: string[] = [];
+    if (count != null && formattedMin != null) {
+        titleCandidates.push(`1RK Flats for Rent in Bangalore – ${count} from ${formattedMin}`);
+        titleCandidates.push(`1RK for Rent in Bangalore – ${count} from ${formattedMin}`);
+    } else if (count != null) {
+        titleCandidates.push(`1RK Flats for Rent in Bangalore – ${count} Verified`);
+    }
+    titleCandidates.push('1RK Flats for Rent in Bangalore | Verified Rooms');
+    const title = titleCandidates.find((t) => t.length <= TITLE_MAX) ?? titleCandidates[titleCandidates.length - 1];
+
+    const noun = count === 1 ? 'flat' : 'flats';
+    const descCandidates: string[] = [];
+    if (count != null && formattedMin != null) {
+        descCandidates.push(
+            `Browse ${count} verified 1RK ${noun} & studio rooms for rent in Bangalore from ${formattedMin}/mo across top IT corridors. Real photos & zero brokerage.`
+        );
+        descCandidates.push(
+            `Browse ${count} verified 1RK ${noun} for rent in Bangalore from ${formattedMin}/mo. Real photos, transparent monthly rent, and zero brokerage.`
+        );
+    } else {
+        descCandidates.push(
+            'Browse verified 1RK flats & studio rooms for rent in Bangalore across major IT corridors. Real photos, transparent monthly rent, and zero brokerage.'
+        );
+    }
+    const description =
+        descCandidates.find((d) => d.length <= DESCRIPTION_MAX) ??
+        descCandidates[descCandidates.length - 1];
+
     return {
-        title: '1RK for Rent in Bangalore | Verified Studio & Single Room Flats',
-        description:
-            'Explore verified 1RK for rent in Bangalore ideal for working professionals and students. Furnished and semi-furnished 1RK flats with transparent pricing.',
-        keywords: '1rk for rent, 1rk for rent in bangalore, studio room for rent, 1rk flat for rent',
+        title,
+        description,
+        keywords: '1rk for rent in bangalore, 1rk flats in bangalore, 1 rk for rent bangalore, studio room for rent bangalore',
         path: '/1rk-for-rent',
+    };
+}
+
+export function build1RkLocalitySEO(
+    localityName: string,
+    slug: string,
+    stats?: BhkLocalitySeoStats | null,
+): PageSEOInput {
+    const { title, description } = buildBhkLocalityTitleAndDescription('1 RK', localityName, stats);
+    return {
+        title,
+        description,
+        keywords: `1rk for rent in ${localityName.toLowerCase()}, 1 rk in ${localityName.toLowerCase()}, 1rk flats in ${localityName.toLowerCase()}, 1 rk studio room in ${localityName.toLowerCase()}`,
+        path: `/1rk/${slug}`,
     };
 }
 
@@ -493,11 +608,16 @@ export function build2BhkSEO(): PageSEOInput {
     };
 }
 
-export function build2BhkLocalitySEO(localityName: string, slug: string): PageSEOInput {
+export function build2BhkLocalitySEO(
+    localityName: string,
+    slug: string,
+    stats?: BhkLocalitySeoStats | null,
+): PageSEOInput {
+    const { title, description } = buildBhkLocalityTitleAndDescription('2 BHK', localityName, stats);
     return {
-        title: `2 BHK for Rent in ${localityName} Bangalore | Verified Flats — MakeMyStay`,
-        description: `Find verified 2 BHK flats for rent in ${localityName}, Bangalore. Real photos, transparent rent, zero brokerage. Compare furnished & semi-furnished 2 BHK options in ${localityName} and book an instant site visit.`,
-        keywords: `2 bhk for rent in ${localityName.toLowerCase()}, 2 bhk in ${localityName.toLowerCase()}, 2bhk flat for rent ${localityName.toLowerCase()}, flat for rent in ${localityName.toLowerCase()} bangalore`,
+        title,
+        description,
+        keywords: `2 bhk for rent in ${localityName.toLowerCase()}, 2 bhk in ${localityName.toLowerCase()}, 2 bhk flats in ${localityName.toLowerCase()}, 2 bhk apartments in ${localityName.toLowerCase()}`,
         path: `/2bhk/${slug}`,
     };
 }
