@@ -4,6 +4,12 @@ import { generateProgrammaticBlogPost, getProgrammaticBlogSlugs } from '@/lib/bl
 import { getBlogPost } from '@/data/blogPosts';
 import { resolveBlogSlugMetadata } from '@/lib/routeMetadata';
 import BlogPostView from '@/views/BlogPost';
+import { depositNoticeAnswer, loadBangalorePgListings } from '@/lib/server/pgMarketFacts';
+
+/** Posts that get a live, data-backed answer block from current listings. */
+const LIVE_ANSWER_POSTS: Record<string, (list: Awaited<ReturnType<typeof loadBangalorePgListings>>) => ReturnType<typeof depositNoticeAnswer>> = {
+    'pg-deposits-notice-period-guide': depositNoticeAnswer,
+};
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -28,5 +34,8 @@ export default async function Page({ params }: PageProps) {
         notFound();
     }
 
-    return <BlogPostView slug={slug} />;
+    const builder = LIVE_ANSWER_POSTS[slug];
+    const liveAnswer = builder ? builder(await loadBangalorePgListings()) : null;
+
+    return <BlogPostView slug={slug} liveAnswer={liveAnswer} />;
 }

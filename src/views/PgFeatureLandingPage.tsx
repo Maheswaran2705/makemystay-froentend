@@ -10,6 +10,8 @@ import { BreadcrumbNav } from '@/components/seo/BreadcrumbNav';
 import { buildPageSEO, pgFeatureLandingSeo, pgFeaturePathToKind } from '@/lib/seo';
 import { buildPgLocationCombinedGraph } from '@/lib/schema';
 import Properties from '@/views/Properties';
+import { LiveDataAnswer } from '@/components/seo/LiveDataAnswer';
+import type { LiveAnswer } from '@/lib/server/pgMarketFacts';
 
 function featureFaqs(kind: 'wifi' | 'food' | 'ac' | 'girls' | 'boys' | 'single') {
     if (kind === 'wifi') {
@@ -90,7 +92,13 @@ function PgFeatureUrlSync({ kind }: { kind: 'wifi' | 'food' | 'ac' | 'girls' | '
     return null;
 }
 
+/** Default export is used directly as a route by /pg-with-wifi, /pg-with-ac, etc. (no props). */
 export default function PgFeatureLandingPage() {
+    return <PgFeatureLandingView />;
+}
+
+/** Same page with an optional server-computed live answer (used by /pg-with-food). */
+export function PgFeatureLandingView({ liveAnswer }: { liveAnswer?: LiveAnswer | null }) {
     const { pathname } = useLocation();
     const kind = pgFeaturePathToKind(pathname);
 
@@ -101,7 +109,8 @@ export default function PgFeatureLandingPage() {
     const seo = pgFeatureLandingSeo(kind);
     const helmet = buildPageSEO(seo);
     const copy = featureIntro(kind);
-    const faqs = featureFaqs(kind);
+    // Live answer (computed on the server) leads the FAQ so page text and FAQPage schema match.
+    const faqs = liveAnswer ? [liveAnswer.faq, ...featureFaqs(kind)] : featureFaqs(kind);
     const paths = { 
         wifi: '/pg-with-wifi', 
         food: '/pg-with-food', 
@@ -138,7 +147,12 @@ export default function PgFeatureLandingPage() {
                             ]}
                         />
                         <h1 className="type-h1 mt-4 text-slate-900">{copy.h1}</h1>
-                        <p className="mt-3 text-lg text-slate-600 leading-relaxed">{copy.lead}</p>
+                        {liveAnswer && (
+                            <div className="mt-5">
+                                <LiveDataAnswer data={liveAnswer} caption={`${copy.h1}: listings and median monthly rent`} />
+                            </div>
+                        )}
+                        <p className="mt-5 text-lg text-slate-600 leading-relaxed">{copy.lead}</p>
                         <p className="mt-4 text-slate-700 leading-relaxed">{copy.body}</p>
                         <p className="mt-4 text-sm">
                             <Link to="/pg/bangalore" className="font-semibold text-brand-red hover:underline">

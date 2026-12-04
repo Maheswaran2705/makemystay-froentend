@@ -3,6 +3,9 @@ import { notFound } from 'next/navigation';
 import { getLocalityComparison } from '@/data/localityComparisons';
 import { resolveComparisonMetadata } from '@/lib/routeMetadata';
 import LocalityComparePage from '@/views/LocalityComparePage';
+import { loadComparisonAnswer } from '@/lib/server/pgMarketFacts';
+
+export const revalidate = 3600;
 
 type PageProps = { params: Promise<{ pair: string }> };
 
@@ -13,8 +16,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ComparePairPage({ params }: PageProps) {
     const { pair } = await params;
-    if (!getLocalityComparison((pair || '').toLowerCase())) {
+    const cmp = getLocalityComparison((pair || '').toLowerCase());
+    if (!cmp) {
         notFound();
     }
-    return <LocalityComparePage />;
+    const liveAnswer = await loadComparisonAnswer(cmp.left, cmp.right);
+    return <LocalityComparePage liveAnswer={liveAnswer} />;
 }

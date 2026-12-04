@@ -7,6 +7,8 @@ import { Footer } from '@/components/layout/Footer';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { BreadcrumbNav } from '@/components/seo/BreadcrumbNav';
 import { FaqSection } from '@/components/seo/FaqSection';
+import { LiveDataAnswer } from '@/components/seo/LiveDataAnswer';
+import type { LiveAnswer } from '@/lib/server/pgMarketFacts';
 import { generateProgrammaticBlogPost, type ProgrammaticBlogPost } from '@/lib/blog';
 import {
     Clock,
@@ -22,9 +24,11 @@ import {
 
 interface BlogPostProps {
     slug?: string;
+    /** Server-computed live answer for data-backed posts (e.g. deposits & notice periods). */
+    liveAnswer?: LiveAnswer | null;
 }
 
-export default function BlogPost({ slug: propSlug }: BlogPostProps) {
+export default function BlogPost({ slug: propSlug, liveAnswer }: BlogPostProps) {
     const params = useParams<{ slug: string }>();
     const slug = propSlug || params.slug;
 
@@ -106,6 +110,11 @@ export default function BlogPost({ slug: propSlug }: BlogPostProps) {
                                     {quickSummary}
                                 </p>
                             </blockquote>
+                            {liveAnswer && (
+                                <div className="mt-6 max-w-[66ch]">
+                                    <LiveDataAnswer data={liveAnswer} caption={hero.heading} />
+                                </div>
+                            )}
                         </div>
                     </div>
                 </header>
@@ -301,7 +310,7 @@ export default function BlogPost({ slug: propSlug }: BlogPostProps) {
                         {faqs.length > 0 && (
                             <FaqSection
                                 title="Frequently Asked Questions"
-                                items={faqs}
+                                items={liveAnswer ? [liveAnswer.faq, ...faqs] : faqs}
                             />
                         )}
 

@@ -234,8 +234,9 @@ export const BLOG_POSTS: BlogPost[] = [
     },
     {
         slug: 'pg-deposits-notice-period-guide',
-        title: 'Guide to PG Deposits and Notice Periods in Bangalore',
-        description: 'Avoid deposit disputes: learn the "market standard" for PG tokens, maintenance deductions, and exit formalities.',
+        title: 'PG Deposit & Notice Period in Bangalore (2026): What Is Normal',
+        description: 'How much deposit and notice do Bangalore PGs ask? Typical figures from live listings, token amounts, exit deductions and how to get your deposit back.',
+        updatedAt: '2026-12-04',
         publishedAt: '2026-04-12',
         readTimeMin: 7,
         category: 'Legal',

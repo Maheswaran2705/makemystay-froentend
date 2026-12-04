@@ -12,8 +12,10 @@ import { getLocalityComparison } from '@/data/localityComparisons';
 import { buildPageSEO } from '@/lib/seo';
 import { buildComparisonAeoGraph } from '@/lib/pgLocalityContent';
 import { Check } from 'lucide-react';
+import { LiveDataAnswer } from '@/components/seo/LiveDataAnswer';
+import type { LiveAnswer } from '@/lib/server/pgMarketFacts';
 
-export default function LocalityComparePage() {
+export default function LocalityComparePage({ liveAnswer }: { liveAnswer?: LiveAnswer | null } = {}) {
     const { pair } = useParams<{ pair: string }>();
     const cmp = getLocalityComparison(pair || '');
 
@@ -28,6 +30,7 @@ export default function LocalityComparePage() {
         path,
     });
     const faqs = [
+        ...(liveAnswer ? [liveAnswer.faq] : []),
         {
             question: `Is ${cmp.left.name} or ${cmp.right.name} better for PG?`,
             answer: cmp.verdict,
@@ -54,7 +57,13 @@ export default function LocalityComparePage() {
                 <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <BreadcrumbNav items={breadcrumbItems} />
                     <h1 className="type-h1 mt-4 text-slate-900">{cmp.title}</h1>
-                    <div className="mt-6">
+                    <div className="mt-6 space-y-4">
+                        {liveAnswer && (
+                            <LiveDataAnswer
+                                data={liveAnswer}
+                                caption={`PG rent in ${cmp.left.name} vs ${cmp.right.name}: listings, median and range by room type`}
+                            />
+                        )}
                         <QuickAnswer>{cmp.summary}</QuickAnswer>
                     </div>
 

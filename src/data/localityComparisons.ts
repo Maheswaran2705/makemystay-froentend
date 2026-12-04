@@ -19,11 +19,11 @@ export const LOCALITY_COMPARISONS: LocalityComparisonPage[] = [
         description:
             'Compare PG rent, commute, nightlife, and safety between HSR Layout and Koramangala in Bangalore for students and IT professionals.',
         summary:
-            'HSR Layout suits ORR/Ecospace commuters who want lake-side pockets and slightly lower premiums on some sharing types. Koramangala wins on nightlife, startup density, and walkable food — at higher rent.',
+            'HSR Layout suits ORR/Ecospace commuters who want lake-side pockets and quieter sectors. Koramangala wins on nightlife, startup density, and walkable food. Rent is close in both; see the live comparison above for this month\'s numbers.',
         leftPros: [
             'Strong for Ecospace & Embassy commute',
             'Agara Lake / 27th Main lifestyle',
-            'Often better value on shared PG',
+            'Quieter residential sectors',
         ],
         rightPros: [
             'Dense startup & internship ecosystem',
@@ -31,7 +31,7 @@ export const LOCALITY_COMPARISONS: LocalityComparisonPage[] = [
             'Walkable 5th/6th Block amenities',
         ],
         verdict:
-            'Choose HSR if your office is on ORR east; choose Koramangala if you prioritize social infra and central-east internships over lowest rent.',
+            'Choose HSR if your office is on ORR east; choose Koramangala if you prioritize social infra and central-east internships.',
     },
     {
         pairSlug: 'hsr-layout-vs-bellandur',
@@ -56,7 +56,7 @@ export const LOCALITY_COMPARISONS: LocalityComparisonPage[] = [
         summary:
             'Whitefield is deeper east with Purple Line metro and ITPL proximity. Marathahalli is central-east on ORR with flexible routes to multiple tech parks.',
         leftPros: ['ITPL / Brookefield focus', 'Growing metro connectivity'],
-        rightPros: ['Central ORR position', 'Often lower rent on older PG stock'],
+        rightPros: ['Central ORR position', 'Largest PG supply on the ORR stretch'],
         verdict: 'Office in ITPL → lean Whitefield; multi-ORR commute → consider Marathahalli.',
     },
     {
