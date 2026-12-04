@@ -3,6 +3,7 @@ import { fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
 import { fetchPgLocalityStats } from '@/lib/server/localityInventory';
 import type { PgLocalityStats } from '@/lib/listingInventoryStats';
 import { parseMonthlyRentInr } from '@/lib/listingInventoryStats';
+import { propertyMatchesPgGenderFilter } from '@/lib/propertySeoUtils';
 
 /**
  * Live answer facts for AEO "answer pages" (PG with food, deposits & notice, locality comparisons).
@@ -212,4 +213,46 @@ export function comparisonAnswer(
 export async function loadComparisonAnswer(left: { slug: string; name: string }, right: { slug: string; name: string }) {
     const [ls, rs] = await Promise.all([fetchPgLocalityStats(left.slug), fetchPgLocalityStats(right.slug)]);
     return comparisonAnswer({ name: left.name, stats: ls }, { name: right.name, stats: rs });
+}
+
+// ---------- Girls / boys PG in a locality ----------
+
+export interface GenderLocalityFacts {
+    count: number;
+    minPrice: number;
+    medianPrice: number | null;
+    answer: string;
+    updatedIso: string;
+}
+
+/**
+ * Live facts for /pg-for-girls-in-{area} and /pg-for-boys-in-{area}, using the same gender
+ * filter as the page's listing grid so the numbers match what visitors see.
+ */
+export async function loadGenderLocalityFacts(
+    localityName: string,
+    gender: 'male' | 'female',
+    now = new Date(),
+): Promise<GenderLocalityFacts | null> {
+    let items: Property[] = [];
+    try {
+        ({ items } = await fetchPropertiesServer({ category: 'pg', city: localityName, is_available: true, limit: 100 }));
+    } catch {
+        return null;
+    }
+    const rents = items
+        .filter((p) => propertyMatchesPgGenderFilter(p, gender))
+        .map(startingRent)
+        .filter((n): n is number => n != null);
+    if (!rents.length) return null;
+    const min = Math.min(...rents);
+    const med = rents.length >= 3 ? median(rents) : null;
+    const who = gender === 'female' ? 'women' : 'men';
+    const label = gender === 'female' ? 'girls' : 'boys';
+    const answer =
+        `As of ${monthLabel(now)}, MakeMyStay has ${rents.length} verified ${rents.length === 1 ? 'PG' : 'PGs'} in ${localityName}, Bangalore that ${rents.length === 1 ? 'takes' : 'take'} ${who}, ` +
+        `starting from ${inr(min)} a month` +
+        (med != null ? `, with a typical (median) rent of ${inr50(med)}` : '') +
+        `. This covers ${label}-only and co-living PGs, with zero brokerage and real photos on every listing.`;
+    return { count: rents.length, minPrice: min, medianPrice: med != null ? Math.round(med / 50) * 50 : null, answer, updatedIso: now.toISOString() };
 }

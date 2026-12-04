@@ -178,15 +178,34 @@ export function rentLocationHubSeo(locationName: string, slug: string): PageSEOI
 export function pgGenderLocalitySeo(
     locationName: string,
     slug: string,
-    variant: 'male' | 'female' | 'men' | 'women'
+    variant: 'male' | 'female' | 'men' | 'women',
+    live?: { count: number; minPrice: number; medianPrice: number | null } | null,
 ): PageSEOInput {
     const isMale = variant === 'male' || variant === 'men';
     const pathPrefix = isMale ? 'pg-for-boys-in' : 'pg-for-girls-in';
     const label = isMale ? 'Boys PG' : 'Girls PG';
+    const path = `/${pathPrefix}-${slug}`;
+    if (!live || live.count <= 0) {
+        return {
+            title: `${label} in ${locationName}, Bangalore`,
+            description: `Find safe, verified ${label.toLowerCase()} in ${locationName}, Bangalore with WiFi, meals, and security. Zero brokerage on makemystay.ai.`,
+            path,
+        };
+    }
+    const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;
+    const month = new Intl.DateTimeFormat('en-IN', { month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date());
+    const n = live.count;
+    const titles = [
+        `${label} in ${locationName}: ${n} Verified from ${inr(live.minPrice)} (${month})`,
+        `${label} in ${locationName}: ${n} Verified from ${inr(live.minPrice)}`,
+        `${label} in ${locationName} from ${inr(live.minPrice)}`,
+    ];
+    const typical = live.medianPrice != null ? `, typical ${inr(live.medianPrice)}` : '';
+    const extra = isMale ? 'WiFi, meals, housekeeping.' : 'CCTV, WiFi, meals.';
     return {
-        title: `${label} in ${locationName}, Bangalore`,
-        description: `Find safe, verified ${label.toLowerCase()} in ${locationName}, Bangalore with WiFi, meals, and security. Zero brokerage on makemystay.ai.`,
-        path: `/${pathPrefix}-${slug}`,
+        title: titles.find((t) => t.length <= 60) ?? titles[titles.length - 1],
+        description: `${n} verified ${isMale ? 'boys' : 'girls'} ${n === 1 ? 'PG' : 'PGs'} in ${locationName}, Bangalore from ${inr(live.minPrice)}/mo${typical}. ${extra} Zero brokerage, real photos.`.slice(0, 160),
+        path,
     };
 }
 

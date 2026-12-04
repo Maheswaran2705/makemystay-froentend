@@ -9,7 +9,8 @@ import { QuickAnswer } from '@/components/seo/QuickAnswer';
 import { LOCALITY_CONTENT } from '@/data/localityContent';
 import { getPgLocationBySlug, resolveLegacyPgSlug } from '@/data/pgLocations';
 import { buildLocalityAeoGraph, buildLocalityFaqs, resolveLocalityProfile } from '@/lib/pgLocalityContent';
-import { absoluteUrl, buildPageSEO, pgLocationSeoWithQuery, stablePgListingCanonical } from '@/lib/seo';
+import { absoluteUrl, buildPageSEO, pgGenderLocalitySeo, pgLocationSeoWithQuery, stablePgListingCanonical } from '@/lib/seo';
+import { loadGenderLocalityFacts } from '@/lib/server/pgMarketFacts';
 import { notFound, redirect } from 'next/navigation';
 import { getAuthorityProfile } from '@/data/authority';
 import { getPropertyDetailPath } from '@/lib/propertyRouting';
@@ -95,6 +96,9 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
       }),
       fetchPgLocalityStats(actualSlug),
     ]);
+    const genderFacts = normalizedGender
+      ? await loadGenderLocalityFacts(baseLocalityProfile.locality.name, normalizedGender)
+      : null;
     // Re-generate the profile with live pricing so the quick answer, rental guide,
     // FAQ and FAQ schema reflect real listings instead of generic ranges.
     const localitySeoProfile = liveStats
@@ -106,17 +110,13 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
 
     const baseHelmet = generateLocalityHelmetSeo(localitySeoProfile.locality, liveStats);
     const genderLabel = normalizedGender === 'female' ? 'Girls PG' : 'Boys PG';
+    // Gender pages: same live title/description as the server metadata, so the client head never disagrees.
+    const genderSeo = normalizedGender
+      ? buildPageSEO(pgGenderLocalitySeo(localitySeoProfile.locality.name, actualSlug, normalizedGender, genderFacts))
+      : null;
     const helmet = {
       ...baseHelmet,
-      ...(normalizedGender
-        ? {
-            title: `${genderLabel} in ${localitySeoProfile.locality.name}, Bangalore | Verified Stays | MakeMyStay`,
-            description:
-              normalizedGender === 'female'
-                ? `Find safe, verified girls PG and ladies hostels in ${localitySeoProfile.locality.name}, Bangalore with CCTV, WiFi, meals, and zero brokerage.`
-                : `Find verified boys PG and men's coliving stays in ${localitySeoProfile.locality.name}, Bangalore with WiFi, meals, and zero brokerage.`,
-          }
-        : {}),
+      ...(genderSeo ? { title: genderSeo.title, description: genderSeo.description } : {}),
       canonicalHref: absoluteUrl(selfCanonicalPathFor(actualSlug)),
     };
     const isProgrammatic = !!(overrideMaxPrice || overrideGender || overrideFeature);
@@ -166,7 +166,13 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
             initialTotalCount={total}
             initialPropertyCounts={propertyCounts}
             intro={
-              normalizedGender ? undefined : (
+              normalizedGender ? (
+                genderFacts ? (
+                  <QuickAnswer locationName={localitySeoProfile.locality.name} updatedOn={genderFacts.updatedIso}>
+                    {genderFacts.answer}
+                  </QuickAnswer>
+                ) : undefined
+              ) : (
                 <QuickAnswer locationName={localitySeoProfile.locality.name} updatedOn={pricesUpdatedOn}>
                   {localitySeoProfile.quickAnswer}
                 </QuickAnswer>

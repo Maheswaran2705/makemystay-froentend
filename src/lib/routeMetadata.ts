@@ -49,6 +49,7 @@ import {
     fetchBangalorePgHubStats,
     fetchPgLocalityStats,
 } from '@/lib/server/localityInventory';
+import { loadGenderLocalityFacts } from '@/lib/server/pgMarketFacts';
 import { SITE_URL } from '@/lib/siteConfig';
 import { OFFICES } from '@/data/offices';
 
@@ -229,7 +230,10 @@ export async function resolvePgGenderLocalityMetadata(
     const name = isBangaloreCity ? 'Bangalore' : loc!.name;
     const gender =
         variant === 'men' ? 'men' : variant === 'women' ? 'women' : variant === 'boys' ? 'male' : 'female';
-    const meta = pageSeoToMetadata(pgGenderLocalitySeo(name, param, gender));
+    const live = isBangaloreCity
+        ? null
+        : await loadGenderLocalityFacts(name, gender === 'male' || gender === 'men' ? 'male' : 'female');
+    const meta = pageSeoToMetadata(pgGenderLocalitySeo(name, param, gender, live));
     return isBangaloreCity ? meta : applyNoindexIfEmptyLocality(meta, canonicalSlug, 'pg');
 }
 
