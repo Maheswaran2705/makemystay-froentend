@@ -60,6 +60,7 @@ export const BLOG_COVER_BY_SLUG: Record<string, string> = {
     'ai-vs-brokers-real-estate-future': LOCAL.ai,
     'emerging-rental-hotspots-bangalore-2027': LOCAL.heroSunset,
     'best-areas-to-live-bangalore-working-professionals-2026': LOCAL.hero,
+    'can-you-survive-in-bangalore-with-15000-salary': '/images/blog/bangalore-traffic-15000-salary.jpg',
     ...UNSPLASH,
 };
 
@@ -107,6 +108,11 @@ export const BLOG_CATEGORY_STYLES: Record<
         accent: 'from-orange-500/20 to-transparent',
         ring: 'group-hover:ring-orange-200',
     },
+    'Bangalore Living': {
+        pill: 'bg-rose-50 text-rose-700 border-rose-100',
+        accent: 'from-rose-500/20 to-transparent',
+        ring: 'group-hover:ring-rose-200',
+    },
 };
 
 const DEFAULT_STYLE = BLOG_CATEGORY_STYLES.Guides;
@@ -131,6 +137,7 @@ export function getBlogCategoryStyle(category?: string) {
 
 export const BLOG_FILTER_CATEGORIES = [
     'All',
+    'Bangalore Living',
     'Guides',
     'Area Guide',
     'Checklist',

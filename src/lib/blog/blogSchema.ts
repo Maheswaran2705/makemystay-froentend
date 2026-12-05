@@ -15,6 +15,13 @@ export function generateBlogSchemaBundle(post: ProgrammaticBlogPost, faqs: FaqIt
         return acc + textWords;
     }, 450);
 
+    const rawImage = post.hero.imageUrl;
+    const schemaImageUrl = rawImage
+        ? rawImage.startsWith('http')
+            ? rawImage
+            : `${SITE_URL}${rawImage.startsWith('/') ? rawImage : `/${rawImage}`}`
+        : `${SITE_URL}/og-image.jpg`;
+
     const blogPostingSchema = {
         '@type': 'BlogPosting',
         '@id': `${canonicalUrl}#article`,
@@ -29,7 +36,7 @@ export function generateBlogSchemaBundle(post: ProgrammaticBlogPost, faqs: FaqIt
         },
         image: {
             '@type': 'ImageObject',
-            url: `${SITE_URL}/og-image.jpg`,
+            url: schemaImageUrl,
             width: 1200,
             height: 630
         },

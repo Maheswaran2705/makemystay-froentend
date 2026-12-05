@@ -286,7 +286,7 @@ function FeaturedCard({ post, className = '' }: { post: BlogPost; className?: st
                     <div className="aspect-[16/10] lg:aspect-auto lg:min-h-[340px] relative overflow-hidden bg-blush-100">
                         <img
                             src={cover}
-                            alt=""
+                            alt={post.imageAlt || post.title}
                             className="absolute inset-0 w-full h-full object-cover"
                             loading="eager"
                             onError={handleBlogCoverImageError}
@@ -348,7 +348,7 @@ function BlogCard({
                 >
                     <img
                         src={cover}
-                        alt=""
+                        alt={post.imageAlt || post.title}
                         className="w-full h-full object-cover"
                         loading="lazy"
                         onError={handleBlogCoverImageError}
