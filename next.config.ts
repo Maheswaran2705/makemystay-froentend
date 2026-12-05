@@ -27,6 +27,19 @@ const nextConfig: NextConfig = {
     },
     async headers() {
         return [
+            // Backup copies of the site (old makemystayrealty.com domain and *.vercel.app on Vercel)
+            // must never compete with makemystay.ai in search or AI answers. Production on
+            // makemystay.ai is unaffected: these rules only match those hostnames.
+            {
+                source: '/:path*',
+                has: [{ type: 'host', value: '(.*\\.)?makemystayrealty\\.com' }],
+                headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+            },
+            {
+                source: '/:path*',
+                has: [{ type: 'host', value: '.*\\.vercel\\.app' }],
+                headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+            },
             {
                 source: '/_next/static/:path*',
                 headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
