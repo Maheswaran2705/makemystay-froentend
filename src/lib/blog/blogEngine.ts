@@ -262,23 +262,26 @@ function normalizeStaticPostToProgrammatic(post: BlogPost): ProgrammaticBlogPost
         answer: f.answer
     }));
 
-    const mainContent: BlogSection[] = [
-        {
-            id: 'article-overview',
-            title: '1. Article Overview & Market Context',
-            content: post.body.slice(0, 3)
-        },
-        {
-            id: 'in-depth-guide-analysis',
-            title: '2. In-Depth Guide & Analysis',
-            content: post.body.slice(3, 6)
-        },
-        {
-            id: 'practical-recommendations-checklist',
-            title: '3. Practical Recommendations & Booking Checklist',
-            content: post.body.slice(6)
-        }
-    ];
+    const mainContent: BlogSection[] =
+        post.sections && post.sections.length > 0
+            ? post.sections
+            : [
+                  {
+                      id: 'article-overview',
+                      title: '1. Article Overview & Market Context',
+                      content: post.body.slice(0, 3),
+                  },
+                  {
+                      id: 'in-depth-guide-analysis',
+                      title: '2. In-Depth Guide & Analysis',
+                      content: post.body.slice(3, 6),
+                  },
+                  {
+                      id: 'practical-recommendations-checklist',
+                      title: '3. Practical Recommendations & Booking Checklist',
+                      content: post.body.slice(6),
+                  },
+              ];
 
     const internalLinks = generateBlogInternalLinks(post.slug, hubSlug);
     const tableOfContents = generateBlogToc(mainContent);
@@ -288,7 +291,9 @@ function normalizeStaticPostToProgrammatic(post: BlogPost): ProgrammaticBlogPost
         subHeading: post.description,
         category: post.category || 'Rental Guides',
         date: post.publishedAt,
-        readTimeMin: post.readTimeMin
+        readTimeMin: post.readTimeMin,
+        imageUrl: post.imageUrl,
+        imageAlt: post.imageAlt,
     };
 
     const breadcrumb = [

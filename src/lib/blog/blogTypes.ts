@@ -71,6 +71,8 @@ export interface ProgrammaticBlogPost {
         category: string;
         date: string;
         readTimeMin: number;
+        imageUrl?: string;
+        imageAlt?: string;
     };
     /** Quick summary paragraph (100–150 words) targeting Google AI Overviews & Speakable */
     quickSummary: string;

@@ -17,7 +17,18 @@ export interface BlogPost {
     relatedRentHubs?: BlogRentHubLink[];
     faqs?: { question: string; answer: string }[];
     imageUrl?: string;
+    imageAlt?: string;
     category?: string;
+    sections?: {
+        id: string;
+        title: string;
+        content: string[];
+        table?: {
+            caption?: string;
+            headers: string[];
+            rows: string[][];
+        };
+    }[];
 }
 
 export const BLOG_POSTS: BlogPost[] = [
@@ -71,6 +82,73 @@ export const BLOG_POSTS: BlogPost[] = [
             { label: 'PG in Bangalore', path: '/pg/bangalore' },
             { label: 'PG in Whitefield', path: '/pg/whitefield' },
             { label: 'PG in Electronic City', path: '/pg/electronic-city' },
+        ],
+    },
+    {
+        slug: 'can-you-survive-in-bangalore-with-15000-salary',
+        title: 'Can I live in Bangalore with a salary of ₹15,000?',
+        description:
+            'Determine if surviving in Bangalore on a salary of ₹15,000 is feasible. Examine the costs of PG rent, transportation, personal expenses, and emergencies.',
+        publishedAt: '2026-12-05',
+        updatedAt: '2026-12-05',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 4,
+        category: 'Bangalore Living',
+        imageUrl: '/images/blog/bangalore-traffic-15000-salary.jpg',
+        imageAlt:
+            'Evening traffic moving beneath an elevated Namma Metro viaduct on Sarjapur Road in Bangalore at sunset',
+        body: [
+            'Determine if surviving in Bangalore on a salary of ₹15,000 is feasible. It is necessary to examine the costs of PG rent, transportation, personal expenses, and emergency situations.',
+        ],
+        sections: [
+            {
+                id: 'article-overview-market-context',
+                title: '1. Article Overview & Market Context',
+                content: [
+                    'Bangalore is one of the primary IT hubs in India. Living in Bangalore with a salary of ₹15,000 can be challenging. The main reasons are the costs associated with PG sharing, transportation, and monthly expenditures. Many individuals find it difficult to make ends meet on a ₹15,000 salary.',
+                ],
+            },
+            {
+                id: 'in-depth-guide-analysis',
+                title: '2. In-Depth Guide & Analysis',
+                content: [
+                    'With a salary of around ₹15,000, choosing PG accommodation in Bangalore is especially important. Single- and double-sharing options may cost more than ₹11,000, while three- or four-sharing options usually cost around ₹6,000 to ₹9,000.',
+                    'Transportation can also be manageable. If you choose a PG near the office, you can walk the 2 km distance each day, which may take 10 to 30 minutes.',
+                    'Avoid ordering food online every day, since most PGs provide three meals. Staying near the office also makes it easier to manage expenses, buy groceries every four to five days, and avoid some costs, such as coffee-shop spending.',
+                    'Then, spend money only on essential things, such as mobile recharges, clothes, and medical emergencies.',
+                ],
+            },
+            {
+                id: 'practical-recommendations-checklist',
+                title: '3. Practical Recommendations & Booking Checklist',
+                content: [
+                    'Choose a three- or four-sharing PG within walking distance (around 2 km) of your office so you can save on daily Rapido, Uber, or auto expenses.',
+                    'Compare affordable fresher-friendly localities before booking: HSR Layout, Electronic City, Marathahalli, Whitefield, Bellandur, and BTM Layout (₹7,500–₹9,000); Kundalahalli, Brookefield, Bannerghatta Road, JP Nagar, and Yelahanka (₹6,000–₹7,500); or RT Nagar, Yeshwanthpur, Kengeri, Banashankari, and Vijayanagar (₹4,500–₹6,000).',
+                    'Visit the PG in person before paying any advance: verify that three daily meals, Wi-Fi, water, and power backup are included, check notice period and deposit refund terms in writing, and book zero-brokerage verified stays to avoid agent fees.',
+                    'Stick to a strict monthly routine: eat PG meals, buy groceries every four to five days instead of ordering food online, skip regular coffee-shop spending, and keep a dedicated buffer for mobile recharges, clothes, and medical emergencies.',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                question: 'Can I Get By in Bangalore on a ₹15,000 Salary?',
+                answer: 'Yes, you can, by choosing a PG with three- or four-person sharing. Stay close to your office to avoid transportation costs, spend only on essentials, and buy groceries to cook instead of ordering food online every day.',
+            },
+            {
+                question: 'Which Areas Are Affordable for Freshers?',
+                answer: 'Area 1: HSR Layout, Electronic City, Marathahalli, Whitefield, Bellandur, and BTM Layout — ₹7,500 to ₹9,000 for three- to four-person sharing. Area 2: Kundalahalli, Brookefield, Bannerghatta Road (Arekere / Hulimavu), JP Nagar, and Yelahanka — ₹6,000 to ₹7,500 for three- to four-person sharing. Area 3: RT Nagar, Yeshwanthpur, Kengeri, Banashankari, and Vijayanagar — ₹4,500 to ₹6,000 for three- to four-person sharing.',
+            },
+            {
+                question: 'How Can I Manage Expenses on ₹15,000?',
+                answer: 'Avoid ordering food online; buying groceries to cook can cost about the same as one meal, and the groceries can last three to four days. Instead of using Rapido or Uber, find a PG near your location and walk.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'PG in Bangalore', path: '/pg/bangalore' },
+            { label: 'PG in Electronic City', path: '/pg/electronic-city' },
+            { label: 'PG in Marathahalli', path: '/pg/marathahalli' },
+            { label: 'PG in BTM Layout', path: '/pg/btm' },
         ],
     },
     {

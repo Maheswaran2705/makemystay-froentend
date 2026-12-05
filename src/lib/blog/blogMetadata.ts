@@ -10,7 +10,12 @@ import { SITE_URL } from '@/lib/siteConfig';
 import type { ProgrammaticBlogPost } from './blogTypes';
 
 export function generateBlogPostMetadata(post: ProgrammaticBlogPost): Metadata {
-    const ogImage = `${SITE_URL}/og-image.jpg`;
+    const rawImage = post.hero.imageUrl;
+    const ogImage = rawImage
+        ? rawImage.startsWith('http')
+            ? rawImage
+            : `${SITE_URL}${rawImage.startsWith('/') ? rawImage : `/${rawImage}`}`
+        : `${SITE_URL}/og-image.jpg`;
 
     const keywordsList = [
         `PG in ${post.hero.category}`,
