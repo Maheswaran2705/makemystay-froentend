@@ -40,5 +40,21 @@ export default async function PropertyPage({ params }: PageProps) {
         permanentRedirect(canonicalPath);
     }
 
-    return <PropertyDetails initialProperty={property} slug={param} />;
+    // Live, listing-specific facts (price vs area, closest alternatives) rendered on the server.
+    let areaContext = null;
+    try {
+        const { buildListingAreaContext } = await import('@/lib/server/listingAreaContext');
+        areaContext = await buildListingAreaContext(property);
+    } catch {
+        areaContext = null;
+    }
+
+    return (
+        <PropertyDetails
+            initialProperty={property}
+            slug={param}
+            initialSimilar={areaContext?.similar}
+            areaComparison={areaContext?.comparison ?? undefined}
+        />
+    );
 }

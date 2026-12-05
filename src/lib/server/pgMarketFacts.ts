@@ -43,7 +43,7 @@ function monthLabel(d = new Date()) {
 }
 
 /** Lowest monthly price on a listing (same rule as the Rent Index). */
-function startingRent(p: Property): number | null {
+export function startingRent(p: Property): number | null {
     const candidates = [p.starting_price, p.triple_price, p.double_price, p.single_price, (p as { private_price?: number }).private_price]
         .filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n > 0);
     if (candidates.length) return Math.min(...candidates);

@@ -107,7 +107,7 @@ export function SimilarPropertiesSection({
                 combined.push(p);
             }
         }
-        return combined.slice(0, 3);
+        return combined.slice(0, 6);
     }, [similar, sameTypePool, current]);
 
     if ((similarLoading && poolLoading && filtered.length === 0) || filtered.length < 2) {

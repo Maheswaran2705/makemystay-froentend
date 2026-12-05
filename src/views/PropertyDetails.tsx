@@ -65,6 +65,7 @@ import {
 } from '@/lib/seo';
 import { SITE_URL } from '@/lib/siteConfig';
 import type { Property } from '@/types/api';
+import type { ListingAreaComparison } from '@/lib/server/listingAreaContext';
 
 const ServiceFeeModal = dynamic(
     () => import('@/components/modals/ServiceFeeModal').then((m) => m.ServiceFeeModal),
@@ -92,6 +93,8 @@ type PropertyDetailsProps = {
     initialProperty?: Property;
     /** SSR-hydrated similar listings. */
     initialSimilar?: Property[];
+    /** Server-computed price comparison with other listings in the same area. */
+    areaComparison?: ListingAreaComparison;
     slug?: string;
 };
 
@@ -128,6 +131,7 @@ function getYouTubeEmbedUrl(inputUrl: string): string | null {
 export default function PropertyDetails({
     initialProperty,
     initialSimilar,
+    areaComparison,
     slug: slugProp,
 }: PropertyDetailsProps = {}) {
     const { slug: slugFromParams } = useParams<{ slug: string }>();
@@ -205,10 +209,17 @@ export default function PropertyDetails({
         [slugParam, location.pathname],
     );
     const errorHelmet = useMemo(() => buildPageSEO(propertyErrorSeo(location.pathname)), [location.pathname]);
+    // FAQs shown on the page and in FAQPage schema (kept identical, as Google requires).
+    const pdpFaqs = useMemo(() => {
+        if (!property) return [];
+        const base = buildPropertyPdpFaqs(property);
+        return areaComparison ? [{ question: areaComparison.question, answer: areaComparison.text }, ...base] : base;
+    }, [property, areaComparison]);
+
     const detailJsonLd = useMemo(() => {
         if (!property) return null;
-        return buildPropertyDetailGraph(property, canonicalDetailPath, undefined, buildPropertyPdpFaqs(property));
-    }, [property, canonicalDetailPath]);
+        return buildPropertyDetailGraph(property, canonicalDetailPath, undefined, pdpFaqs);
+    }, [property, canonicalDetailPath, pdpFaqs]);
 
     const ratingSummary = getQualifiedRatingSummary(property, { requireReviewsList: true });
 
@@ -1333,11 +1344,49 @@ export default function PropertyDetails({
                             </section>
                         )}
 
+                        {/* Price in context: live comparison with the same area (server-rendered) */}
+                        {areaComparison && (
+                            <section
+                                className="py-10 lg:py-16 border-t border-pdp-border"
+                                aria-labelledby="pdp-price-context-heading"
+                                data-seo="listing-price-context"
+                            >
+                                <h2 id="pdp-price-context-heading" className="pdp-type-heading text-pdp-ink mb-4">
+                                    How the price compares in {areaComparison.areaName}
+                                </h2>
+                                <p className="pdp-type-body text-pdp-ink leading-relaxed max-w-3xl">{areaComparison.text}</p>
+                                <p className="pdp-type-caption text-pdp-muted mt-3">
+                                    Based on live MakeMyStay listings, updated{' '}
+                                    {new Date(areaComparison.updatedIso).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.{' '}
+                                    <Link to={`/pg/${areaComparison.areaSlug}`} className="underline underline-offset-4">
+                                        See all in {areaComparison.areaName}
+                                    </Link>
+                                </p>
+                            </section>
+                        )}
+
                         {/* Similar Stays (filtered by area & type, hidden if < 2) */}
                         <SimilarPropertiesSection
                             current={property}
                             initialSimilar={initialSimilar}
                         />
+
+                        {/* Visible FAQ (same questions as the FAQPage schema) */}
+                        {pdpFaqs.length > 0 && (
+                            <section className="py-10 lg:py-16 border-t border-pdp-border" aria-labelledby="pdp-faq-heading">
+                                <h2 id="pdp-faq-heading" className="pdp-type-heading text-pdp-ink mb-6">
+                                    Questions about {formatPropertyTitle(property.title) || 'this listing'}
+                                </h2>
+                                <div className="space-y-3 max-w-3xl">
+                                    {pdpFaqs.map((f) => (
+                                        <details key={f.question} className="group rounded-xl border border-pdp-border bg-white px-5 py-4">
+                                            <summary className="cursor-pointer font-medium text-pdp-ink">{f.question}</summary>
+                                            <p className="mt-3 pdp-type-body text-pdp-muted leading-relaxed">{f.answer}</p>
+                                        </details>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
 
                         {/* Breadcrumbs */}
                         <div className="pt-8 pb-4">
