@@ -29,7 +29,15 @@ export default function RentSlugRoute({
         return <PropertyDetails />;
     }
 
-    if (param === 'bangalore') return <RentBangaloreHub key="rent-bangalore-hub" />;
+    if (param === 'bangalore')
+        return (
+            <RentBangaloreHub
+                key="rent-bangalore-hub"
+                initialProperties={initialProperties}
+                initialTotalCount={initialTotalCount}
+                initialPropertyCounts={initialPropertyCounts}
+            />
+        );
     if (param === 'hyderabad') return <RentHyderabadHub key="rent-hyderabad-hub" />;
     if (param === 'pune') return <RentPuneHub key="rent-pune-hub" />;
 

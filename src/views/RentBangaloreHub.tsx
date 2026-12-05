@@ -1,4 +1,5 @@
 'use client';
+import type { Property } from '@/types/api';
 
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
@@ -40,7 +41,15 @@ const PAGE_TITLE = 'Flats for rent in Bangalore';
 const PAGE_SUBTITLE =
     'Apartments and independent homes for rent across Bangalore. Filter by area, BHK, furnishing, and monthly budget.';
 
-export default function RentBangaloreHub() {
+export default function RentBangaloreHub({
+    initialProperties,
+    initialTotalCount,
+    initialPropertyCounts,
+}: {
+    initialProperties?: Property[];
+    initialTotalCount?: number;
+    initialPropertyCounts?: Record<string, number>;
+} = {}) {
     const [rentRange, setRentRange] = useState<{ min: number; max: number } | null>(null);
     const onRentHubInventoryRange = useCallback((min: number | null, max: number | null) => {
         if (min != null && max != null) setRentRange({ min, max });
@@ -67,6 +76,9 @@ export default function RentBangaloreHub() {
                     embedRentHubUi
                     initialCategory="rent"
                     initialCity="bangalore"
+                    initialProperties={initialProperties}
+                    initialTotalCount={initialTotalCount}
+                    initialPropertyCounts={initialPropertyCounts}
                     pageTitle={PAGE_TITLE}
                     pageSubtitle={PAGE_SUBTITLE}
                     hero={{
