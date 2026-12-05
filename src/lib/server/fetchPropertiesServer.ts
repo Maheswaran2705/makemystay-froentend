@@ -152,7 +152,7 @@ export async function fetchCuratedPgPropertiesServer(
 }
 
 /** Minimum exact available 1RK listings required for a `/1rk/[slug]` page to be indexed & included in sitemap. */
-export const MIN_INDEXABLE_1RK_INVENTORY = 3;
+export const MIN_INDEXABLE_1RK_INVENTORY = 1;
 
 /**
  * Server-side fetcher for locality & city rental category pages (`/1bhk/[slug]`, `/2bhk/[slug]`, `/1rk/[slug]`, `/1rk-for-rent`):
