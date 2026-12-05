@@ -35,6 +35,8 @@ import { Link } from '@/lib/navigation';
 import Properties from '@/views/Properties';
 import { ChevronRight, MapPin } from 'lucide-react';
 
+
+
 /**
  * Server component for a PG locality page.
  * Fetches the first batch of properties on the server for SEO, then renders the client‑side
