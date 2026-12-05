@@ -61,6 +61,7 @@ export const BLOG_COVER_BY_SLUG: Record<string, string> = {
     'emerging-rental-hotspots-bangalore-2027': LOCAL.heroSunset,
     'best-areas-to-live-bangalore-working-professionals-2026': LOCAL.hero,
     'can-you-survive-in-bangalore-with-15000-salary': '/images/blog/bangalore-traffic-15000-salary.jpg',
+    'how-much-salary-do-you-need-to-live-in-bangalore-2027': '/images/blog/bangalore-salary-2027.jpg',
     ...UNSPLASH,
 };
 
