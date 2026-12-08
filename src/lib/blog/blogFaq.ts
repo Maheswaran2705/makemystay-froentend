@@ -64,7 +64,7 @@ export function generateBlogFaqs(
         },
         {
             question: `How can I book a zero-brokerage verified PG in ${hubName}?`,
-            answer: `You can browse 100% physically verified PG and coliving listings in ${hubName} on MakeMyStay.ai. All listings feature real photographs, transparent pricing tables, zero brokerage fees, and direct booking support.`
+            answer: `You can browse verified PG and coliving listings in ${hubName} on MakeMyStay.ai, with real photos, upfront rent and zero brokerage on supported listings.`
         }
     ];
 

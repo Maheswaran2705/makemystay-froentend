@@ -31,7 +31,7 @@ export function LocalityTrustStrip({ slug, name }: LocalityTrustStripProps) {
             className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200/70 bg-amber-50/50 px-4 py-3 text-sm text-slate-800"
             data-seo="locality-trust-stats"
         >
-            {stats.average_rating && stats.review_count > 0 && (
+            {stats.average_rating && stats.verified_review_count >= 3 && (
                 <span className="inline-flex items-center gap-1 font-bold text-slate-900">
                     <Star className="w-4 h-4 fill-amber-400 text-amber-400" aria-hidden />
                     {stats.average_rating.toFixed(1)}

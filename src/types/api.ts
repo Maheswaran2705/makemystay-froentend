@@ -123,6 +123,11 @@ export interface Property {
     slug?: string;
     title: string;
     location: string;
+    /**
+     * Location exactly as stored in the backend. Used only to build the property URL slug,
+     * so cleaning up `location` for display (typo fixes, casing) never changes existing URLs.
+     */
+    slug_location?: string;
     city?: string;
     price: string;
     type: string;

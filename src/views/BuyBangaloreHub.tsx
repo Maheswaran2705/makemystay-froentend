@@ -5,6 +5,7 @@ import { Footer } from '@/components/layout/Footer';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { FaqSection } from '@/components/seo/FaqSection';
+import { InvestmentCalculator } from '@/components/modules/calculator/InvestmentCalculator';
 import { buildPageSEO, buyBangaloreHubSeo } from '@/lib/seo';
 import { buildPgLocationCombinedGraph } from '@/lib/schema';
 import Properties from '@/views/Properties';
@@ -64,6 +65,11 @@ export default function BuyBangaloreHub() {
                         subtitle: PAGE_SUBTITLE,
                     }}
                 />
+
+                {/* Home-loan EMI calculator (moved here from the homepage, where it did not fit PG/rental visitors) */}
+                <div className="mt-16 md:mt-20">
+                    <InvestmentCalculator />
+                </div>
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16 md:mt-20">
                     <FaqSection

@@ -27,7 +27,7 @@ export const aboutCards = [
     },
     {
         title: "First-Mover Edge",
-        desc: "Trained on 100K+ meaningful rental conversations to understand intent perfectly.",
+        desc: "Focused on Bangalore PGs and rentals, with listings checked by our own team.",
         icon: Zap
     },
 
@@ -36,19 +36,19 @@ export const aboutCards = [
 export const problemCards = [
     {
         title: "High Broker Costs",
-        desc: "Operators bleed ₹30-60K per tenant in commissions, killing margins.",
+        desc: "Broker commissions on every new tenant eat into the margin of each bed you fill.",
         val: "₹",
         theme: "red"
     },
     {
         title: "Lost Leads",
-        desc: "Over 60% of potential tenants are lost due to delayed responses and follow-ups.",
+        desc: "Enquiries go cold when nobody replies quickly or follows up after a visit.",
         icon: Users,
         theme: "orange"
     },
     {
         title: "No Intelligence",
-        desc: "Zero data ownership means no insights into pricing power or tenant preferences.",
+        desc: "Without your own enquiry data it is hard to know what to charge or what tenants want.",
         icon: BarChart3,
         theme: "purple"
     }
@@ -59,32 +59,32 @@ export const solutionFeatures = [
         icon: TrendingUp,
         title: "Always-On Demand Generation",
         desc: "Multi-channel lead generation",
-        text: "We automate listings across 15+ portals and social channels, ensuring your property is visible where it matters. Our AI optimizes ad spend in real-time.",
-        stats: "3.2x More Qualified Leads",
+        text: "Your property gets a verified listing on MakeMyStay with real photos, and we promote it to renters searching in your area.",
+        stats: "Verified listing with real photos",
         color: "from-emerald-500 to-emerald-600"
     },
     {
         icon: UserCheck,
         title: "24/7 AI Sales Agent",
         desc: "Instant response & qualification",
-        text: "Our AI engages leads instantly via WhatsApp and Calls, answering queries, scheduling visits, and following up until conversion.",
-        stats: "Zero Wait Time, 100% Response",
+        text: "Enquiries are answered on WhatsApp and phone, visits are scheduled for you, and leads are followed up.",
+        stats: "Visits booked for you",
         color: "from-blue-500 to-blue-600"
     },
     {
         icon: BarChart3,
         title: "Revenue Intelligence",
         desc: "Dynamic pricing & insights",
-        text: "Get real-time insights on market pricing, demand trends, and competitor analysis to maximize your RevPAR (Revenue Per Available Room).",
-        stats: "15% Higher Yields",
+        text: "See how your rent compares with other live listings in your area, using MakeMyStay's own listing data.",
+        stats: "Area rent comparisons",
         color: "from-purple-500 to-purple-600"
     },
     {
         icon: ShieldCheck,
         title: "Full Ownership",
         desc: "Your data, your customers",
-        text: "Stop renting your customers from brokers. Build your own brand equity and own your customer data for lifetime value maximization.",
-        stats: "100% Data Sovereignty",
+        text: "Tenants deal with you directly and you keep the enquiry details — no broker in between.",
+        stats: "You keep your tenant data",
         color: "from-orange-500 to-orange-600"
     }
 ];
@@ -94,8 +94,6 @@ export const comparisonData = [
     { label: "Lead Ownership", b: "No", l: "Partial", c: "Yes", m: "Full" },
     { label: "24/7 Availability", b: "Manual", l: "Limited", c: "Manual", m: "AI-Powered" },
     { label: "Rental Intelligence", b: "None", l: "Basic", c: "Limited", m: "AI-Optimized" },
-    { label: "Conversion Rate", b: "5-8%", l: "3-5%", c: "8-12%", m: "15-20%" },
-    { label: "ROI Timeline", b: "N/A", l: "Unpredictable", c: "6-9 Months", m: "5-10 Days" },
 ];
 
 export const caseStudyStats = [

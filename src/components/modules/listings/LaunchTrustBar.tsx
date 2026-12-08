@@ -5,19 +5,19 @@ const TRUST_ITEMS = [
         icon: ShieldCheck,
         iconClass: 'text-brand-red bg-red-50',
         title: 'Verified Properties',
-        description: 'Every home is physically inspected by our team.',
+        description: 'Photo, operator and price checks before a listing goes live.',
     },
     {
         icon: Ban,
         iconClass: 'text-violet-600 bg-violet-50',
         title: 'Zero Brokerage',
-        description: 'No hidden fees or middlemen during booking.',
+        description: 'No brokerage for tenants on supported listings.',
     },
     {
         icon: Headphones,
         iconClass: 'text-emerald-600 bg-emerald-50',
-        title: '24/7 Support',
-        description: 'Dedicated help from search to move-in.',
+        title: 'Call & WhatsApp Help',
+        description: 'Our team helps from search to move-in.',
     },
     {
         icon: Lock,

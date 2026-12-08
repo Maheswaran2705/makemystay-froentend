@@ -104,14 +104,14 @@ export const BLOG_POSTS: BlogPost[] = [
         sections: [
             {
                 id: 'article-overview-market-context',
-                title: '1. Article Overview & Market Context',
+                title: '1. Is ₹15,000 a month enough in Bangalore?',
                 content: [
                     'Bangalore is one of the primary IT hubs in India. Living in Bangalore with a salary of ₹15,000 can be challenging. The main reasons are the costs associated with PG sharing, transportation, and monthly expenditures. Many individuals find it difficult to make ends meet on a ₹15,000 salary.',
                 ],
             },
             {
                 id: 'in-depth-guide-analysis',
-                title: '2. In-Depth Guide & Analysis',
+                title: '2. PG rent, food and travel on ₹15,000',
                 content: [
                     'With a salary of around ₹15,000, choosing PG accommodation in Bangalore is especially important. Single- and double-sharing options may cost more than ₹11,000, while three- or four-sharing options usually cost around ₹6,000 to ₹9,000.',
                     'Transportation can also be manageable. If you choose a PG near the office, you can walk the 2 km distance each day, which may take 10 to 30 minutes.',
@@ -121,7 +121,7 @@ export const BLOG_POSTS: BlogPost[] = [
             },
             {
                 id: 'practical-recommendations-checklist',
-                title: '3. Practical Recommendations & Booking Checklist',
+                title: '3. How to manage on ₹15,000: a checklist',
                 content: [
                     'Choose a three- or four-sharing PG within walking distance (around 2 km) of your office so you can save on daily Rapido, Uber, or auto expenses.',
                     'Compare affordable fresher-friendly localities before booking: HSR Layout, Electronic City, Marathahalli, Whitefield, Bellandur, and BTM Layout (₹7,500–₹9,000); Kundalahalli, Brookefield, Bannerghatta Road, JP Nagar, and Yelahanka (₹6,000–₹7,500); or RT Nagar, Yeshwanthpur, Kengeri, Banashankari, and Vijayanagar (₹4,500–₹6,000).',
@@ -171,7 +171,7 @@ export const BLOG_POSTS: BlogPost[] = [
         sections: [
             {
                 id: 'article-overview-market-context',
-                title: '1. Article Overview & Market Context',
+                title: '1. What it costs to live in Bangalore',
                 content: [
                     'Bangalore is one of India’s major IT hubs. Every year, freshers, working professionals, and job seekers move to Bangalore for better career growth. When moving to Bangalore, your monthly expenses include PG or flat accommodation, food, transportation, and personal expenses.',
                     'How comfortably you live depends heavily on whether you stay in a shared PG or an independent flat, how you manage food (PG meals, cooking, or ordering online), and whether you choose accommodation close to your workplace.',
@@ -179,7 +179,7 @@ export const BLOG_POSTS: BlogPost[] = [
             },
             {
                 id: 'in-depth-guide-analysis',
-                title: '2. In-Depth Guide & Analysis',
+                title: '2. PG vs flat, food and commute costs',
                 content: [
                     'PG vs. Flat Accommodation: Sharing a PG is one of the most practical choices because PG rent typically includes meals, which keeps monthly costs low. Choosing three- or four-person sharing is significantly more affordable than single- or double-sharing rooms, which cost much more. Renting a flat also requires a high security deposit upfront, so starting in a good PG with meals near your office is usually smarter.',
                     'Food Expenses: Staying in a PG helps control food costs because daily meals are included in the rent. If you stay in a flat, buying groceries and cooking your own meals keeps expenses manageable, whereas ordering food online every day quickly becomes expensive.',
@@ -189,7 +189,7 @@ export const BLOG_POSTS: BlogPost[] = [
             },
             {
                 id: 'practical-recommendations-checklist',
-                title: '3. Practical Recommendations & Booking Checklist',
+                title: '3. Budget checklist before you move',
                 content: [
                     '1. Calculate how much of your salary will remain after rent. If you are a fresher, sharing a PG with roommates helps reduce accommodation expenses significantly.',
                     '2. Try to find accommodation near your office to save on daily transportation costs and peak-hour commute stress.',

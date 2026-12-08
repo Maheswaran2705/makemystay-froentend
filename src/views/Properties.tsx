@@ -22,6 +22,7 @@ import { ListingFilterBar, type ActiveFilterPill } from '@/components/modules/li
 import { ListingHero, type HeroClaimKey, type HeroBreadcrumb } from '@/components/modules/listings/ListingHero';
 import { useWishlist } from '@/context/WishlistContext';
 import { findPgLocationForArea } from '@/data/pgLocations';
+import { apiAreaName } from '@/lib/locationAliases';
 import {
     normalizePgGenderParam,
     propertyMatchesPgFeatureFilters,
@@ -309,9 +310,11 @@ function PropertiesInner({
 
     const apiCity = useMemo(() => {
         if (locationFilter === 'all') return defaultMetroSlug;
+        // Area pages can be named after a road ("Sarjapur Road") while listings use the short name ("Sarjapur").
+        const areaForApi = apiAreaName(locationFilter);
         return (
-            normalizeCitySlug(locationFilter) ??
-            String(locationFilter).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+            normalizeCitySlug(areaForApi) ??
+            String(areaForApi).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
         );
     }, [locationFilter, defaultMetroSlug]);
 
@@ -486,7 +489,7 @@ function PropertiesInner({
             if (isCuratedPgMode) {
                 return filterCuratedPgProperties(rawList, {
                     searchQuery,
-                    area: locationFilter,
+                    area: apiAreaName(locationFilter),
                     minPrice,
                     maxPrice,
                     priceTier,
@@ -750,7 +753,7 @@ function PropertiesInner({
             const loc = typeof p.location === 'string' ? p.location.trim() : '';
             if (!loc) continue;
             const head = loc.split(',')[0].trim();
-            if (head.length <= 1) continue;
+            if (head.length <= 1 || head === 'Unknown Location') continue;
             set.add(findPgLocationForArea(head)?.name ?? head);
         }
         return Array.from(set).sort((a, b) => a.localeCompare(b, 'en-IN'));

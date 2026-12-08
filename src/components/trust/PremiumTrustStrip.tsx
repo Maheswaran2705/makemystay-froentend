@@ -10,7 +10,7 @@ export function PremiumTrustStrip() {
                             <ShieldCheck className="w-6 h-6 text-verified" />
                         </div>
                         <h4 className="text-[14px] font-bold text-ink mb-1">100% Verified Properties</h4>
-                        <p className="text-[12px] text-slate">Every listing is physically checked</p>
+                        <p className="text-[12px] text-slate">Photo, operator & price checks</p>
                     </div>
                     
                     <div className="flex flex-col items-center justify-center text-center px-4">

@@ -2,7 +2,6 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/siteConfig';
 import { LEGACY_PG_SLUG_REDIRECTS, PG_LOCATIONS } from '@/data/pgLocations';
 import { BLOG_POSTS } from '@/data/blogPosts';
-import { OFFICES } from '@/data/offices';
 import { TECH_PARKS } from '@/data/techParks';
 import { STATIC_410_GONE_PATHS } from '@/lib/seoPropertyRedirects';
 import { EMPTY_PG_PAGES_KEEP_INDEXED, hasLocalityInventory } from '@/lib/server/localityInventory';
@@ -141,11 +140,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     add('/properties', 'daily', 0.9);
     add('/buy', 'weekly', 0.8);
     add('/pg/bangalore', 'daily', 0.95);
-    add('/pg/hyderabad', 'daily', 0.85);
-    add('/pg/pune', 'daily', 0.85);
     add('/rent/bangalore', 'daily', 0.95);
-    add('/rent/hyderabad', 'daily', 0.85);
-    add('/rent/pune', 'daily', 0.85);
+    // Hyderabad / Pune hubs only when they have live listings (empty hubs are noindex).
+    {
+        const cityHubs: [string, 'pg' | 'rent'][] = [
+            ['hyderabad', 'pg'], ['pune', 'pg'], ['hyderabad', 'rent'], ['pune', 'rent'],
+        ];
+        const checks = await Promise.all(
+            cityHubs.map(async ([city, cat]) => {
+                try {
+                    return await hasLocalityInventory(city, cat);
+                } catch {
+                    return true;
+                }
+            }),
+        );
+        cityHubs.forEach(([city, cat], i) => {
+            if (checks[i]) add(`/${cat}/${city}`, 'daily', 0.85);
+        });
+    }
     add('/buy/in/bangalore', 'weekly', 0.8);
     add('/plots/in/bangalore', 'weekly', 0.8);
 
@@ -163,7 +176,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     add('/pg-with-food', 'weekly', 0.8);
     add('/pg-with-ac', 'weekly', 0.8);
     add('/pg-near-me', 'weekly', 0.8);
-    add('/pg-nearby', 'weekly', 0.8);
     add('/pg-single-room', 'weekly', 0.8);
 
     // 3. Locality PG, Rent, and Gender hubs — only areas with live listings (empty-area pages are
@@ -266,9 +278,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const tp of TECH_PARKS) {
         if (tp.path) add(`/${tp.path.replace(/^\/+/, '')}`, 'weekly', 0.8);
     }
-    for (const off of OFFICES) {
-        if (off.slug) add(`/office/${off.slug}`, 'weekly', 0.75);
-    }
+    // /office/* now redirects to the matching /pg-near-* page, so it is not listed here.
 
     // 6. Blog posts
     add('/blog', 'weekly', 0.8);

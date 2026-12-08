@@ -40,17 +40,9 @@ export function getQualifiedRatingSummary(
         };
     }
 
-    if (options.requireReviewsList) {
-        return { showRating: false, rating: 0, reviewCount: 0, approvedReviews: [] };
-    }
-
-    const count = Number(property.review_count ?? property.reviews ?? 0) || 0;
-    const avg = Number(property.average_rating ?? property.rating ?? 0) || 0;
-
-    return {
-        showRating: count >= MIN_REVIEWS_FOR_RATING && avg > 0,
-        rating: avg,
-        reviewCount: count,
-        approvedReviews: [],
-    };
+    // Only ever show a rating that is backed by real, approved reviews.
+    // The bare `review_count` / `rating` fields on listings are not shown on their own,
+    // because they cannot be traced to individual reviews a renter can read.
+    void options;
+    return { showRating: false, rating: 0, reviewCount: 0, approvedReviews: [] };
 }

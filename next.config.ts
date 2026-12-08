@@ -71,6 +71,16 @@ const nextConfig: NextConfig = {
             { source: '/pg/electronic', destination: '/pg/electronic-city', permanent: true },
             { source: '/pg/manyata', destination: '/pg-near-manyata', permanent: true },
             { source: '/office/kalyani-tech-park', destination: '/pg/kr-puram', permanent: true },
+            // /office/* pages never had listings matched to them and duplicated the /pg-near-* pages.
+            { source: '/office/embassy-tech-village', destination: '/pg-near-embassy-techvillage', permanent: true },
+            { source: '/office/rmz-ecoworld', destination: '/pg-near-rmz-ecoworld', permanent: true },
+            { source: '/office/ecospace', destination: '/pg-near-ecospace', permanent: true },
+            { source: '/office/manyata-tech-park', destination: '/pg-near-manyata', permanent: true },
+            { source: '/office/bagmane-tech-park', destination: '/pg-near-bagmane-tech-park', permanent: true },
+            { source: '/office/prestige-tech-park', destination: '/pg-near-prestige-tech-park', permanent: true },
+            // Duplicate pages with the same content as their canonical versions.
+            { source: '/pg-nearby', destination: '/pg-near-me', permanent: true },
+            { source: '/plots', destination: '/plots/in/bangalore', permanent: true },
             { source: '/pg-near-kalyani-tech-park', destination: '/pg/kr-puram', permanent: true },
             { source: '/pg-for-boys-in-bangalore', destination: '/pg-for-boys', permanent: true },
             { source: '/pg-for-girls-in-bangalore', destination: '/pg-for-girls', permanent: true },

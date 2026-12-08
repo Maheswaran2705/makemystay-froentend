@@ -100,7 +100,8 @@ export default function BlogPost({ slug: propSlug, liveAnswer }: BlogPostProps) 
                                 </div>
                             </div>
 
-                            {/* Quick Summary — Google AI Overview / Speakable Target */}
+                            {/* Quick Summary — only when it adds something beyond the sub-heading */}
+                            {quickSummary && quickSummary.trim() !== hero.subHeading?.trim() && (
                             <blockquote
                                 data-seo="blog-quick-summary"
                                 className="mt-8 border-l-2 border-pdp-ink bg-pdp-bg rounded-r-[10px] p-5 md:p-6 max-w-[66ch]"
@@ -110,6 +111,7 @@ export default function BlogPost({ slug: propSlug, liveAnswer }: BlogPostProps) 
                                     {quickSummary}
                                 </p>
                             </blockquote>
+                            )}
                             {liveAnswer && (
                                 <div className="mt-6 max-w-[66ch]">
                                     <LiveDataAnswer data={liveAnswer} caption={hero.heading} />

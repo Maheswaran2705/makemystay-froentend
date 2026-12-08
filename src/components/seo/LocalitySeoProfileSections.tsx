@@ -33,7 +33,6 @@ import {
     ChevronRight,
     Wallet,
     ShieldCheck,
-    Award,
     BookOpen
 } from 'lucide-react';
 
@@ -512,49 +511,17 @@ export function LocalitySeoProfileSections({ profile, pricesUpdatedOn }: Localit
                 </div>
             </section>
 
-            {/* Visible Author & Reviewer EEAT Credentials Card */}
+            {/* About this guide — attributed to the team (no named personas without real profiles) */}
             <section className="rounded-2xl border border-slate-200/80 bg-white p-6 md:p-8 shadow-sm ring-1 ring-slate-900/5">
-                <div className="flex flex-wrap items-center justify-between gap-4 mb-5 pb-4 border-b border-slate-100">
-                    <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
-                        <span className="text-sm font-bold text-slate-900">MakeMyStay Verified Editorial & Legal Review</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 border border-emerald-200/60">
-                            <Award className="w-3.5 h-3.5" />
-                            100% Zero-Brokerage Verified
-                        </span>
-                        <span className="text-xs font-semibold text-slate-500">
-                            {pricesUpdatedLabel ? `Prices updated ${pricesUpdatedLabel} · ` : ''}MakeMyStay Realty
-                        </span>
-                    </div>
+                <div className="flex items-center gap-2 mb-3">
+                    <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+                    <span className="text-sm font-bold text-slate-900">About this guide</span>
                 </div>
-
-                <div className="grid gap-6 md:grid-cols-2">
-                    {/* Primary Author */}
-                    <div className="flex items-start gap-4 rounded-xl border border-slate-100 bg-slate-50/70 p-5">
-                        <div className="flex-1">
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Written & Curated By</p>
-                            <p className="text-base font-extrabold text-slate-900 mt-1">Arjun Rao</p>
-                            <p className="text-xs font-bold text-brand-red mt-0.5">Real Estate & Coliving Research Lead · 8+ yrs experience</p>
-                            <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">
-                                RERA Certified Real Estate Advisor & Bangalore Rental Market Specialist. Regularly audits coliving pricing trends, commute times, and locality safety ratings across {locality.name}.
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Expert Reviewer */}
-                    <div className="flex items-start gap-4 rounded-xl border border-slate-100 bg-slate-50/70 p-5">
-                        <div className="flex-1">
-                            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Legally & Physically Reviewed By</p>
-                            <p className="text-base font-extrabold text-slate-900 mt-1">Priya Sharma</p>
-                            <p className="text-xs font-bold text-brand-red mt-0.5">Legal & Property Verification Head · 10+ yrs experience</p>
-                            <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">
-                                LL.B Real Estate Property Law & 50-Point Physical Verification Specialist. Ensures all {locality.name} PGs meet mandatory safety standards, zero-brokerage agreements, and RERA compliance.
-                            </p>
-                        </div>
-                    </div>
-                </div>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                    Written by the MakeMyStay team in Bengaluru. Rent figures and listing counts for {locality.name} come
+                    from live listings on MakeMyStay{pricesUpdatedLabel ? ` (updated ${pricesUpdatedLabel})` : ''}. Always visit a
+                    property and confirm deposit and notice terms before you pay.
+                </p>
             </section>
         </div>
     );

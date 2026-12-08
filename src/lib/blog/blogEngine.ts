@@ -313,8 +313,12 @@ function normalizeStaticPostToProgrammatic(post: BlogPost): ProgrammaticBlogPost
         slug: post.slug,
         blogType: 'rental-guide',
         hero,
+        // Used for meta description; the view hides it when it equals the sub-heading.
         quickSummary: post.description,
-        introduction: post.body.slice(0, 2),
+        // Skip intro paragraphs that just repeat the description (already shown under the title).
+        introduction: post.body
+            .slice(0, 2)
+            .filter((para) => !isNearDuplicate(para, post.description)),
         mainContent,
         rentalInsights,
         nearbyTechParks,
@@ -337,4 +341,14 @@ function normalizeStaticPostToProgrammatic(post: BlogPost): ProgrammaticBlogPost
     partialPost.schema = generateBlogSchemaBundle(partialPost, faqs);
 
     return partialPost;
+}
+
+/** True when two short texts say the same thing (same opening words after normalising). */
+function isNearDuplicate(a: string, b: string): boolean {
+    const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9₹ ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const na = norm(a);
+    const nb = norm(b);
+    if (!na || !nb) return false;
+    const head = Math.min(60, na.length, nb.length);
+    return na.slice(0, head) === nb.slice(0, head);
 }

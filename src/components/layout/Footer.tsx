@@ -52,7 +52,7 @@ const BANGALORE_PG_ZONES = [
             { label: 'PG in Indiranagar', to: '/pg/indiranagar' },
             { label: 'PG in Halasuru', to: '/pg/halasuru' },
             { label: 'PG in Hebbal', to: '/pg/hebbal' },
-            { label: 'PG in Nagavara', to: '/pg/nagawara' },
+            { label: 'PG in Nagawara', to: '/pg/nagawara' },
             { label: 'PG in Veerannapalya', to: '/pg/veerannapalya' },
         ],
     },

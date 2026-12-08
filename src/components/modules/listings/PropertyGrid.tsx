@@ -311,7 +311,7 @@ export function PropertyGrid({
                             <BadgeCheck className="w-4 h-4 text-emerald-600" aria-hidden />
                             <p className="text-sm font-medium">Verified listings</p>
                         </div>
-                        <p className="text-xs text-stone-600">Every PG is physically inspected by our team.</p>
+                        <p className="text-xs text-stone-600">Listings pass photo, operator and price checks before going live.</p>
                     </div>
                     <div className="rounded-2xl border border-stone-200 bg-white/95 p-4">
                         <div className="flex items-center gap-2 text-stone-900 mb-1.5">

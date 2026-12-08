@@ -6,11 +6,11 @@ export function Problem() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="max-w-3xl mx-auto text-center mb-10 md:mb-16">
                     <h2 className="font-heading text-2xl sm:text-4xl font-bold text-ink mb-4">
-                        The problem in India&apos;s rental market
+                        What holds PG owners back
                     </h2>
-                    <p className="text-base md:text-lg text-slate mb-3">A ₹5,000+ Cr market growing 25% YoY, yet plagued by inefficiencies.</p>
-                    <p className="text-base md:text-lg font-semibold text-ink italic">
-                        &ldquo;Operators lose profits not because of demand — but because of inefficiency.&rdquo;
+                    <p className="text-base md:text-lg text-slate">
+                        Demand for PGs and rentals in Bangalore is strong, but most owners still lose time and money to
+                        brokers and slow follow-ups.
                     </p>
                 </div>
 
