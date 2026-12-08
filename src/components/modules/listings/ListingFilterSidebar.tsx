@@ -245,7 +245,7 @@ export function ListingFilterSidebar({
     return (
         <aside
             aria-label="Filter listings"
-            className="hidden lg:block self-start rounded-[14px] border border-line bg-white p-5 shadow-[0_2px_8px_rgba(26,20,22,0.04)]"
+            className="hidden lg:block self-start lg:sticky lg:top-[var(--listing-sticky-top,236px)] lg:max-h-[calc(100dvh-var(--listing-sticky-top,236px)-16px)] lg:overflow-y-auto overscroll-contain [scrollbar-width:thin] rounded-[14px] border border-line bg-white p-5 shadow-[0_2px_8px_rgba(26,20,22,0.04)]"
         >
             <div className="flex items-center justify-between mb-5">
                 <h2 className="text-base font-bold text-ink">Filters</h2>

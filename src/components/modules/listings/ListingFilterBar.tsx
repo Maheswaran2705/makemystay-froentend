@@ -83,6 +83,8 @@ interface ListingFilterBarProps {
      * just search + area there. Mobile is unchanged (Filters drawer).
      */
     sidebarMode?: boolean;
+    /** Reports the viewport Y coordinate (px) of the card's bottom edge while sticky. */
+    onStickyBottomChange?: (bottomPx: number) => void;
 }
 
 const FOCUS_RING =
@@ -180,17 +182,48 @@ export function ListingFilterBar({
     loading,
     overlapHero = true,
     sidebarMode = false,
+    onStickyBottomChange,
 }: ListingFilterBarProps) {
     const [draftQuery, setDraftQuery] = useState(searchQuery);
     const [budgetOpen, setBudgetOpen] = useState(false);
     const [moreOpen, setMoreOpen] = useState(false);
     const [drawerOpen, setDrawerOpen] = useState(false);
+    const stickyWrapRef = useRef<HTMLDivElement | null>(null);
+    const cardRef = useRef<HTMLDivElement | null>(null);
     const budgetRef = useRef<HTMLDivElement | null>(null);
     const moreRef = useRef<HTMLDivElement | null>(null);
     const filtersBtnRef = useRef<HTMLButtonElement | null>(null);
     const drawerRef = useRef<HTMLDivElement | null>(null);
     const budgetPanelId = useId();
     const morePanelId = useId();
+
+    useEffect(() => {
+        if (!onStickyBottomChange) return;
+        const wrap = stickyWrapRef.current;
+        const card = cardRef.current;
+        if (!wrap || !card) return;
+
+        const measure = () => {
+            const wrapStyle = window.getComputedStyle(wrap);
+            const top = parseFloat(wrapStyle.top) || 60;
+            const paddingTop = parseFloat(wrapStyle.paddingTop) || 0;
+            const cardHeight = card.getBoundingClientRect().height;
+            onStickyBottomChange(Math.ceil(top + paddingTop + cardHeight));
+        };
+
+        measure();
+        if (typeof ResizeObserver === 'undefined') {
+            window.addEventListener('resize', measure);
+            return () => window.removeEventListener('resize', measure);
+        }
+        const observer = new ResizeObserver(measure);
+        observer.observe(card);
+        window.addEventListener('resize', measure);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', measure);
+        };
+    }, [onStickyBottomChange]);
 
     useEffect(() => {
         setDraftQuery(searchQuery);
@@ -531,11 +564,12 @@ export function ListingFilterBar({
     return (
         <>
             <div
+                ref={stickyWrapRef}
                 className={`sticky top-[56px] md:top-[60px] z-30 ${sidebarMode ? 'max-w-[1320px]' : 'max-w-[1200px]'} mx-auto px-4 sm:px-6 lg:px-8 w-full ${
                     overlapHero ? '-mt-[60px] mb-6' : 'pt-4 mb-6'
                 }`}
             >
-                <div className="bg-white rounded-[14px] border border-line/80 shadow-[0_10px_30px_-8px_rgba(26,20,22,0.10),0_2px_8px_rgba(26,20,22,0.04)] p-3.5 sm:p-5">
+                <div ref={cardRef} className="bg-white rounded-[14px] border border-line/80 shadow-[0_10px_30px_-8px_rgba(26,20,22,0.10),0_2px_8px_rgba(26,20,22,0.04)] p-3.5 sm:p-5">
                     {/* Row 1: Category tabs with icon + live count, More dropdown (Buy, Plots), plus desktop Sort/Map */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <nav aria-label="Property categories" className="flex flex-wrap items-center gap-1.5 sm:gap-2">

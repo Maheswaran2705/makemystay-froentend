@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect, useCallback, useRef, Suspense } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef, Suspense, type CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
 import { Link, useLocation, useSearchParams } from '@/lib/navigation';
 import { SEOHead } from '@/components/seo/SEOHead';
@@ -646,6 +646,10 @@ function PropertiesInner({
     const showMap = hasGeoCoordinates && mapOpen;
     // Left filter sidebar on desktop; hidden while the map panel takes the right column.
     const showSidebar = !showMap;
+    const [filterBarStickyBottom, setFilterBarStickyBottom] = useState(220);
+    const stickyAsideStyle = {
+        '--listing-sticky-top': `${filterBarStickyBottom + 16}px`,
+    } as CSSProperties;
 
     const inventoryStats = useMemo(
         () => computeRentPlotStatsFromListings(propertyListFiltered),
@@ -1040,7 +1044,10 @@ function PropertiesInner({
     const ContentWrapper = hideChrome ? 'div' : 'main';
 
     return (
-        <div className="bg-page min-h-screen text-ink font-sans flex flex-col overflow-x-clip">
+        <div
+            style={stickyAsideStyle}
+            className="bg-page min-h-screen text-ink font-sans flex flex-col overflow-x-clip"
+        >
             <Suspense fallback={null}>
                 <PropertiesUrlSync onSync={handleUrlSync} />
             </Suspense>
@@ -1102,6 +1109,7 @@ function PropertiesInner({
                     loading={loading}
                     overlapHero={!hideChrome || Boolean(hero)}
                     sidebarMode={showSidebar}
+                    onStickyBottomChange={setFilterBarStickyBottom}
                 />
 
                 <div
@@ -1313,7 +1321,7 @@ function PropertiesInner({
                                 </div>
 
                                 {showMap && (
-                                    <aside className="lg:sticky lg:top-36 rounded-[var(--radius-pdp)] border border-pdp-border bg-pdp-surface overflow-hidden">
+                                    <aside className="lg:sticky lg:top-[var(--listing-sticky-top,236px)] rounded-[var(--radius-pdp)] border border-pdp-border bg-pdp-surface overflow-hidden">
                                         <div className="px-4 py-3 border-b border-pdp-border">
                                             <p className="text-xs text-pdp-muted">Map view</p>
                                             <h3 className="text-sm font-semibold text-pdp-ink truncate">
