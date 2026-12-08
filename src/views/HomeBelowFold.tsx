@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import { PropertyGrid } from '@/components/modules/listings/PropertyGrid';
 import type { HeroSearchFilters } from '@/components/modules/search/SmartSearchBar';
 import { FounderSection } from '@/components/sections/FounderSection';
+import { BrowseByArea } from '@/components/sections/home/BrowseByArea';
 import { HomeCtaBand } from '@/components/sections/home/HomeCtaBand';
 import { HomeFaqSection } from '@/components/sections/home/HomeFaqSection';
 import { HomeIntro } from '@/components/sections/home/HomeIntro';
@@ -51,6 +52,10 @@ export function HomeBelowFold({
                 // filter bar that used to render here is not shown.
                 initialProperties={initialProperties}
             />
+
+            {homeInventory?.areaTiles && homeInventory.areaTiles.length > 0 && (
+                <BrowseByArea tiles={homeInventory.areaTiles} />
+            )}
 
             <HomeIntro summary={homeInventory} />
 

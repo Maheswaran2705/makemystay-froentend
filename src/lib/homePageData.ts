@@ -21,6 +21,20 @@ export interface HomePgStats {
     lastUpdatedLabel: string;
 }
 
+/** One neighbourhood tile in the homepage "Browse by area" section. */
+export interface HomeAreaTile {
+    name: string;
+    slug: string;
+    href: string;
+    pgCount: number;
+    flatCount: number;
+    /** Lowest PG starting rent in the area (INR / month), when known. */
+    minPgRentInr: number | null;
+    /** A real listing photo from this area. */
+    photoUrl: string;
+    photoAlt: string;
+}
+
 export interface HomeInventorySummary {
     totalListings: number;
     pgCount: number;
@@ -29,6 +43,7 @@ export interface HomeInventorySummary {
     mosaicPhotos: HomeMosaicPhoto[];
     pgStats: HomePgStats | null;
     tokenEnabledCount: number;
+    areaTiles: HomeAreaTile[];
 }
 
 function isRealListingPhoto(url: string | undefined): url is string {
@@ -187,6 +202,55 @@ export function buildHomeInventorySummary(
 
     const tokenEnabledCount = activeItems.filter((p) => p.token_amount != null).length;
 
+    // "Browse by area" tiles: busiest areas, each with a real listing photo from that area.
+    const areaMap = new Map<
+        string,
+        { name: string; slug: string; pgCount: number; flatCount: number; minPg: number | null; photos: { url: string; alt: string; score: number }[] }
+    >();
+    for (const prop of activeItems) {
+        const head = (typeof prop.location === 'string' ? prop.location : '').split(',')[0].trim();
+        if (head.length <= 1) continue;
+        const loc = findPgLocationForArea(head);
+        if (!loc?.slug) continue;
+        const entry =
+            areaMap.get(loc.slug) ??
+            { name: loc.name, slug: loc.slug, pgCount: 0, flatCount: 0, minPg: null, photos: [] };
+        if (prop.category === 'pg') {
+            entry.pgCount += 1;
+            const price = resolvePgStartingPriceInr(prop);
+            if (price !== null && price > 0) entry.minPg = entry.minPg === null ? price : Math.min(entry.minPg, price);
+        } else if (prop.category === 'rent') {
+            entry.flatCount += 1;
+        }
+        const photo = [prop.image, ...(Array.isArray(prop.images) ? prop.images : [])].find(isRealListingPhoto);
+        if (photo) {
+            // Prefer verified PG photos for the tile.
+            const score = (prop.last_verified_at ? 2 : 0) + (prop.category === 'pg' ? 1 : 0);
+            entry.photos.push({ url: photo, alt: `${prop.title} in ${loc.name}`, score });
+        }
+        areaMap.set(loc.slug, entry);
+    }
+    const usedTilePhotos = new Set<string>();
+    const areaTiles: HomeAreaTile[] = [...areaMap.values()]
+        .filter((a) => a.pgCount + a.flatCount > 0 && a.photos.length > 0)
+        .sort((a, b) => b.pgCount + b.flatCount - (a.pgCount + a.flatCount))
+        .slice(0, 9)
+        .map((a) => {
+            const photo =
+                [...a.photos].sort((x, y) => y.score - x.score).find((ph) => !usedTilePhotos.has(ph.url)) ?? a.photos[0];
+            usedTilePhotos.add(photo.url);
+            return {
+                name: a.name,
+                slug: a.slug,
+                href: a.pgCount > 0 ? `/pg/${a.slug}` : `/rent/${a.slug}`,
+                pgCount: a.pgCount,
+                flatCount: a.flatCount,
+                minPgRentInr: a.minPg,
+                photoUrl: photo.url,
+                photoAlt: photo.alt,
+            };
+        });
+
     return {
         totalListings,
         pgCount,
@@ -195,5 +259,6 @@ export function buildHomeInventorySummary(
         mosaicPhotos: mosaicPhotos.length >= 4 ? mosaicPhotos : [],
         pgStats,
         tokenEnabledCount,
+        areaTiles,
     };
 }
