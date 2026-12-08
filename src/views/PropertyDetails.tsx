@@ -1,5 +1,6 @@
 'use client';
 
+import { canonicalAreaName } from '@/lib/locationAliases';
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
@@ -586,7 +587,8 @@ export default function PropertyDetails({
     const visitNote = [visitDate, visitTime].filter(Boolean).join(' at ');
 
     const seoHeading = buildPropertySeoHeading(property);
-    const propertyCity = property.city || 'Bangalore';
+    // Display form of the city ('bangalore' → 'Bangalore'); URLs below still use lower case.
+    const propertyCity = canonicalAreaName(property.city) || 'Bangalore';
     const crumbLabel = seoHeading.trim();
     const breadcrumbItems = [
         { name: 'Home', path: '/' },
@@ -616,7 +618,7 @@ export default function PropertyDetails({
 
     const mapQueryTarget = hasCoordinates
         ? `${property.latitude},${property.longitude}`
-        : `${property.location || ''}, ${property.city || 'Bangalore, India'}`;
+        : `${property.location || ''}, ${canonicalAreaName(property.city) || 'Bangalore, India'}`;
     const mapsHref =
         property.map_link ||
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQueryTarget)}`;
@@ -1257,7 +1259,7 @@ export default function PropertyDetails({
                                         {hasValidLocation && (
                                             <p className="pdp-type-caption text-red-subtitle mt-1">
                                                 {property.location}
-                                                {property.city ? `, ${property.city}` : ''}
+                                                {property.city ? `, ${canonicalAreaName(property.city)}` : ''}
                                             </p>
                                         )}
                                     </div>
