@@ -72,7 +72,7 @@ export function generateTechParkLandingFaqs(park: TechParkEntry): FaqItem[] {
         },
         {
             question: `How does MakeMyStay verify PGs near ${park.name}?`,
-            answer: `Our ground team physically audits every property near ${park.name} across 50+ quality checkpoints including food hygiene, WiFi speeds, water pressure, safety protocols, and actual room photos.`
+            answer: `Listings near ${park.name} go through photo, operator and price checks before they go live, and verified listings show the date they were last checked. Always visit before paying a token or deposit.`
         }
     ];
 }

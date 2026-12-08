@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/Button';
@@ -11,7 +11,6 @@ import { motion } from 'framer-motion';
 import { PaymentSuccessModal } from '@/components/modals/PaymentSuccessModal';
 import { brandLogoUrl } from '@/lib/brand';
 import { getRazorpayKeyId } from '@/lib/env';
-import { SafetyPopup } from '@/components/modals/SafetyPopup';
 export default function QuickPay() {
     const [amount, setAmount] = useState<string>('');
     const [name, setName] = useState('');
@@ -23,16 +22,7 @@ export default function QuickPay() {
     }>({
         isOpen: false, paymentId: '', amount: 0, receiptUrl: ''
     });
-    const [isSafetyPopupOpen, setIsSafetyPopupOpen] = useState(false);
 
-    useEffect(() => {
-        // Show safety popup on quick pay load if not shown in this session
-        const hasShownQuickPaySafety = sessionStorage.getItem('hasShownQuickPaySafety');
-        if (!hasShownQuickPaySafety) {
-            setIsSafetyPopupOpen(true);
-            sessionStorage.setItem('hasShownQuickPaySafety', 'true');
-        }
-    }, []);
 
     // Load Razorpay Script
     const loadRazorpay = () => {
@@ -256,6 +246,15 @@ export default function QuickPay() {
                             <p className="text-slate-400 text-base font-light">Complete your secure transaction in seconds</p>
                         </div>
 
+                        {/* Inline safety notice (replaces the floating popup that covered this form) */}
+                        <div
+                            role="note"
+                            className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 leading-snug"
+                        >
+                            <strong className="font-semibold">Pay only on this page.</strong> MakeMyStay never asks for
+                            cash, personal UPI transfers or payment through third-party links. If anyone does, call us
+                            on <a href="tel:+918150099911" className="underline font-semibold">+91 81500 99911</a>.
+                        </div>
                         <form onSubmit={handlePayment} className="space-y-6">
 
                             {/* 1. Payment Amount */}
@@ -446,11 +445,6 @@ export default function QuickPay() {
                 paymentId={successData.paymentId}
                 amount={successData.amount}
                 receiptUrl={successData.receiptUrl}
-            />
-
-            <SafetyPopup 
-                isOpen={isSafetyPopupOpen} 
-                onClose={() => setIsSafetyPopupOpen(false)} 
             />
         </div>
     );

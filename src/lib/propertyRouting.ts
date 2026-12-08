@@ -52,12 +52,13 @@ function tokenizeSlugSource(value: string | undefined): string[] {
  *   → "new-living-homes-1bhk-bellandur-bangalore"
  */
 export function buildPropertySeoSlug(
-    property: Pick<Property, 'title' | 'type' | 'location' | 'slug' | 'city'>,
+    property: Pick<Property, 'title' | 'type' | 'location' | 'slug' | 'city'> & { slug_location?: string },
 ): string {
     const orderedTokens = [
         ...tokenizeSlugSource(property.title),
         ...tokenizeSlugSource(property.type),
-        ...tokenizeSlugSource(property.location),
+        // Raw backend location keeps URLs stable even though `location` is cleaned for display.
+        ...tokenizeSlugSource(property.slug_location ?? property.location),
         ...tokenizeSlugSource(property.city),
     ];
     const deduped = orderedTokens.filter((token, index) => orderedTokens.indexOf(token) === index);

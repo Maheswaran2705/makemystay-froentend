@@ -1,4 +1,8 @@
 import { api } from './client';
+import { cleanFeatureList } from '@/lib/propertyFeatures';
+import { cleanListingNarrative } from '@/lib/cleanListingNarrative';
+import { normalizeDisplayName } from '@/lib/displayName';
+import { normalizeLocationLabel } from '@/lib/locationAliases';
 import type {
     ApiError,
     Property,
@@ -179,6 +183,10 @@ export function mapRealtyToProperty(item: RealtyProperty): Property {
             }
         }
     }
+    // Split owner-entered blobs ("3 time sfood Wifi Lift Power backup…") and raw keys (ro_water) into clean items.
+    const cleanedFeatures = cleanFeatureList(featuresList);
+    featuresList.length = 0;
+    featuresList.push(...cleanedFeatures);
     const has = (needle: string) => featuresList.some((f) => f.toLowerCase().includes(needle));
 
     const category = deriveUiCategory(item);
@@ -334,8 +342,9 @@ export function mapRealtyToProperty(item: RealtyProperty): Property {
     return {
         id: item.id,
         slug: item.slug || '',
-        title: item.property_name || 'Untitled Property',
-        location: item.location || 'Unknown Location',
+        title: normalizeDisplayName(item.property_name) || 'Untitled Property',
+        location: normalizeLocationLabel(item.location) || 'Unknown Location',
+        slug_location: item.location || undefined,
         city: typeof item.city === 'string' ? item.city : undefined,
         price: priceDisplay,
         type: item.property_type || 'Apartment',
@@ -367,8 +376,11 @@ export function mapRealtyToProperty(item: RealtyProperty): Property {
         listing_badge: listingBadge,
         units_remaining: unitsRemaining,
         category: category,
-        description: item.description?.trim() || '',
-        seo_about: typeof item.seo_about === 'string' && item.seo_about.trim() ? item.seo_about.trim() : undefined,
+        description: cleanListingNarrative(item.description?.trim() || ''),
+        seo_about:
+            typeof item.seo_about === 'string' && cleanListingNarrative(item.seo_about)
+                ? cleanListingNarrative(item.seo_about)
+                : undefined,
         sharing: sharingOptions,
         single_price: positivePrice(item.single_price),
         double_price: positivePrice(item.double_price),

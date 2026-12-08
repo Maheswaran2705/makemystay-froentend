@@ -8,7 +8,6 @@
 import type { PageQualityInput } from './pageQuality';
 
 export * from './authorEngine';
-export * from './trustSignals';
 export * from './reviewEngine';
 export * from './faqQuality';
 export * from './robotsRules';

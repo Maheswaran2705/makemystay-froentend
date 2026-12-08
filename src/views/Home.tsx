@@ -132,13 +132,8 @@ function HomeInner({
         !heroFilters.move_in;
     const seededProperties = isDefaultPgFilter ? initialProperties : undefined;
 
-    useEffect(() => {
-        const hasShownHomeSafety = sessionStorage.getItem('hasShownHomeSafety');
-        if (!hasShownHomeSafety) {
-            setIsSafetyPopupOpen(true);
-            sessionStorage.setItem('hasShownHomeSafety', 'true');
-        }
-    }, []);
+    // The payment-safety notice is no longer auto-opened on the homepage: it covered the search box.
+    // It is shown where money actually changes hands (Quick Pay, booking token on property pages).
 
     const handleSearchQueryChange = useCallback(
         (newQuery: string) => {

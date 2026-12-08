@@ -126,3 +126,109 @@ export function dedupePropertyFeatures(rawFeatures: string[]): string[] {
 
     return Array.from(byCanonical.values()).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
 }
+
+/**
+ * Known amenity phrases, longest first, used to split owner-entered blobs like
+ * "3 time sfood Wifi Lift Power backup Daily cleaning Bike parking" into separate items.
+ */
+const KNOWN_AMENITY_PHRASES = [
+    'study table and chair', 'common washing machine', 'bed cot pillow', 'power backup', 'daily cleaning',
+    'daily housekeeping', 'bike parking', 'car parking', 'game zone', 'work space', 'workspace', 'common kitchen',
+    'drying area', 'smart tv', 'mug bucket', 'washing machine', 'hot water', 'ro water', 'water purifier',
+    'attached bathroom', 'attached washroom', 'high speed wifi', 'cctv camera', 'cctv', 'biometric access',
+    'three time food', '3 time food', '3 times food', 'food', 'meals', 'wifi', 'wi fi', 'lift', 'gym',
+    'reception', 'geyser', 'wardrobe', 'cupboard', 'refrigerator', 'fridge', 'tv', 'ac', 'parking',
+    'security', 'housekeeping', 'laundry', 'terrace', 'balcony', 'kitchen', 'fan', 'bed', 'pillow',
+].sort((a, b) => b.length - a.length);
+
+/** Common typos seen in owner-entered amenity text. */
+const AMENITY_TYPOS: [RegExp, string][] = [
+    [/\bsfood\b/gi, 'food'],
+    [/\b(3|three)\s*times?\s*s?food\b/gi, '3 time food'],
+    [/\bwi-?fi\b/gi, 'wifi'],
+];
+
+const AMENITY_DISPLAY: Record<string, string> = {
+    '3 time food': '3 meals a day',
+    'three time food': '3 meals a day',
+    '3 times food': '3 meals a day',
+    'bed cot pillow': 'Bed, cot & pillow',
+    'mug bucket': 'Mug & bucket',
+    'work space': 'Workspace',
+    'ro water': 'RO water purifier',
+    ac: 'AC',
+    cctv: 'CCTV security',
+    'smart tv': 'Smart TV',
+};
+
+function labelForPhrase(phrase: string): string {
+    const key = normalizeFeatureKey(phrase);
+    if (AMENITY_DISPLAY[key]) return AMENITY_DISPLAY[key];
+    if (PREFERRED_LABEL[key]) return PREFERRED_LABEL[key];
+    // Sentence case: "study table and chair" → "Study table and chair"
+    const sentence = key.replace(/\btv\b/g, 'TV').replace(/\bwifi\b/g, 'WiFi').replace(/\bac\b/g, 'AC');
+    return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+}
+
+/**
+ * Turns one raw feature string into clean display items:
+ * - splits on commas / semicolons / pipes / bullets / new lines
+ * - splits long space-separated blobs using known amenity phrases
+ * - turns snake_case keys (ro_water, power_backup) into readable labels
+ * - fixes common typos ("sfood")
+ */
+export function splitFeatureString(raw: string): string[] {
+    if (!raw) return [];
+    let text = String(raw);
+    for (const [re, rep] of AMENITY_TYPOS) text = text.replace(re, rep);
+
+    const parts = text
+        .split(/[,;|\n•·]+|\s+-\s+|\s+&\s+(?=[A-Z])/)
+        .map((p) => p.trim())
+        .filter(Boolean);
+
+    const out: string[] = [];
+    for (const part of parts) {
+        const words = part.split(/\s+/);
+        if (words.length <= 4 && part.length <= 32) {
+            out.push(part.includes('_') ? labelForPhrase(part) : part);
+            continue;
+        }
+        // Long blob: greedy match known phrases left to right.
+        let rest = normalizeFeatureKey(part);
+        let unknown: string[] = [];
+        const flushUnknown = () => {
+            if (unknown.length) out.push(labelForPhrase(unknown.join(' ')));
+            unknown = [];
+        };
+        while (rest.length) {
+            const hit = KNOWN_AMENITY_PHRASES.find((p) => rest === p || rest.startsWith(`${p} `));
+            if (hit) {
+                flushUnknown();
+                out.push(labelForPhrase(hit));
+                rest = rest.slice(hit.length).trim();
+            } else {
+                const sp = rest.indexOf(' ');
+                unknown.push(sp === -1 ? rest : rest.slice(0, sp));
+                rest = sp === -1 ? '' : rest.slice(sp + 1);
+            }
+        }
+        flushUnknown();
+    }
+    return out;
+}
+
+/** Applies splitFeatureString to a list and removes exact duplicates (case-insensitive). */
+export function cleanFeatureList(rawFeatures: string[]): string[] {
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const raw of rawFeatures) {
+        for (const item of splitFeatureString(raw)) {
+            const k = normalizeFeatureKey(item);
+            if (!k || seen.has(k)) continue;
+            seen.add(k);
+            out.push(item);
+        }
+    }
+    return out;
+}

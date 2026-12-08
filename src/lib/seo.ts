@@ -224,14 +224,28 @@ function buildPropertyMetaTitle(property: Property): string {
     const bhk = property.type || '1BHK';
     const name = formatPropertyTitle(property.title) || property.title || 'Property';
 
+    // Build the longest title that fits in ~60 chars by dropping optional parts,
+    // instead of cutting words in half (e.g. "… | Furnish").
+    const fit = (candidates: string[]) => candidates.find((c) => c.length <= 60) ?? candidates[candidates.length - 1];
+
     if (isPG) {
-        return `${name} - PG in ${location} | Furnished`.slice(0, 60);
+        return fit([
+            `${name} - PG in ${location} | MakeMyStay`,
+            `${name} - PG in ${location}`,
+            `${name} | PG in ${location}`,
+            name,
+        ]);
     }
 
-    const rentPrefix = bhk.toLowerCase().includes('bhk') || bhk.toLowerCase().includes('rk') 
-        ? bhk 
+    const rentPrefix = bhk.toLowerCase().includes('bhk') || bhk.toLowerCase().includes('rk')
+        ? bhk
         : 'Flat';
-    return `${name} - ${rentPrefix} for Rent in ${location}`.slice(0, 60);
+    return fit([
+        `${name} - ${rentPrefix} for Rent in ${location} | MakeMyStay`,
+        `${name} - ${rentPrefix} for Rent in ${location}`,
+        `${name} - ${rentPrefix} in ${location}`,
+        name,
+    ]);
 }
 
 function buildPropertyMetaDescription(property: Property): string {

@@ -16,7 +16,5 @@ export const FEATURED_LAUNCH = {
     priceFromLabel: 'From ₹20,000 - 30,000 /mo ',
     socialProof: {
         label: 'Happy Tenants',
-        rating: 5,
-        reviewCount: 320,
     },
 } as const;

@@ -22,10 +22,11 @@ const CALCULATOR_NOTES = [
 ] as const;
 
 export function InvestmentCalculator() {
-    const [price, setPrice] = useState<string | number>(500000);
+    // Example defaults for a Bangalore home loan (editable by the user).
+    const [price, setPrice] = useState<string | number>(8000000);
     const [downPayment, setDownPayment] = useState<string | number>(20);
-    const [rate, setRate] = useState<string | number>(6.5);
-    const [term, setTerm] = useState<string | number>(30);
+    const [rate, setRate] = useState<string | number>(8.5);
+    const [term, setTerm] = useState<string | number>(20);
 
     const priceId = useId();
     const downPaymentId = useId();

@@ -59,7 +59,7 @@ function pgHyderabadHubSeo(): PageSEOInput {
     return {
         title: 'Best PG in Hyderabad — Verified, Zero Brokerage',
         description:
-            'Browse verified PGs in Hyderabad near HiTech City, Gachibowli & Madhapur. Zero brokerage, real photos, transparent pricing on MakeMyStay.ai.',
+            'Browse verified PGs in Hyderabad in Gachibowli, Nanakramguda and Hafeezpet. Zero brokerage, real photos, transparent pricing on MakeMyStay.ai.',
         path: '/pg/hyderabad',
     };
 }
@@ -137,8 +137,8 @@ export async function resolvePgSlugMetadata(slug: string): Promise<Metadata> {
         const stats = await fetchBangalorePgHubStats();
         return pageSeoToMetadata(pgBangaloreHubSeo(stats));
     }
-    if (param === 'hyderabad') return pageSeoToMetadata(pgHyderabadHubSeo());
-    if (param === 'pune') return pageSeoToMetadata(pgPuneHubSeo());
+    if (param === 'hyderabad') return applyNoindexIfEmptyLocality(pageSeoToMetadata(pgHyderabadHubSeo()), 'hyderabad', 'pg');
+    if (param === 'pune') return applyNoindexIfEmptyLocality(pageSeoToMetadata(pgPuneHubSeo()), 'pune', 'pg');
 
     const feature = PG_FEATURE_SLUGS[param];
     if (feature) return pageSeoToMetadata(pgFeatureLandingSeo(feature));
@@ -206,8 +206,8 @@ export async function resolveRentSlugMetadata(slug: string): Promise<Metadata> {
     }
 
     if (param === 'bangalore') return pageSeoToMetadata(rentBangaloreHubSeo());
-    if (param === 'hyderabad') return pageSeoToMetadata(rentHyderabadHubSeo());
-    if (param === 'pune') return pageSeoToMetadata(rentPuneHubSeo());
+    if (param === 'hyderabad') return applyNoindexIfEmptyLocality(pageSeoToMetadata(rentHyderabadHubSeo()), 'hyderabad', 'rent');
+    if (param === 'pune') return applyNoindexIfEmptyLocality(pageSeoToMetadata(rentPuneHubSeo()), 'pune', 'rent');
 
     const loc = getPgLocationBySlug(param) ?? getLocalitySeoProfile(param)?.locality;
     if (loc) {

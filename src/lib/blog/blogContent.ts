@@ -222,7 +222,7 @@ export function generateBlogMainContent(
                 `7. Security Measures: Verify working CCTV cameras at entry gates and corridors, biometric access control, and resident warden availability.`,
                 `8. Laundry Inclusions: Check whether washing machines are free to use or coin-operated, and if iron boxes or drying terraces are provided.`,
                 `9. Housekeeping Frequency: Confirm whether room sweeping, mopping, and washroom cleaning occur daily or on alternate days.`,
-                `10. Book via Verified Platforms: Use MakeMyStay.ai to book 100% physically inspected properties with zero brokerage and verified reviews.`
+                `10. Book via Verified Platforms: Use MakeMyStay.ai to shortlist verified listings with real photos and zero brokerage on supported listings, then visit before you pay.`
             ]
         }
     ];

@@ -1,5 +1,6 @@
 'use server';
 
+import { apiAreaName } from '@/lib/locationAliases';
 import { FaqSection } from '@/components/seo/FaqSection';
 import { SEOHead } from '@/components/seo/SEOHead';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -91,7 +92,8 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
     const [{ items: initialProperties, total, propertyCounts }, liveStats] = await Promise.all([
       fetchPropertiesServer({
         category: 'pg',
-        city: baseLocalityProfile.locality.name,
+        // Listings are stored under the short area name ("Sarjapur"), page may say "Sarjapur Road".
+        city: apiAreaName(baseLocalityProfile.locality.name),
         is_available: true,
         limit: 24,
         sort_by: 'newest',
@@ -99,7 +101,7 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
       fetchPgLocalityStats(actualSlug),
     ]);
     const genderFacts = normalizedGender
-      ? await loadGenderLocalityFacts(baseLocalityProfile.locality.name, normalizedGender)
+      ? await loadGenderLocalityFacts(apiAreaName(baseLocalityProfile.locality.name), normalizedGender)
       : null;
     // Re-generate the profile with live pricing so the quick answer, rental guide,
     // FAQ and FAQ schema reflect real listings instead of generic ranges.
@@ -271,7 +273,7 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
 
   const { items: initialProperties, total, propertyCounts } = await fetchPropertiesServer({
     category: 'pg',
-    city: name,
+    city: apiAreaName(name),
     is_available: true,
     limit: 24,
     sort_by: 'newest',

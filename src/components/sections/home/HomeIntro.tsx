@@ -13,7 +13,7 @@ export function HomeIntro({ summary }: HomeIntroProps) {
 
     const liveNumbers = [
         summary && summary.totalListings > 0
-            ? { label: 'Verified listings in Bangalore', value: summary.totalListings }
+            ? { label: 'Live listings in Bangalore', value: summary.totalListings }
             : null,
         summary && summary.pgCount > 0
             ? { label: 'PGs & coliving', value: summary.pgCount }

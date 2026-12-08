@@ -23,14 +23,14 @@ const CITY_CONFIG: Omit<CityData, 'accentColor'>[] = [
     {
         key: 'hyderabad',
         name: 'Hyderabad',
-        image: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=600&q=85&auto=format&fit=crop',
-        areas: ['HITEC City', 'Gachibowli', 'Kondapur'],
+        image: 'https://images.unsplash.com/photo-1551161242-b5af797b7233?w=600&q=85&auto=format&fit=crop',
+        areas: ['Gachibowli', 'Nanakramguda', 'Hafeezpet'],
         href: '/properties/in/hyderabad',
     },
     {
         key: 'pune',
         name: 'Pune',
-        image: 'https://images.unsplash.com/photo-1587560699334-cc4ff634909a?w=600&q=85&auto=format&fit=crop',
+        image: 'https://images.unsplash.com/photo-1715678710159-ee67d5bdba85?w=600&h=400&q=85&auto=format&fit=crop',
         areas: ['Hinjewadi', 'Kharadi', 'Baner'],
         href: '/properties/in/pune',
     },

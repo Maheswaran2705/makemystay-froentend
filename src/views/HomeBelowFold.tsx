@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { InvestmentCalculator } from '@/components/modules/calculator/InvestmentCalculator';
 import { PropertyGrid } from '@/components/modules/listings/PropertyGrid';
 import type { HeroSearchFilters } from '@/components/modules/search/SmartSearchBar';
 import { FounderSection } from '@/components/sections/FounderSection';
@@ -35,7 +34,6 @@ export function HomeBelowFold({
     listingsCategory,
     searchQuery,
     heroFilters,
-    setHeroFilters,
     isSafetyPopupOpen,
     onSafetyClose,
     homeFaqs,
@@ -49,13 +47,13 @@ export function HomeBelowFold({
                 searchQuery={searchQuery}
                 cardVariant="project"
                 filters={heroFilters}
-                setFilters={setHeroFilters}
+                // No setFilters: the hero already has the search + filters, so the second
+                // filter bar that used to render here is not shown.
                 initialProperties={initialProperties}
             />
 
             <HomeIntro summary={homeInventory} />
 
-            <InvestmentCalculator />
 
             <HowItWorks tokenEnabledCount={homeInventory?.tokenEnabledCount ?? 0} />
 
@@ -75,17 +73,16 @@ export function HomeBelowFold({
                         <h3 className="font-bold text-slate-800 mb-2">Flats for Rent by Area</h3>
                         <ul className="flex flex-wrap gap-x-3 gap-y-1.5 text-slate-600">
                             {[
-                                { label: 'Rent in Hebbal', to: '/rent/hebbal' },
-                                { label: 'Rent in JP Nagar', to: '/rent/jp-nagar' },
-                                { label: 'Rent in HSR Layout', to: '/rent/hsr-layout' },
+                                // Only areas with live listings — empty area pages are noindex.
                                 { label: 'Rent in Whitefield', to: '/rent/whitefield' },
                                 { label: 'Rent in Marathahalli', to: '/rent/marathahalli' },
                                 { label: 'Rent in Bellandur', to: '/rent/bellandur' },
-                                { label: 'Rent in Sarjapur Road', to: '/rent/sarjapur-road' },
-                                { label: 'Rent in Indiranagar', to: '/rent/indiranagar' },
+                                { label: 'Rent in HSR Layout', to: '/rent/hsr-layout' },
                                 { label: 'Rent in BTM Layout', to: '/rent/btm' },
-                                { label: 'Rent in Koramangala', to: '/rent/koramangala' },
+                                { label: 'Rent in Kadubeesanahalli', to: '/rent/kadubeesanahalli' },
                                 { label: 'Rent in Electronic City', to: '/rent/electronic-city' },
+                                { label: 'Rent in Mahadevapura', to: '/rent/mahadevapura' },
+                                { label: 'Rent in Hebbal', to: '/rent/hebbal' },
                             ].map((item) => (
                                 <li key={item.to}>
                                     <Link to={item.to} className="hover:text-brand-red hover:underline">
@@ -100,15 +97,16 @@ export function HomeBelowFold({
                         <ul className="flex flex-wrap gap-x-3 gap-y-1.5 text-slate-600">
                             {[
                                 { label: 'Boys PG in Marathahalli', to: '/pg-for-boys-in-marathahalli' },
+                                { label: 'Boys PG in Whitefield', to: '/pg-for-boys-in-whitefield' },
+                                { label: 'Boys PG in BTM Layout', to: '/pg-for-boys-in-btm' },
+                                { label: 'Boys PG in Bellandur', to: '/pg-for-boys-in-bellandur' },
+                                { label: 'Boys PG in Kadubeesanahalli', to: '/pg-for-boys-in-kadubeesanahalli' },
+                                { label: 'Boys PG in HSR Layout', to: '/pg-for-boys-in-hsr-layout' },
+                                { label: 'Boys PG in AECS Layout', to: '/pg-for-boys-in-aecs-layout' },
                                 { label: 'Boys PG in Electronic City', to: '/pg-for-boys-in-electronic-city' },
-                                { label: 'Boys PG in Sarjapur Road', to: '/pg-for-boys-in-sarjapur-road' },
-                                { label: 'Boys PG in Nagawara', to: '/pg-for-boys-in-nagawara' },
                                 { label: 'Boys PG in Koramangala', to: '/pg-for-boys-in-koramangala' },
-                                { label: 'Boys PG in CV Raman Nagar', to: '/pg-for-boys-in-cv-raman-nagar' },
-                                { label: 'Boys PG in KR Puram', to: '/pg-for-boys-in-kr-puram' },
-                                { label: 'Boys PG in Thanisandra', to: '/pg-for-boys-in-thanisandra' },
-                                { label: 'Boys PG in Manyata Tech Park', to: '/pg-for-boys-in-manyata-tech-park' },
                                 { label: 'Boys PG in Bommanahalli', to: '/pg-for-boys-in-bommanahalli' },
+                                { label: 'Boys PG in Mahadevapura', to: '/pg-for-boys-in-mahadevapura' },
                             ].map((item) => (
                                 <li key={item.to}>
                                     <Link to={item.to} className="hover:text-brand-red hover:underline">
@@ -122,17 +120,17 @@ export function HomeBelowFold({
                         <h3 className="font-bold text-slate-800 mb-2">Girls PG by Area</h3>
                         <ul className="flex flex-wrap gap-x-3 gap-y-1.5 text-slate-600">
                             {[
-                                { label: 'Girls PG in Whitefield', to: '/pg-for-girls-in-whitefield' },
-                                { label: 'Girls PG in Indiranagar', to: '/pg-for-girls-in-indiranagar' },
                                 { label: 'Girls PG in Marathahalli', to: '/pg-for-girls-in-marathahalli' },
-                                { label: 'Girls PG in Brookefield', to: '/pg-for-girls-in-brookefield' },
-                                { label: 'Girls PG in CV Raman Nagar', to: '/pg-for-girls-in-cv-raman-nagar' },
-                                { label: 'Girls PG in Banaswadi', to: '/pg-for-girls-in-banaswadi' },
-                                { label: 'Girls PG in Hoodi', to: '/pg-for-girls-in-hoodi' },
-                                { label: 'Girls PG in Thanisandra', to: '/pg-for-girls-in-thanisandra' },
-                                { label: 'Girls PG in Yeshwanthpur', to: '/pg-for-girls-in-yeshwanthpur' },
-                                { label: 'Girls PG in Rajajinagar', to: '/pg-for-girls-in-rajajinagar' },
+                                { label: 'Girls PG in Whitefield', to: '/pg-for-girls-in-whitefield' },
+                                { label: 'Girls PG in BTM Layout', to: '/pg-for-girls-in-btm' },
+                                { label: 'Girls PG in Bellandur', to: '/pg-for-girls-in-bellandur' },
+                                { label: 'Girls PG in Kadubeesanahalli', to: '/pg-for-girls-in-kadubeesanahalli' },
+                                { label: 'Girls PG in HSR Layout', to: '/pg-for-girls-in-hsr-layout' },
+                                { label: 'Girls PG in AECS Layout', to: '/pg-for-girls-in-aecs-layout' },
+                                { label: 'Girls PG in Electronic City', to: '/pg-for-girls-in-electronic-city' },
+                                { label: 'Girls PG in Koramangala', to: '/pg-for-girls-in-koramangala' },
                                 { label: 'Girls PG in Bommanahalli', to: '/pg-for-girls-in-bommanahalli' },
+                                { label: 'Girls PG in Mahadevapura', to: '/pg-for-girls-in-mahadevapura' },
                             ].map((item) => (
                                 <li key={item.to}>
                                     <Link to={item.to} className="hover:text-brand-red hover:underline">

@@ -171,7 +171,7 @@ export function PropertyBookingCard({
         }
     }, [visitDate, visitTime, todayKey, currentMinutesOfDay, onVisitTimeChange]);
 
-    // Quick-pick chips: Today, Tomorrow, and upcoming weekend days (non-overlapping)
+    // Quick-pick chips: Today, Tomorrow, the next two days, and the nearest weekend day
     const quickDateChips = useMemo(() => {
         if (!now) return [];
         const chips: { key: string; label: string; ariaLabel: string }[] = [];
@@ -192,14 +192,15 @@ export function PropertyBookingCard({
         pushChip(now, 'Today');
         pushChip(addDays(now, 1), 'Tomorrow');
 
-        // Pick next 2 weekend days strictly after tomorrow
-        let weekendAdded = 0;
-        for (let offset = 2; offset <= 9 && weekendAdded < 2; offset++) {
+        // Next two days in order (so no weekday is skipped), then the nearest weekend day if not already shown.
+        pushChip(addDays(now, 2));
+        pushChip(addDays(now, 3));
+        for (let offset = 4; offset <= 7; offset++) {
             const candidate = addDays(now, offset);
             const day = candidate.getDay();
             if (day === 6 || day === 0) {
                 pushChip(candidate);
-                weekendAdded++;
+                break;
             }
         }
         return chips;

@@ -42,7 +42,7 @@ export default function BlogIndex() {
     const [searchQuery, setSearchQuery] = useState('');
 
     const helmet = buildPageSEO({
-        title: 'Guides & Insights — PG, Rent & Bangalore Living (2026)',
+        title: 'Guides & Insights — PG & Rent in Bangalore (2026)',
         description:
             `${BLOG_POSTS.length}+ expert guides on PG in Bangalore, area-wise rent, legal checklists, safety, and verified rentals — updated for 2026.`,
         path: '/blog',
@@ -115,8 +115,8 @@ export default function BlogIndex() {
                                 Guides &amp; <span className="text-red">insights</span>
                             </h1>
                             <p className="mt-5 text-lg md:text-xl text-slate leading-relaxed max-w-2xl">
-                                Research-backed articles on PG rent, area guides, legal checklists, and
-                                verified rentals — built for search and answer engines.
+                                Practical guides on PG rent, Bangalore areas, rental agreements and
+                                moving to the city — written to help you choose the right place to live.
                             </p>
                         </div>
 

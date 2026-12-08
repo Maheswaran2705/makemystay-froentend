@@ -16,11 +16,11 @@ import { MapPin, ChevronRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
 const HUB_FAQS = [
     {
         question: 'What is the average PG rent in Hyderabad?',
-        answer: 'PG rent in Hyderabad ranges from ₹5,000 for shared rooms to ₹12,000+ for premium single occupancy near HiTech City and Gachibowli.',
+        answer: 'Rent depends on the area, sharing type and whether meals are included. The listings on this page show the current starting rent for each PG in Hyderabad on MakeMyStay.',
     },
     {
         question: 'Which areas in Hyderabad are best for IT professionals?',
-        answer: 'HiTech City, Gachibowli, Kondapur, and Madhapur are the top areas — all within 10 minutes of major tech parks.',
+        answer: 'Gachibowli, Nanakramguda, Hafeezpet, Kondapur and HITEC City are popular with IT professionals because they are close to the Financial District and HITEC City offices.',
     },
     {
         question: 'Is there brokerage for PGs on MakeMyStay in Hyderabad?',
@@ -28,14 +28,14 @@ const HUB_FAQS = [
     },
     {
         question: 'Can I book a PG in Hyderabad online?',
-        answer: 'Yes. Browse verified listings, pay a token online, and move in on your chosen date.',
+        answer: 'You can book a visit from any listing page or message us on WhatsApp. Some listings also accept an online booking token.',
     },
 ];
 
 export default function PGHyderabadHub() {
     const helmet = buildPageSEO({
         title: 'Best PG in Hyderabad — Verified, Zero Brokerage | MakeMyStay',
-        description: 'Find verified PG in Hyderabad near HiTech City and Gachibowli from ₹5,000/month. Zero brokerage, WiFi included, instant online booking.',
+        description: 'Browse verified PGs in Hyderabad in Gachibowli, Nanakramguda and Hafeezpet. Real photos, upfront rent and zero brokerage on MakeMyStay.ai.',
         path: '/pg/hyderabad'
     });
 
@@ -46,7 +46,7 @@ export default function PGHyderabadHub() {
     ];
     const combinedLd = buildPgLocationCombinedGraph(HUB_FAQS, breadcrumbItems, 'Hyderabad');
 
-    const topSlugs = PG_LOCATIONS.filter(loc => ['gachibowli', 'kondapur', 'hafeezpet', 'nanakramguda'].includes(loc.slug));
+    const topSlugs = PG_LOCATIONS.filter(loc => ['gachibowli', 'hafeezpet', 'nanakramguda'].includes(loc.slug));
 
     return (
         <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
@@ -73,13 +73,10 @@ export default function PGHyderabadHub() {
                                 </p>
                                 <h1 className="type-h1 text-slate-900">
                                     Best PG in Hyderabad
-                                    <span className="block text-brand-red text-2xl md:text-3xl mt-2 font-extrabold opacity-90">
-                                        ₹5,000 – ₹12,000 /mo
-                                    </span>
                                 </h1>
                                 <p className="mt-5 text-slate-600 text-base md:text-lg leading-relaxed max-w-2xl font-medium">
-                                    Find verified PG in Hyderabad near HiTech City and Gachibowli from ₹5,000/month.
-                                    Zero brokerage, WiFi included, instant online booking.
+                                    We are just getting started in Hyderabad, with verified PGs in Gachibowli,
+                                    Nanakramguda and Hafeezpet. Real photos, upfront rent and zero brokerage.
                                 </p>
                                 <div className="mt-6 flex flex-wrap gap-4">
                                     <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">
@@ -154,7 +151,7 @@ export default function PGHyderabadHub() {
                                     With major employers like <strong>Google, Microsoft, Amazon, Infosys, and TCS</strong> based in the city, the demand for high-quality stays is tremendous.
                                 </p>
                                 <p className="text-slate-600 leading-relaxed">
-                                    Whether you are shifting to <strong>HiTech City</strong> for your first job or looking for comfortable spaces in <strong>Kondapur</strong>, taking a PG ensures you don't worry about furnishing, WiFi, or daily meals.
+                                    Whether you are shifting to <strong>HITEC City</strong> for your first job or looking for a place near <strong>Gachibowli</strong>, taking a PG ensures you don't worry about furnishing, WiFi, or daily meals.
                                 </p>
                             </div>
 

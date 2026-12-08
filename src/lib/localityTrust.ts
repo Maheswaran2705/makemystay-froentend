@@ -20,8 +20,8 @@ export async function fetchLocalityTrustStats(slug: string): Promise<LocalityTru
 
 export function formatLocalityTrustLine(stats: LocalityTrustStats): string {
     const parts: string[] = [];
-    if (stats.average_rating && stats.review_count > 0) {
-        parts.push(`${stats.average_rating.toFixed(1)}★ average from ${stats.review_count} reviews`);
+    if (stats.average_rating && stats.verified_review_count >= 3) {
+        parts.push(`${stats.average_rating.toFixed(1)}★ average from ${stats.verified_review_count} reviews`);
     }
     if (stats.verified_listing_count > 0) {
         parts.push(`${stats.verified_listing_count} verified PGs on MakeMyStay`);

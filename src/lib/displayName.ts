@@ -38,8 +38,15 @@ export function normalizeDisplayName(raw: string | undefined | null): string {
     if (raw == null || typeof raw !== 'string') return '';
     const t = raw.trim();
     if (!t) return '';
+    // If the whole name is shouted ("5 STAR INN CO-LIVING") title-case everything;
+    // otherwise keep short all-caps brand initials as typed ("VSR", "SS", "OSR", "AA").
+    const letters = t.replace(/[^A-Za-z]/g, '');
+    const allCaps = letters.length > 0 && letters === letters.toUpperCase();
     return t
         .split(/\s+/)
-        .map((w) => restoreAcronyms(titleCaseWord(w)))
+        .map((w) => {
+            if (!allCaps && /^[A-Z]{2,4}$/.test(w)) return w;
+            return restoreAcronyms(titleCaseWord(w));
+        })
         .join(' ');
 }

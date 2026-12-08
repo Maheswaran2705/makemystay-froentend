@@ -120,7 +120,7 @@ export default function PgNearMe() {
                             </div>
                             <div>
                                 <h3 className="font-bold text-slate-900">Verified Stays</h3>
-                                <p className="text-sm text-slate-500 mt-1">Every PG near you is physically verified by our team.</p>
+                                <p className="text-sm text-slate-500 mt-1">Listings pass photo, operator and price checks before going live.</p>
                             </div>
                         </div>
                         <div className="bg-white p-6 rounded-3xl border border-slate-200/60 shadow-sm flex items-start gap-4">

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { propertyApi } from '@/lib/api';
 import { findPgLocationForArea } from '@/data/pgLocations';
+import { canonicalAreaName } from '@/lib/locationAliases';
 import type { Property } from '@/types/api';
 
 export interface AreaInventoryCount {
@@ -34,8 +35,8 @@ function aggregateAreas(rows: Property[], seedArea?: string): LocalityAggregate 
 
         const loc = typeof p.location === 'string' ? p.location.trim() : '';
         if (!loc) continue;
-        const rawHead = loc.split(',')[0].trim();
-        if (rawHead.length <= 1) continue;
+        const rawHead = canonicalAreaName(loc.split(',')[0]);
+        if (rawHead.length <= 1 || rawHead === 'Unknown Location') continue;
 
         const canonical = findPgLocationForArea(rawHead);
         const displayName = canonical?.name ?? rawHead;

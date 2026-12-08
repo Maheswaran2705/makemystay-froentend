@@ -19,6 +19,7 @@ import { FEATURED_LAUNCH } from '@/data/featuredLaunch';
 import { getPropertyDetailPath } from '@/lib/propertyRouting';
 import { buildPropertyWhatsappUrl } from '@/lib/whatsapp';
 import type { Property } from '@/types/api';
+import { getQualifiedRatingSummary } from '@/lib/ratings';
 
 const FALLBACK_IMAGE =
     'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85';
@@ -57,14 +58,8 @@ export function NewLaunchSpotlight({ property }: NewLaunchSpotlightProps) {
     const title = property.title || 'Urban Homes';
     const location = property.location || 'HSR Layout, Bangalore';
     const priceDisplay = formatPriceMonthly(property.price?.trim() || '₹25,000');
-    const rating =
-        (property.rating || property.average_rating)
-            ? Number(property.rating ?? property.average_rating)
-            : FEATURED_LAUNCH.socialProof.rating;
-    const reviewCount =
-        (property.reviews || property.review_count)
-            ? (property.reviews ?? property.review_count)
-            : FEATURED_LAUNCH.socialProof.reviewCount;
+    // Only real, approved reviews — no fallback numbers.
+    const { showRating, rating, reviewCount } = getQualifiedRatingSummary(property);
     const waLink = buildPropertyWhatsappUrl(title, location);
 
     const goImage = (dir: -1 | 1) => {
@@ -139,6 +134,7 @@ export function NewLaunchSpotlight({ property }: NewLaunchSpotlightProps) {
                             </a>
                         </div>
 
+                        {showRating && (
                         <div className="mt-2.5 hidden sm:flex items-center gap-2 pt-2.5 border-t border-line">
                             <div className="flex -space-x-2">
                                 {TENANT_AVATARS.map((src, i) => (
@@ -160,6 +156,7 @@ export function NewLaunchSpotlight({ property }: NewLaunchSpotlightProps) {
                                 </p>
                             </div>
                         </div>
+                        )}
                     </div>
 
                     {/* Gallery */}
@@ -198,11 +195,13 @@ export function NewLaunchSpotlight({ property }: NewLaunchSpotlightProps) {
                             <span className="rounded-md bg-white/95 border border-line px-2 py-0.5 text-[10px] font-semibold text-ink">
                                 {property.type || '1BHK'}
                             </span>
+                            {showRating && (
                             <span className="inline-flex items-center gap-0.5 rounded-md bg-red-900/90 px-2 py-0.5 text-[10px] font-semibold text-white tabular-nums">
                                 <Star className="w-3 h-3 fill-champagne text-champagne" />
                                 {rating.toFixed(1)}
                                 <span className="font-normal text-red-subtitle">({reviewCount})</span>
                             </span>
+                            )}
                         </div>
 
                         <button

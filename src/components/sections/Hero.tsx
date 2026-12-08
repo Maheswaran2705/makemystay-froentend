@@ -51,7 +51,7 @@ export function Hero({
         if (marketplaceStats && marketplaceStats.totalListings > 0) {
             items.push({
                 value: marketplaceStats.totalListings.toLocaleString('en-IN'),
-                label: 'Live Verified Listings',
+                label: 'Live Listings',
                 icon: BadgeCheck,
             });
         }
