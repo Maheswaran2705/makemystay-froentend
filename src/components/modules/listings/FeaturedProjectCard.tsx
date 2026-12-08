@@ -1,162 +1,181 @@
-import { ArrowRight, Heart, MapPin, Sparkles, Star } from 'lucide-react';
+'use client';
+
+import { ArrowUpRight, BadgeCheck, Heart, MapPin, Sparkles, Star, Utensils, Wifi } from 'lucide-react';
+import type React from 'react';
 import { Link } from '@/lib/navigation';
 
+import { useWishlist } from '@/context/WishlistContext';
+import { formatVerifiedDate } from '@/lib/freshness';
 import { getPropertyDetailPath } from '@/lib/propertyRouting';
 import { getQualifiedRatingSummary } from '@/lib/ratings';
 import type { Property } from '@/types/api';
 
 interface FeaturedProjectCardProps {
     property: Property;
+    /** Kept for compatibility with callers; no longer shown as a coloured number badge. */
     rank?: number;
     featured?: boolean;
-    /** Homepage new-launch slot — special badge instead of numeric rank */
+    /** Homepage new-launch slot — shows a "New" badge */
     launch?: boolean;
 }
 
 const FALLBACK_IMAGE =
     'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80';
 
-const RANK_COLORS = [
-    'bg-slate-900',
-    'bg-orange-500',
-    'bg-emerald-600',
-    'bg-blue-600',
-    'bg-purple-600',
-    'bg-rose-600',
-    'bg-amber-500',
-    'bg-teal-600',
-];
-
-function rankLabel(rank: number) {
-    return rank.toString().padStart(2, '0');
+/** Frosted chip used on top of the photo. */
+function GlassChip({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+    return (
+        <span
+            className={`inline-flex items-center gap-1 rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md ring-1 ring-white/20 ${className}`}
+        >
+            {children}
+        </span>
+    );
 }
 
-export function FeaturedProjectCard({ property, rank, featured, launch }: FeaturedProjectCardProps) {
+/**
+ * Homepage "Featured PGs" card: full-bleed photo with the name, area and price laid over a
+ * dark gradient, small amenity chips, and a working wishlist heart.
+ */
+export function FeaturedProjectCard({ property, featured, launch }: FeaturedProjectCardProps) {
+    const { isWishlisted, toggleWishlist } = useWishlist();
+    const saved = isWishlisted(property.id);
+
     const detailHref = getPropertyDetailPath(property);
     const title = property.title || 'Untitled Property';
     const image = property.image || FALLBACK_IMAGE;
-    const locationLabel = property.location || '';
+    const area = (property.location || '').split(',')[0].trim();
     const propertyType = property.type || '';
-    const priceLabel = property.price && property.price.trim() ? property.price : 'Price on request';
+    const priceLabel = property.price && property.price.trim() ? property.price : '';
     const isMonthlyRent =
         property.category === 'pg' ||
         property.category === 'rent' ||
-        (property.type || '').toLowerCase() === 'pg' ||
-        (property.type || '').toLowerCase() === 'hostel';
-    const hasNumericPrice = Boolean(priceLabel && !/request/i.test(priceLabel));
-    const badgeBg = typeof rank === 'number' && rank > 0 ? RANK_COLORS[(rank - 1) % RANK_COLORS.length] : '';
-    const { showRating: hasRealRating, rating: ratingVal, reviewCount } = getQualifiedRatingSummary(property);
+        ['pg', 'hostel'].includes((property.type || '').toLowerCase());
+    const { showRating, rating, reviewCount } = getQualifiedRatingSummary(property);
+    const verified = formatVerifiedDate(property.last_verified_at);
+    const hasFood = Boolean(property.food);
+    const hasWifi = Boolean(property.wifi);
+
+    const onHeart = (e: React.MouseEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleWishlist(property);
+    };
 
     return (
         <Link
             to={detailHref}
-            className={`group flex flex-col rounded-[var(--radius-pdp)] bg-white hover:border-ink/35 transition-colors overflow-hidden ${
-                launch
-                    ? 'border border-red ring-1 ring-red/20'
-                    : 'border border-line'
+            aria-label={`${title}${area ? `, ${area}` : ''}${priceLabel ? `, from ${priceLabel}` : ''}`}
+            className={`group relative block aspect-[4/5] w-full overflow-hidden rounded-[20px] bg-ink shadow-[0_8px_24px_-12px_rgba(26,20,22,0.35)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-16px_rgba(26,20,22,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red focus-visible:ring-offset-2 ${
+                launch ? 'ring-2 ring-red' : ''
             }`}
         >
-            {/* Image + overlays */}
-            <div className="relative aspect-[16/10] w-full overflow-hidden bg-blush-100">
-                <img
-                    src={image}
-                    alt={title}
-                    width={400}
-                    height={250}
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                />
+            <img
+                src={image}
+                alt=""
+                width={480}
+                height={600}
+                decoding="async"
+                loading="lazy"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+            />
 
-                {launch ? (
-                    <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1 rounded-md bg-red px-2.5 py-1 text-xs font-semibold text-white">
-                        <Sparkles className="w-3 h-3" />
-                        New
-                    </span>
-                ) : (
-                    typeof rank === 'number' &&
-                    rank > 0 && (
-                        <span
-                            className={`absolute left-3 top-3 z-10 flex h-8 w-10 items-center justify-center rounded-md text-sm font-bold text-white ${badgeBg}`}
-                        >
-                            {rankLabel(rank)}
+            {/* Readability gradient */}
+            <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 via-45% to-black/5 transition-opacity duration-300"
+            />
+
+            {/* Top row: badges + heart */}
+            <div className="absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-2">
+                <div className="flex flex-wrap gap-1.5">
+                    {launch && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-red px-2.5 py-1 text-[11px] font-semibold text-white">
+                            <Sparkles className="h-3 w-3" aria-hidden="true" />
+                            New
                         </span>
-                    )
-                )}
-
-                {/* Heart / wishlist — top-right */}
+                    )}
+                    {featured && !launch && <GlassChip>Featured</GlassChip>}
+                    {propertyType && <GlassChip>{propertyType}</GlassChip>}
+                    {showRating && (
+                        <GlassChip>
+                            <Star className="h-3 w-3 fill-amber-300 text-amber-300" aria-hidden="true" />
+                            <span className="tabular-nums">
+                                {rating.toFixed(1)} ({reviewCount})
+                            </span>
+                        </GlassChip>
+                    )}
+                </div>
                 <button
                     type="button"
-                    aria-label="Save to wishlist"
-                    onClick={(e) => e.preventDefault()}
-                    className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 border border-line hover:bg-blush-100 transition-colors"
+                    onClick={onHeart}
+                    aria-pressed={saved}
+                    aria-label={saved ? `Remove ${title} from wishlist` : `Save ${title} to wishlist`}
+                    className={`group/heart flex h-9 w-9 shrink-0 items-center justify-center rounded-full backdrop-blur-md ring-1 transition-all active:scale-90 ${
+                        saved ? 'bg-white ring-white' : 'bg-black/30 ring-white/30 hover:bg-white/90 hover:ring-white'
+                    }`}
                 >
-                    <Heart className="h-4 w-4 text-ink group-hover:text-red transition-colors" />
+                    <Heart
+                        className={`h-4 w-4 transition-colors ${
+                            saved ? 'fill-red text-red' : 'text-white group-hover/heart:text-red'
+                        }`}
+                        aria-hidden="true"
+                    />
                 </button>
             </div>
 
-            {/* Card body */}
-            <div className="flex flex-1 flex-col px-3.5 pt-3.5 pb-3.5">
-                {/* Title + optional Featured badge */}
-                <div className="flex items-start gap-2 mb-0.5">
-                    <h3 title={title} className="flex-1 font-heading text-[17px] leading-snug font-bold text-ink line-clamp-2 min-h-[2.6rem] group-hover:underline decoration-champagne underline-offset-4">
-                        {title}
-                    </h3>
-                    {featured && (
-                        <span className="shrink-0 mt-0.5 inline-flex items-center rounded-full bg-blush-100 px-2 py-0.5 text-[10px] font-semibold text-champagne-text border border-champagne/40">
-                            Featured
-                        </span>
-                    )}
-                </div>
-
-                {/* Location */}
-                {locationLabel && (
-                    <div className="mt-1 flex items-center gap-1 text-xs text-slate">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-slate" />
-                        <span className="line-clamp-1">{locationLabel}</span>
+            {/* Bottom content */}
+            <div className="absolute inset-x-0 bottom-0 z-10 p-4">
+                {(verified || hasFood || hasWifi) && (
+                    <div className="mb-2.5 flex flex-wrap gap-1.5">
+                        {verified && (
+                            <GlassChip className="bg-emerald-500/25 ring-emerald-300/30">
+                                <BadgeCheck className="h-3 w-3" aria-hidden="true" />
+                                Verified
+                            </GlassChip>
+                        )}
+                        {hasFood && (
+                            <GlassChip>
+                                <Utensils className="h-3 w-3" aria-hidden="true" />
+                                Meals
+                            </GlassChip>
+                        )}
+                        {hasWifi && (
+                            <GlassChip>
+                                <Wifi className="h-3 w-3" aria-hidden="true" />
+                                WiFi
+                            </GlassChip>
+                        )}
                     </div>
                 )}
 
-                {/* Rating & Reviews */}
-                <div className="mt-1.5 flex items-center gap-1.5 text-xs">
-                    {hasRealRating ? (
-                        <>
-                            <span className="inline-flex items-center gap-1 rounded-md bg-blush-100 px-2 py-0.5 text-[11px] font-semibold text-ink border border-line tabular-nums">
-                                <Star className="h-3 w-3 fill-champagne text-champagne" />
-                                {ratingVal.toFixed(1)}
-                            </span>
-                            <span className="text-[11px] font-medium text-slate tabular-nums">
-                                ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
-                            </span>
-                        </>
-                    ) : (
-                        <span className="inline-flex items-center rounded-md bg-page border border-line px-2 py-0.5 text-[11px] font-semibold text-slate">
-                            Verified Listing
-                        </span>
-                    )}
-                </div>
-
-                {/* Price + room type */}
-                <div className="mt-2 flex items-center justify-between gap-2">
-                    <p className="text-sm font-medium text-slate">
-                        Starting from{' '}
-                        <span className="text-[15px] font-bold text-ink tabular-nums">
-                            {priceLabel}
-                            {isMonthlyRent && hasNumericPrice ? '/mo' : ''}
-                        </span>
+                <h3 className="font-heading text-[19px] font-bold leading-tight text-white line-clamp-2">{title}</h3>
+                {area && (
+                    <p className="mt-1 flex items-center gap-1 text-[13px] text-white/80">
+                        <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="line-clamp-1">{area}</span>
                     </p>
-                    {propertyType && (
-                        <span className="shrink-0 inline-flex items-center rounded-md bg-page px-2 py-0.5 text-[10px] font-semibold text-slate border border-line">
-                            {propertyType}
-                        </span>
-                    )}
-                </div>
+                )}
 
-                {/* CTA */}
-                <span className="mt-3 w-full rounded-[10px] border border-red px-4 py-2 text-center text-sm font-semibold text-red group-hover:bg-red group-hover:text-white transition-colors inline-flex items-center justify-center gap-1.5">
-                    Know more
-                    <ArrowRight className="h-4 w-4" />
-                </span>
+                <div className="mt-3.5 flex items-end justify-between gap-3 border-t border-white/15 pt-3">
+                    <div>
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-white/60">
+                            {priceLabel ? 'Starting from' : 'Price'}
+                        </p>
+                        <p className="text-xl font-bold text-white tabular-nums leading-tight">
+                            {priceLabel || 'On request'}
+                            {priceLabel && isMonthlyRent && (
+                                <span className="ml-0.5 text-sm font-medium text-white/70">/mo</span>
+                            )}
+                        </p>
+                    </div>
+                    <span
+                        aria-hidden="true"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink transition-all duration-300 group-hover:bg-red group-hover:text-white group-hover:rotate-45"
+                    >
+                        <ArrowUpRight className="h-5 w-5" />
+                    </span>
+                </div>
             </div>
         </Link>
     );
