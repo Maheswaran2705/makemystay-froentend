@@ -78,6 +78,11 @@ interface ListingFilterBarProps {
     loading: boolean;
     /** Overlap the hero above by ~60px (default). Disable for standalone placement. */
     overlapHero?: boolean;
+    /**
+     * Desktop only: sort, budget and type filters live in ListingFilterSidebar, so the bar keeps
+     * just search + area there. Mobile is unchanged (Filters drawer).
+     */
+    sidebarMode?: boolean;
 }
 
 const FOCUS_RING =
@@ -174,6 +179,7 @@ export function ListingFilterBar({
     resultCount,
     loading,
     overlapHero = true,
+    sidebarMode = false,
 }: ListingFilterBarProps) {
     const [draftQuery, setDraftQuery] = useState(searchQuery);
     const [budgetOpen, setBudgetOpen] = useState(false);
@@ -373,12 +379,8 @@ export function ListingFilterBar({
         </div>
     );
 
-    /** Area + category-specific dropdowns, shared by desktop row 2 and mobile drawer. */
-    const renderDropdowns = (fullWidth = false) => {
-        const w = fullWidth ? 'w-full' : 'shrink-0';
-        return (
-            <>
-                <SelectControl
+    const renderAreaSelect = (fullWidth = false) => (
+        <SelectControl
                     className={fullWidth ? 'w-full' : 'shrink-0 max-w-[12.5rem]'}
                     icon={<MapPin className="w-4 h-4" />}
                     label="Filter by area"
@@ -393,6 +395,14 @@ export function ListingFilterBar({
                         </option>
                     ))}
                 </SelectControl>
+    );
+
+    /** Area + category-specific dropdowns, shared by desktop row 2 and mobile drawer. */
+    const renderDropdowns = (fullWidth = false) => {
+        const w = fullWidth ? 'w-full' : 'shrink-0';
+        return (
+            <>
+                {renderAreaSelect(fullWidth)}
 
                 {renderBudget(fullWidth)}
 
@@ -521,7 +531,7 @@ export function ListingFilterBar({
     return (
         <>
             <div
-                className={`sticky top-[56px] md:top-[60px] z-30 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 w-full ${
+                className={`sticky top-[56px] md:top-[60px] z-30 ${sidebarMode ? 'max-w-[1320px]' : 'max-w-[1200px]'} mx-auto px-4 sm:px-6 lg:px-8 w-full ${
                     overlapHero ? '-mt-[60px] mb-6' : 'pt-4 mb-6'
                 }`}
             >
@@ -638,7 +648,7 @@ export function ListingFilterBar({
                                 </button>
                             )}
 
-                            <div className="relative">
+                            <div className={`relative ${sidebarMode ? 'hidden' : ''}`}>
                                 <select
                                     value={sortBy}
                                     onChange={(e) => onSortChange(e.target.value)}
@@ -663,7 +673,7 @@ export function ListingFilterBar({
                         className="hidden lg:flex items-center gap-2.5 mt-3.5 pt-3.5 border-t border-line/70"
                     >
                         <div className="flex-1 min-w-[260px] flex">{searchInput('listing-search-desktop')}</div>
-                        {renderDropdowns(false)}
+                        {sidebarMode ? renderAreaSelect(false) : renderDropdowns(false)}
                         <button
                             type="submit"
                             className={`h-12 px-5 shrink-0 inline-flex items-center justify-center gap-2 rounded-[10px] bg-red text-sm font-semibold text-white hover:bg-red-hover transition-colors cursor-pointer ${FOCUS_RING}`}

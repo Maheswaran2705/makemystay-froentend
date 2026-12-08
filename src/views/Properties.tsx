@@ -18,6 +18,7 @@ import { ArrowRight, ChevronDown, Heart, MessageCircle, RefreshCw, Search } from
 import { PropertyCard } from '@/components/modules/listings/PropertyCard';
 import { NearbyLocalityListings } from '@/components/modules/listings/NearbyLocalityListings';
 import { FeaturedPromoBanner } from '@/components/modules/listings/FeaturedPromoBanner';
+import { ListingFilterSidebar } from '@/components/modules/listings/ListingFilterSidebar';
 import { ListingFilterBar, type ActiveFilterPill } from '@/components/modules/listings/ListingFilterBar';
 import { ListingHero, type HeroClaimKey, type HeroBreadcrumb } from '@/components/modules/listings/ListingHero';
 import { useWishlist } from '@/context/WishlistContext';
@@ -643,6 +644,8 @@ function PropertiesInner({
     );
 
     const showMap = hasGeoCoordinates && mapOpen;
+    // Left filter sidebar on desktop; hidden while the map panel takes the right column.
+    const showSidebar = !showMap;
 
     const inventoryStats = useMemo(
         () => computeRentPlotStatsFromListings(propertyListFiltered),
@@ -1098,9 +1101,12 @@ function PropertiesInner({
                     resultCount={displayResultCount}
                     loading={loading}
                     overlapHero={!hideChrome || Boolean(hero)}
+                    sidebarMode={showSidebar}
                 />
 
-                <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-2">
+                <div
+                    className={`${showSidebar ? 'max-w-[1320px]' : 'max-w-[1200px]'} mx-auto px-4 sm:px-6 lg:px-8 pt-2`}
+                >
                     {intro && <div className="mb-7">{intro}</div>}
                     {/* 3. Horizontally Scrollable Area Text Tabs with Counts & Red Underline */}
                     {areaChipsWithHref.length > 0 && (
@@ -1139,6 +1145,43 @@ function PropertiesInner({
                         <FeaturedPromoBanner properties={propertyListOrdered} />
                     )}
 
+                    {/* Desktop: filters in a left sidebar, results on the right (hidden while the map is open). */}
+                    <div
+                        className={
+                            showSidebar ? 'lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8 lg:items-start' : ''
+                        }
+                    >
+                    {showSidebar && (
+                        <ListingFilterSidebar
+                            activeTabKey={activeTabKey}
+                            sortBy={sortBy}
+                            onSortChange={(val) => setSortBy(val)}
+                            minPrice={minPrice}
+                            maxPrice={maxPrice}
+                            onBudgetApply={(min, max) => {
+                                setMinPrice(min);
+                                setMaxPrice(max);
+                                if (priceTier) updateParamKey('price', null);
+                            }}
+                            budgetPresets={budgetPresets}
+                            typeFilter={typeFilter}
+                            onTypeFilterChange={setTypeFilter}
+                            genderFilter={genderFilter}
+                            onGenderChange={(g) => updateParamKey('gender', g ?? null)}
+                            sharingFilter={sharingFilter}
+                            onSharingChange={setSharingFilter}
+                            foodOn={foodOn}
+                            onFoodChange={(on) => updateParamKey('food', on ? 'true' : null)}
+                            furnishingFilter={furnishingFilter}
+                            onFurnishingChange={setFurnishingFilter}
+                            plotSizeFilter={plotSizeFilter}
+                            onPlotSizeChange={setPlotSizeFilter}
+                            availableOptions={availableFilterOptions}
+                            hasActiveFilters={activeFilterPills.length > 0 || sortBy !== 'newest'}
+                            onClearAll={resetFilters}
+                        />
+                    )}
+                    <div className="min-w-0">
                     {/* 5. Results Heading */}
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                         <h2 className="text-xl sm:text-2xl font-semibold text-ink tracking-tight tabular-nums">
@@ -1157,7 +1200,7 @@ function PropertiesInner({
                     {/* 6. Results Grid & States */}
                     {loading && propertyListOrdered.length === 0 ? (
                         <div
-                            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                            className={`grid grid-cols-1 md:grid-cols-2 ${showSidebar ? 'xl:grid-cols-3' : 'lg:grid-cols-3'} gap-6`}
                             aria-busy="true"
                             aria-label="Loading listings"
                         >
@@ -1198,7 +1241,7 @@ function PropertiesInner({
                             >
                                 <div
                                     className={`grid grid-cols-1 ${
-                                        showMap ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'
+                                        showMap ? 'md:grid-cols-2' : showSidebar ? 'md:grid-cols-2 xl:grid-cols-3' : 'md:grid-cols-2 lg:grid-cols-3'
                                     } gap-6`}
                                 >
                                     {propertyListOrdered.length > 0 ? (
@@ -1319,6 +1362,8 @@ function PropertiesInner({
                             )}
                         </div>
                     )}
+                    </div>
+                    </div>
                 </div>
             </ContentWrapper>
 
