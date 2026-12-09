@@ -12,6 +12,7 @@ const LOCAL = {
     freshers2027: '/images/blog/sid-wahi-X78TcwMU_7w-unsplash.jpg',
     bangaloreSkylineGreen: '/images/blog/julius-zetzsche-hEfn8wfzgso-unsplash.jpg',
     pgIncluded2027: '/images/blog/tony-sebastian-Iipkhgacv84-unsplash.jpg',
+    singleVsDoublePg: '/images/blog/sheela-sahani-h3wpq7IeMro-unsplash.jpg',
 } as const;
 
 /** Unique Unsplash covers (w=1200) — one per slug where local assets run out. */
@@ -70,6 +71,7 @@ export const BLOG_COVER_BY_SLUG: Record<string, string> = {
     'monthly-expenses-for-freshers-in-bangalore-2027': LOCAL.freshers2027,
     'what-is-included-in-pg-rent-in-bangalore-2027': LOCAL.pgIncluded2027,
     'relocating-to-bangalore-budget-checklist-2027': LOCAL.bangaloreSkylineGreen,
+    'single-sharing-vs-double-sharing-pg-in-bangalore': LOCAL.singleVsDoublePg,
 
     ...UNSPLASH,
 };
