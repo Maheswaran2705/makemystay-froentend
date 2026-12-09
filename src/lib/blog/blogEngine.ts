@@ -276,7 +276,7 @@ function normalizeStaticPostToProgrammatic(post: BlogPost): ProgrammaticBlogPost
                     content: post.body.slice(1, 2),
                 },
             ]
-            : post.slug === 'relocating-to-bangalore-budget-checklist-2027'
+            : post.body.length === 3
                 ? [
                     {
                         id: 'article-overview',

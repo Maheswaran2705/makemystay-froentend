@@ -32,6 +32,50 @@ export interface BlogPost {
 }
 
 export const BLOG_POSTS: BlogPost[] = [
+
+    {
+        slug: 'what-is-included-in-pg-rent-in-bangalore-2027',
+        title: 'What is included in PG Rent in Bangalore 2027?',
+        description:
+            'Discover what is included in PG rent in Bangalore, including food, Wi-Fi, housekeeping, laundry, electricity and other common PG facilities.',
+        publishedAt: '2026-12-10',
+        updatedAt: '2026-12-10',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 5,
+        category: 'Guides',
+        imageUrl: '/images/blog/tony-sebastian-Iipkhgacv84-unsplash.jpg',
+        imageAlt:
+            'Multi-storey residential apartment building in Bangalore with lit windows and balconies at dusk',
+        body: [
+            'Choosing a PG in Bangalore is not just about checking the monthly rent. It is also important to understand which facilities are included in the rent and which services require additional payment. Knowing these can help you compare PGs and avoid unexpected expenses.',
+            'Food and dining facilities:\nMany PG accommodations in Bangalore provide daily meals as part of their rent. Common meal options include breakfast, lunch and dinner, but the number of meals varies between PGs. Always check the food timings and menu before booking.\n\nWi-Fi and internet Access:\nWi-Fi is an important facility for students and working professionals. Most PGs offer internet access, but the speed and availability may differ. If you work from home or attend online classes, check the internet quality before choosing a PG.\n\nHousekeeping and Room Cleaning:\nSome PGs include regular room cleaning and common-area maintenance in their monthly rent. This helps residents maintain a clean living space without managing everything themselves. However, cleaning frequency and services may differ between properties.\n\nLaundry Facilities:\nLaundry services are available in some PG accommodations, while others provide washing machines for residents. Certain PGs charge extra for laundry, so confirm whether washing and drying facilities are included in the rent.\n\nSecurity and Common Facilities:\nMany PGs provide CCTV cameras, security arrangements, drinking water and common areas. Some properties also offer parking, lifts and power backup. These facilities depend on the property, so check what is actually available.',
+            'Before booking a PG, ask for a clear list of included facilities and additional charges. Compare the rent, food, Wi-Fi, laundry and electricity costs instead of choosing a PG based only on its monthly price. This will help you find accommodation that matches your budget and daily needs.',
+        ],
+        faqs: [
+            {
+                question: 'Does PG rent in Bangalore include food?',
+                answer: 'Many PGs include food in their monthly rent, but meal options and timings vary. Confirm the food facilities before booking.',
+            },
+            {
+                question: 'Is Wi-Fi included in PG rent?',
+                answer: 'Many PGs provide Wi-Fi without an additional charge. However, check the internet speed and whether there are any extra fees.',
+            },
+            {
+                question: 'Do PGs charge separately for electricity?',
+                answer: 'Some PGs include electricity in the rent, while others charge based on usage or have separate charges for certain appliances.',
+            },
+            {
+                question: 'What facilities should I check before booking a PG?',
+                answer: 'Check food, Wi-Fi, housekeeping, laundry, drinking water, security and electricity charges before finalising your accommodation.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'PG in Bangalore', path: '/pg/bangalore' },
+            { label: 'PG with Food in Bangalore', path: '/pg/pg-with-food' },
+            { label: 'PG with Wi-Fi in Bangalore', path: '/pg/pg-with-wifi' },
+        ],
+    },
     {
         slug: 'relocating-to-bangalore-budget-checklist-2027',
         title: 'Relocating to Bangalore: Initial Costs, PG Advance & Budget Guide (2027)',
@@ -43,7 +87,7 @@ export const BLOG_POSTS: BlogPost[] = [
         authorType: 'Organization',
         readTimeMin: 5,
         category: 'Checklist',
-        imageUrl: '/images/blog/pg-living.webp',
+        imageUrl: '/images/blog/julius-zetzsche-hEfn8wfzgso-unsplash.jpg',
         body: [
             'Moving to Bangalore for your job or studies requires more than just packing your bags. You need to arrange money for accommodation, travel, initial shopping and other setup expenses. Planning your budget before moving can help you settle into the city without financial stress.',
             'PG Advance and initial rent:\nFinding accommodation should be your priority when relocating to Bangalore. Many PGs require an advance payment along with the first month\'s rent, depending on their payment policy. Check the deposit amount, refund conditions and included facilities before making any payment.\n\nTravel and moving expenses:\nIf you are moving from another city, consider your train or bus ticket, luggage charges and local transportation. You may also need money for travelling between PGs while searching for suitable accommodation. Booking your travel in advance can help you avoid unnecessary expenses.\n\nEssential shopping:\nAfter reaching Bangalore, you may need necessities such as bedsheets, toiletries, buckets, hangers and personal essentials. Instead of purchasing everything immediately, make a list and buy only what you need. This helps you avoid overspending during your first few days.\n\nFood and first month expenses:\nYour first day may involve extra food expenses while you settle into your accommodation. Choosing a PG with food included can make things easier and reduce the need to pay for meals separately. Keep some extra money available until you receive your first salary.\n\nEmergency money:\nUnexpected expenses can happen during relocation, so avoid using all your savings for accommodation and shopping. Keep some money separately for medical needs, urgent travel or other emergencies. Having this backup can make the first month in Bangalore more comfortable.',
