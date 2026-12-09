@@ -262,26 +262,43 @@ function normalizeStaticPostToProgrammatic(post: BlogPost): ProgrammaticBlogPost
         answer: f.answer
     }));
 
-    const mainContent: BlogSection[] =
-        post.sections && post.sections.length > 0
-            ? post.sections
-            : [
-                  {
-                      id: 'article-overview',
-                      title: '1. Article Overview & Market Context',
-                      content: post.body.slice(0, 3),
-                  },
-                  {
-                      id: 'in-depth-guide-analysis',
-                      title: '2. In-Depth Guide & Analysis',
-                      content: post.body.slice(3, 6),
-                  },
-                  {
-                      id: 'practical-recommendations-checklist',
-                      title: '3. Practical Recommendations & Booking Checklist',
-                      content: post.body.slice(6),
-                  },
-              ];
+    const isFreshers2027 = post.slug === 'monthly-expenses-for-freshers-in-bangalore-2027';
+
+    const mainContent: BlogSection[] = isFreshers2027
+        ? [
+            {
+                id: 'article-overview',
+                title: '1. Article Overview & Market Context',
+                content: post.body.slice(0, 2)
+            },
+            {
+                id: 'in-depth-guide-analysis',
+                title: '2. In-Depth Guide & Analysis',
+                content: post.body.slice(2, 5)
+            },
+            {
+                id: 'practical-recommendations',
+                title: '3. Practical Recommendations',
+                content: post.body.slice(5)
+            }
+        ]
+        : [
+            {
+                id: 'article-overview',
+                title: '1. Article Overview & Market Context',
+                content: post.body.slice(0, 3)
+            },
+            {
+                id: 'in-depth-guide-analysis',
+                title: '2. In-Depth Guide & Analysis',
+                content: post.body.slice(3, 6)
+            },
+            {
+                id: 'practical-recommendations-checklist',
+                title: '3. Practical Recommendations & Booking Checklist',
+                content: post.body.slice(6)
+            }
+        ];
 
     const internalLinks = generateBlogInternalLinks(post.slug, hubSlug);
     const tableOfContents = generateBlogToc(mainContent);

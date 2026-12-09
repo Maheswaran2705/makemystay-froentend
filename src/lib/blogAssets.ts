@@ -9,6 +9,7 @@ const LOCAL = {
     ai: '/images/blog/ai.webp',
     hero: '/images/blog/hero.webp',
     heroSunset: '/images/blog/hero-sunset.webp',
+    freshers2027: '/images/blog/sid-wahi-X78TcwMU_7w-unsplash.jpg',
 } as const;
 
 /** Unique Unsplash covers (w=1200) — one per slug where local assets run out. */
@@ -57,11 +58,14 @@ export const BLOG_COVER_BY_SLUG: Record<string, string> = {
     'pg-near-whitefield-bangalore': LOCAL.techPark,
     'pg-deposits-notice-period-guide': LOCAL.agreement,
     'safety-guide-female-pg-bangalore': LOCAL.safety,
+
+
     'ai-vs-brokers-real-estate-future': LOCAL.ai,
     'emerging-rental-hotspots-bangalore-2027': LOCAL.heroSunset,
     'best-areas-to-live-bangalore-working-professionals-2026': LOCAL.hero,
     'can-you-survive-in-bangalore-with-15000-salary': '/images/blog/bangalore-traffic-15000-salary.jpg',
     'how-much-salary-do-you-need-to-live-in-bangalore-2027': '/images/blog/bangalore-salary-2027.jpg',
+    'monthly-expenses-for-freshers-in-bangalore-2027': LOCAL.freshers2027,
     ...UNSPLASH,
 };
 
