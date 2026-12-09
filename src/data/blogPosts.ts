@@ -38,8 +38,8 @@ export const BLOG_POSTS: BlogPost[] = [
         title: 'What is included in PG Rent in Bangalore 2027?',
         description:
             'Discover what is included in PG rent in Bangalore, including food, Wi-Fi, housekeeping, laundry, electricity and other common PG facilities.',
-        publishedAt: '2026-12-10',
-        updatedAt: '2026-12-10',
+        publishedAt: '2026-12-9',
+        updatedAt: '2026-12-9',
         authorName: 'MakeMyStay Team',
         authorType: 'Organization',
         readTimeMin: 5,
