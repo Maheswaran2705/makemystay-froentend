@@ -262,43 +262,75 @@ function normalizeStaticPostToProgrammatic(post: BlogPost): ProgrammaticBlogPost
         answer: f.answer
     }));
 
-    const isFreshers2027 = post.slug === 'monthly-expenses-for-freshers-in-bangalore-2027';
+    const mainContent: BlogSection[] =
+        post.slug === 'emergency-money-relocation-checklist-bangalore-2027'
+            ? [
+                {
+                    id: 'emergency-money',
+                    title: '1. Emergency Money',
+                    content: post.body.slice(0, 1),
+                },
+                {
+                    id: 'practical-recommendations',
+                    title: '2. Practical Recommendations',
+                    content: post.body.slice(1, 2),
+                },
+            ]
+            : post.slug === 'relocating-to-bangalore-budget-checklist-2027'
+                ? [
+                    {
+                        id: 'article-overview',
+                        title: '1. Article Overview & Market Context',
+                        content: post.body.slice(0, 1),
+                    },
+                    {
+                        id: 'in-depth-guide-analysis',
+                        title: '2. In-Depth Guide & Analysis',
+                        content: post.body.slice(1, 2),
+                    },
+                    {
+                        id: 'practical-recommendations',
+                        title: '3. Practical Recommendations',
+                        content: post.body.slice(2, 3),
+                    },
+                ]
+                : post.slug === 'monthly-expenses-for-freshers-in-bangalore-2027'
+                    ? [
+                        {
+                            id: 'article-overview',
+                            title: '1. Article Overview & Market Context',
+                            content: post.body.slice(0, 2),
+                        },
+                        {
+                            id: 'in-depth-guide-analysis',
+                            title: '2. In-Depth Guide & Analysis',
+                            content: post.body.slice(2, 5),
+                        },
+                        {
+                            id: 'practical-recommendations',
+                            title: '3. Practical Recommendations',
+                            content: post.body.slice(5),
+                        },
+                    ]
+                    : [
+                        {
+                            id: 'article-overview',
+                            title: '1. Article Overview & Market Context',
+                            content: post.body.slice(0, 3),
+                        },
+                        {
+                            id: 'in-depth-guide-analysis',
+                            title: '2. In-Depth Guide & Analysis',
+                            content: post.body.slice(3, 6),
+                        },
+                        {
+                            id: 'practical-recommendations-checklist',
+                            title: '3. Practical Recommendations & Booking Checklist',
+                            content: post.body.slice(6),
+                        },
+                    ];
 
-    const mainContent: BlogSection[] = isFreshers2027
-        ? [
-            {
-                id: 'article-overview',
-                title: '1. Article Overview & Market Context',
-                content: post.body.slice(0, 2)
-            },
-            {
-                id: 'in-depth-guide-analysis',
-                title: '2. In-Depth Guide & Analysis',
-                content: post.body.slice(2, 5)
-            },
-            {
-                id: 'practical-recommendations',
-                title: '3. Practical Recommendations',
-                content: post.body.slice(5)
-            }
-        ]
-        : [
-            {
-                id: 'article-overview',
-                title: '1. Article Overview & Market Context',
-                content: post.body.slice(0, 3)
-            },
-            {
-                id: 'in-depth-guide-analysis',
-                title: '2. In-Depth Guide & Analysis',
-                content: post.body.slice(3, 6)
-            },
-            {
-                id: 'practical-recommendations-checklist',
-                title: '3. Practical Recommendations & Booking Checklist',
-                content: post.body.slice(6)
-            }
-        ];
+
 
     const internalLinks = generateBlogInternalLinks(post.slug, hubSlug);
     const tableOfContents = generateBlogToc(mainContent);
@@ -333,9 +365,7 @@ function normalizeStaticPostToProgrammatic(post: BlogPost): ProgrammaticBlogPost
         // Used for meta description; the view hides it when it equals the sub-heading.
         quickSummary: post.description,
         // Skip intro paragraphs that just repeat the description (already shown under the title).
-        introduction: post.body
-            .slice(0, 2)
-            .filter((para) => !isNearDuplicate(para, post.description)),
+        introduction: [post.description],
         mainContent,
         rentalInsights,
         nearbyTechParks,
