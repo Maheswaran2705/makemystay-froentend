@@ -128,7 +128,7 @@ export const BLOG_POSTS: BlogPost[] = [
         authorType: 'Organization',
         readTimeMin: 4,
         category: 'Guides',
-        imageUrl: '/images/blog/freshers-expenses-2027.jpg',
+        imageUrl: '/images/blog/sid-wahi-X78TcwMU_7w-unsplash.jpg',
         body: [
             'Explore the monthly costs freshers may face in Bangalore, including PG rent, food, transportation, and personal expenses. Plan your budget carefully.',
             'Bangalore draws many freshers with its IT companies and job opportunities. However, managing monthly costs can be difficult when beginning a career. Let’s look at how much a fresher needs to live in Bangalore.',

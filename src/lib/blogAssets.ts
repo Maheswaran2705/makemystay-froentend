@@ -9,7 +9,7 @@ const LOCAL = {
     ai: '/images/blog/ai.webp',
     hero: '/images/blog/hero.webp',
     heroSunset: '/images/blog/hero-sunset.webp',
-    freshers2027: '/images/blog/freshers-expenses-2027.jpg',
+    freshers2027: '/images/blog/sid-wahi-X78TcwMU_7w-unsplash.jpg',
     bangaloreSkylineGreen: '/images/blog/julius-zetzsche-hEfn8wfzgso-unsplash.jpg',
     pgIncluded2027: '/images/blog/tony-sebastian-Iipkhgacv84-unsplash.jpg',
 } as const;
