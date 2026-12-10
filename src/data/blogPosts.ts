@@ -34,6 +34,134 @@ export interface BlogPost {
 export const BLOG_POSTS: BlogPost[] = [
 
     {
+        slug: 'first-30-days-in-bangalore-guide-for-new-employees',
+        title: 'First 30 days in Bangalore: A Guide for New Employees',
+        description:
+            'Moving to Bangalore for your first job? Explore accommodation, transportation, daily expenses and useful tips to settle comfortably during your first 30 days.',
+        publishedAt: '2026-12-10',
+        updatedAt: '2026-12-10',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 5,
+        category: 'Guides',
+        imageUrl: '/images/blog/mahadev-ittina-sEDewKyq6YM-unsplash.jpg',
+        imageAlt:
+            'Panoramic view of Bangalore skyline showing UB City tower, green tree canopy, and residential neighborhoods under cloudy skies',
+        body: [
+            'Moving to Bangalore for a new job can be an exciting experience, especially if it is your first time living away from home. However, finding accommodation, managing expenses and adjusting to a new city can take time. Planning your first 30 days can make the transition easier.',
+            'Week 1: Find Accommodation\nYour priority should be finding a comfortable place to stay near your workplace. Compare PGs and rental options based on rent, facilities, safety and travel distance before booking.\n\nWeek 2: Understand Transportation\nExplore nearby bus stops, Namma Metro stations and other transport options. Understanding your daily commute can help you save time and manage travel expenses.\n\nWeek 3: Manage your daily expenses\nPlan your monthly budget for rent, food, transportation and personal needs. Avoid unnecessary shopping and frequent food orders while adjusting to your new salary and lifestyle.\n\nWeek 4: Explore and settle in\nOnce your daily routine becomes comfortable, explore nearby supermarkets, hospitals, restaurants and essential services. Getting familiar with the neighbourhood can make Bangalore feel more like home.',
+            'During your first month, focus on finding suitable accommodation, understanding your commute and managing your salary wisely. Keep emergency savings, connect with colleagues and explore nearby facilities. Give yourself time to adjust to the new environment.',
+        ],
+        faqs: [
+            {
+                question: 'How much money should I bring when moving to Bangalore for a job?',
+                answer: 'Keep enough money for your initial accommodation payment, food, transportation and other essentials. Around ₹20,000-₹30,000 can be a starting estimate for someone choosing a shared PG, depending on the deposit and travel costs.',
+            },
+            {
+                question: 'Where should new employees stay in Bangalore?',
+                answer: 'Choose accommodation near your workplace to reduce daily travel time and expenses. Compare PGs and rental options before making a decision.',
+            },
+            {
+                question: 'How can I manage expenses during my first month in Bangalore?',
+                answer: 'Plan your monthly budget, use public transportation and avoid unnecessary shopping. Prioritise rent, food and other essential expenses.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'PG in Bangalore', path: '/pg/bangalore' },
+            { label: 'PG in Whitefield', path: '/pg/whitefield' },
+            { label: 'PG in HSR Layout', path: '/pg/hsr-layout' },
+        ],
+    },
+
+    {
+        slug: 'what-to-check-before-paying-a-rental-deposit-2027',
+        title: 'What to check before paying a Rental Deposit? Complete Checklist(2027)',
+        description:
+            'Use this rental deposit checklist before paying a house deposit. Learn what to verify about the rental agreement, owner details, refund policy and property condition.',
+        publishedAt: '2026-12-10',
+        updatedAt: '2026-12-10',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 5,
+        category: 'Checklist',
+        imageUrl: '/images/blog/kelly-sikkema-tQQ4BwN_UFs-unsplash.jpg',
+        imageAlt:
+            'Printed rental agreement paperwork, notebook, and pen laid out on a wooden desk for document verification',
+        body: [
+            'Finding a rental home in Bangalore is exciting, but paying a deposit without checking the details can lead to problems later. Before transferring money, make sure you properly verify the property, owner, and rental conditions. A few simple checks can help protect your money.',
+            'Verify the owner details:\nConfirm that the person renting out the property is the actual owner or an authorised representative. Ask for suitable ownership or authorisation documents before making any payment.\n\nCheck the rental agreement:\nRead the rental agreement carefully and understand the rent, deposit, lock-in period and notice period. Make sure all agreed conditions are clearly mentioned in writing.\n\nUnderstand the deposit refund policy:\nAsk how much of the deposit is refundable and what deductions may apply. Check the refund timeline and ensure these details are included in the agreement.\n\nInspect the property:\nVisit the property and check the conditions of doors, windows, plumbing, electrical fittings and appliances. Take photos or videos of any existing damage before moving in.\n\nGet payment proof:\nAlways pay the deposit through a traceable payment method and collect a receipt. Avoid transferring money without proper verification or written confirmation.',
+            'Before paying a rental deposit, verify the owner, inspect the property and read the agreement carefully. Confirm the refund conditions and keep payment receipts and property photos safe. Never rush into paying just because the property is in high demand.',
+        ],
+        faqs: [
+            {
+                question: 'How much rental deposit should I pay in Bangalore?',
+                answer: 'The amount depends on the property, landlord and agreed rental terms. Confirm the deposit before signing the agreement.',
+            },
+            {
+                question: 'Is a rental deposit refundable?',
+                answer: 'Generally, the refundable portion should be returned after applicable deductions under the rental agreement. Check the refund conditions before paying.',
+            },
+            {
+                question: 'Should I pay a rental deposit before signing an agreement?',
+                answer: 'It is safer to verify the property and owner and document the agreed terms before making payment.',
+            },
+            {
+                question: 'What proof should I collect after paying a rental deposit?',
+                answer: 'Collect a payment receipt or transfer confirmation and keep a copy of the signed rental agreement.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'Flats for Rent in Bangalore', path: '/rent/bangalore' },
+            { label: 'Flats for Rent in Whitefield', path: '/rent/whitefield' },
+            { label: 'Flats for Rent in HSR Layout', path: '/rent/hsr-layout' },
+        ],
+    },
+
+    {
+        slug: 'furnished-vs-unfurnished-in-bangalore',
+        title: 'Furnished vs. unfurnished in Bangalore: Which is better?',
+        description:
+            'Compare furnished and unfurnished flats in Bangalore based on rent, furniture, facilities, maintenance, and moving costs to choose the right home.',
+        publishedAt: '2026-12-10',
+        updatedAt: '2026-12-10',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 5,
+        category: 'Guides',
+        imageUrl: '/images/blog/ratul-ghosh-J55Otnola1c-unsplash.jpg',
+        imageAlt:
+            'Modern high-rise residential apartment complex with clubhouse, landscaped courtyard, and balconies in Bangalore',
+        body: [
+            'Finding a flat in Bangalore involves more than checking the rent and location. One important decision is whether to choose a furnished or unfurnished flat. Both options have different costs and benefits depending on your budget, lifestyle, and length of stay.',
+            'What is a furnished flat?\nA furnished flat comes equipped with essential furniture and household appliances such as beds, wardrobes, sofas, a dining table, and kitchen appliances, allowing tenants to move in right away without buying major items.\n\nWhat is an unfurnished flat?\nAn unfurnished flat generally does not include major furniture or appliances. Tenants can choose and arrange their own furnishings according to their preferences and budget.\n\nRent and initial expenses:\nFurnished flats typically have higher monthly rent, while unfurnished flats may cost less to rent. However, tenants renting unfurnished flats need to spend extra on furniture and household essentials.\n\nConvenience and Flexibility:\nFurnished flats are easier to move into because most basic items are already available. Unfurnished flats give you more freedom to arrange and decorate your home.\n\nWhich is better:\nFurnished flats are suitable for people relocating to Bangalore or planning a short-term stay. Unfurnished flats may be a better choice for families or people planning to stay longer.',
+            'Before renting a flat, compare the monthly rent, deposit and furniture costs. If you are staying for a short period, a furnished flat may be more convenient, while an unfurnished flat can offer flexibility for a longer stay. Always inspect the property and check the rental agreement before paying the deposit.',
+        ],
+        faqs: [
+            {
+                question: 'Are furnished flats more expensive in Bangalore?',
+                answer: 'Generally, yes. Furnished flats may have higher rent because they include furniture and household appliances.',
+            },
+            {
+                question: 'What is included in a furnished flat?',
+                answer: 'A furnished flat may include beds, wardrobes, sofas, dining tables, refrigerators and other appliances. The exact items depend on the property.',
+            },
+            {
+                question: 'Is an unfurnished flat cheaper to rent?',
+                answer: 'Unfurnished flats generally have lower monthly rent, but tenants need to arrange and purchase their own furniture.',
+            },
+            {
+                question: 'Which is better for newcomers moving to Bangalore?',
+                answer: 'Furnished flats are often more convenient for newcomers because they require fewer initial purchases. However, the best option depends on your budget and expected stay duration.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'Flats for Rent in Bangalore', path: '/rent/bangalore' },
+            { label: 'Flats for Rent in Whitefield', path: '/rent/whitefield' },
+            { label: 'Flats for Rent in HSR Layout', path: '/rent/hsr-layout' },
+        ],
+    },
+
+    {
         slug: 'single-sharing-vs-double-sharing-pg-in-bangalore',
         title: 'Single Sharing Vs Double Sharing PG in Bangalore: Which Is Better?',
         description:
