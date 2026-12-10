@@ -13,6 +13,9 @@ const LOCAL = {
     bangaloreSkylineGreen: '/images/blog/julius-zetzsche-hEfn8wfzgso-unsplash.jpg',
     pgIncluded2027: '/images/blog/tony-sebastian-Iipkhgacv84-unsplash.jpg',
     singleVsDoublePg: '/images/blog/sheela-sahani-h3wpq7IeMro-unsplash.jpg',
+    furnishedVsUnfurnished: '/images/blog/ratul-ghosh-J55Otnola1c-unsplash.jpg',
+    rentalDepositChecklist2027: '/images/blog/kelly-sikkema-tQQ4BwN_UFs-unsplash.jpg',
+    first30DaysBangalore: '/images/blog/mahadev-ittina-sEDewKyq6YM-unsplash.jpg',
 } as const;
 
 /** Unique Unsplash covers (w=1200) — one per slug where local assets run out. */
@@ -72,6 +75,10 @@ export const BLOG_COVER_BY_SLUG: Record<string, string> = {
     'what-is-included-in-pg-rent-in-bangalore-2027': LOCAL.pgIncluded2027,
     'relocating-to-bangalore-budget-checklist-2027': LOCAL.bangaloreSkylineGreen,
     'single-sharing-vs-double-sharing-pg-in-bangalore': LOCAL.singleVsDoublePg,
+    'furnished-vs-unfurnished-in-bangalore': LOCAL.furnishedVsUnfurnished,
+    'what-to-check-before-paying-a-rental-deposit-2027': LOCAL.rentalDepositChecklist2027,
+    'first-30-days-in-bangalore-guide-for-new-employees': LOCAL.first30DaysBangalore,
+
 
     ...UNSPLASH,
 };
