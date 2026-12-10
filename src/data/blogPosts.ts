@@ -34,12 +34,52 @@ export interface BlogPost {
 export const BLOG_POSTS: BlogPost[] = [
 
     {
+        slug: 'single-sharing-vs-double-sharing-pg-in-bangalore',
+        title: 'Single Sharing Vs Double Sharing PG in Bangalore: Which Is Better?',
+        description:
+            'Compare single vs double sharing PG in Bangalore based on rent, privacy, comfort, facilities and budget to choose the right accommodation.',
+        publishedAt: '2026-12-09',
+        updatedAt: '2026-12-09',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 5,
+        category: 'Guides',
+        imageUrl: '/images/blog/sheela-sahani-h3wpq7IeMro-unsplash.jpg',
+        imageAlt:
+            'Modern furnished bedroom with double bed, built-in wardrobes, pendant lighting, and window seating in Bangalore',
+        body: [
+            'Choosing between single and double sharing PG accommodation can be confusing for students and working professionals in Bangalore. Both options offer different levels of privacy, comfort and affordability. Understanding their differences can help you choose accommodation that suits your lifestyle and budget.',
+            'What is a single-sharing PG?\nA single-sharing PG provides a private room for one person. It offers more privacy, personal space and flexibility, making it suitable for people who prefer a quiet environment. However, the rent is usually higher compared to shared rooms.\n\nWhat Is a Double-Sharing PG?\nA double-sharing PG allows two people to stay in the same room, usually with separate beds and storage spaces. It is generally more affordable because the room rent is shared between two residents. It can also be a good option for people who enjoy living with a roommate.\n\nRent Comparison:\nRent is one of the main differences between single and double-sharing PGs. Single-sharing rooms generally cost more because you get the entire room for yourself, while double-sharing rooms are more budget-friendly. The actual price depends on the locality, facilities and property.\n\nPrivacy and comfort:\nSingle-sharing PGs offer more privacy and personal space, which can help working professionals and students who need a quiet environment. In double-sharing rooms, you need to adjust to another person’s schedule and habits. However, sharing a room can make daily life more social and enjoyable.',
+            'Before choosing a PG, compare the rent, room size and facilities offered. If saving money is your priority, double-sharing may be a better choice, while single-sharing is suitable if you prefer privacy and personal space. Visit the property and check the room before making your final decision.',
+        ],
+        faqs: [
+            {
+                question: 'Is single sharing better than double sharing?',
+                answer: 'Single-sharing is better for privacy and personal space, while double-sharing is more affordable. Your choice depends on your budget and lifestyle.',
+            },
+            {
+                question: 'Are double-sharing PGs cheaper than single-sharing PGs?',
+                answer: 'Yes, double-sharing PGs are generally cheaper because two residents share the room rent. Prices vary depending on the location and facility.',
+            },
+            {
+                question: 'Which PG is better for working professionals?',
+                answer: 'Single-sharing is suitable for professionals who need privacy and a quiet environment. Double-sharing can be a good option for those who want to reduce accommodation expenses.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'PG in Bangalore', path: '/pg/bangalore' },
+            { label: 'PG in Whitefield', path: '/pg/whitefield' },
+            { label: 'PG in HSR Layout', path: '/pg/hsr-layout' },
+        ],
+    },
+
+    {
         slug: 'what-is-included-in-pg-rent-in-bangalore-2027',
         title: 'What is included in PG Rent in Bangalore 2027?',
         description:
             'Discover what is included in PG rent in Bangalore, including food, Wi-Fi, housekeeping, laundry, electricity and other common PG facilities.',
-        publishedAt: '2026-12-10',
-        updatedAt: '2026-12-10',
+        publishedAt: '2026-12-9',
+        updatedAt: '2026-12-9',
         authorName: 'MakeMyStay Team',
         authorType: 'Organization',
         readTimeMin: 5,
