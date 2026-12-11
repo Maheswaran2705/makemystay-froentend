@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { COLIVING_AREA_SLUGS, colivingPath } from '@/lib/coliving';
 import { SITE_URL } from '@/lib/siteConfig';
 import { LEGACY_PG_SLUG_REDIRECTS, PG_LOCATIONS } from '@/data/pgLocations';
 import { BLOG_POSTS } from '@/data/blogPosts';
@@ -172,6 +173,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     add('/pg-vs-flat-bangalore', 'monthly', 0.75);
     add('/pg-for-boys', 'daily', 0.85);
     add('/pg-for-girls', 'daily', 0.85);
+    add(colivingPath('bangalore'), 'weekly', 0.85);
     add('/pg-with-wifi', 'weekly', 0.8);
     add('/pg-with-food', 'weekly', 0.8);
     add('/pg-with-ac', 'weekly', 0.8);
@@ -207,6 +209,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             add(`/pg-for-boys-in-${loc.slug}`, 'weekly', 0.8);
             add(`/pg-for-girls-in-${loc.slug}`, 'weekly', 0.8);
         }
+        if (inv.pg && COLIVING_AREA_SLUGS.has(loc.slug)) add(colivingPath(loc.slug), 'weekly', 0.8);
     }
 
     // 4. BHK locality pages (/1bhk/[slug], /2bhk/[slug], /3bhk/[slug])

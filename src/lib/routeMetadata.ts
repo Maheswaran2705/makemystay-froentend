@@ -52,6 +52,9 @@ import {
     fetchPgLocalityStats,
 } from '@/lib/server/localityInventory';
 import { loadGenderLocalityFacts } from '@/lib/server/pgMarketFacts';
+import { loadColivingLocality } from '@/lib/server/colivingFacts';
+import { COLIVING_MIN_LISTINGS, colivingSeo } from '@/lib/coliving';
+import { apiAreaName } from '@/lib/locationAliases';
 import { SITE_URL } from '@/lib/siteConfig';
 import { OFFICES } from '@/data/offices';
 
@@ -247,6 +250,21 @@ export async function resolvePgGenderLocalityMetadata(
     return { ...meta, robots: { index: false, follow: true } };
 }
 
+export async function resolveColivingMetadata(rawSlug: string): Promise<Metadata> {
+    const param = hubSlugToPgSlug((rawSlug || '').toLowerCase());
+    const slug = resolveLegacyPgSlug(param) ?? param;
+    const isCity = slug === 'bangalore';
+    const loc = isCity ? null : getPgLocationBySlug(slug);
+    if (!isCity && !loc) notFound();
+    const name = isCity ? 'Bangalore' : loc!.name;
+    const data = await loadColivingLocality(isCity ? 'Bangalore' : apiAreaName(name));
+    const meta = pageSeoToMetadata(colivingSeo(name, slug, data));
+    // Fewer than COLIVING_MIN_LISTINGS live listings: thin page, keep it out of the index.
+    // data === null means the API is down, so never noindex in that case.
+    if (data && data.count < COLIVING_MIN_LISTINGS) return { ...meta, robots: { index: false, follow: true } };
+    return meta;
+}
+
 export function resolveBlogSlugMetadata(slug: string): Metadata {
     const profile = generateProgrammaticBlogPost(slug);
     if (profile) {
@@ -354,6 +372,9 @@ export async function resolveCatchAllPathMetadata(pathKey: string): Promise<Meta
 
     const near = getPgNearLandmarkByPath(path);
     if (near) return resolveLandmarkPathMetadata(path);
+
+    const coliving = seg.match(/^coliving-in-(.+)$/);
+    if (coliving) return resolveColivingMetadata(coliving[1]);
 
     const boys = seg.match(/^pg-for-boys-in-(.+)$/);
     if (boys) return resolvePgGenderLocalityMetadata(boys[1], 'boys');

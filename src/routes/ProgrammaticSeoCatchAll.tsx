@@ -3,6 +3,7 @@ import PGLocationPage from '@/views/PGLocationPage';
 
 import PgNearLandmarkPage from '@/views/PgNearLandmarkPage';
 import RentLocationPage from '@/views/RentLocationPage';
+import ColivingLocationPage from '@/views/ColivingLocationPage';
 import { PG_NEAR_LANDMARKS } from '@/data/pgNearLandmarks';
 import { getPgLocationBySlug, resolveLegacyPgSlug } from '@/data/pgLocations';
 import { getLocalitySeoProfile } from '@/lib/locality';
@@ -40,6 +41,13 @@ export default function ProgrammaticSeoCatchAll({ pathKey }: { pathKey: string }
     const near = PG_NEAR_LANDMARKS.find((e) => e.path === path);
     if (near) {
         return <PgNearLandmarkPage />;
+    }
+
+    const coliving = path.match(/^coliving-in-(.+)$/);
+    if (coliving) {
+        const slug = hubSlugToPgSlug(coliving[1]);
+        if (slug !== 'bangalore' && !isKnownLocality(slug)) notFound();
+        return <ColivingLocationPage slug={resolveLegacyPgSlug(slug) ?? slug} />;
     }
 
     const boys = path.match(/^pg-for-boys-in-(.+)$/);

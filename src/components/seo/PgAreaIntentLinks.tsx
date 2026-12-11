@@ -1,4 +1,5 @@
 import { Link } from '@/lib/navigation';
+import { COLIVING_AREA_SLUGS, colivingPath } from '@/lib/coliving';
 
 interface PgAreaIntentLinksProps {
     /** Canonical locality slug, e.g. "hsr-layout" */
@@ -26,6 +27,11 @@ export function PgAreaIntentLinks({ slug, name }: PgAreaIntentLinksProps) {
             <Link to={`/pg-for-boys-in-${slug}`} className={chipClass}>
                 Boys / gents PG in {name}
             </Link>
+            {COLIVING_AREA_SLUGS.has(slug) && (
+                <Link to={colivingPath(slug)} className={chipClass}>
+                    Coliving in {name}
+                </Link>
+            )}
         </nav>
     );
 }

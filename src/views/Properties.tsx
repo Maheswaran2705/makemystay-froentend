@@ -49,6 +49,7 @@ import {
 } from '@/lib/listingPageUtils';
 import { getWhatsappDigits } from '@/lib/whatsapp';
 import type { Property } from '@/types/api';
+import { isColivingProperty } from '@/lib/coliving';
 import { SITE_NAME, SITE_URL } from '@/lib/siteConfig';
 
 interface PropertiesProps {
@@ -74,6 +75,8 @@ interface PropertiesProps {
     onDisplayedListingsForSeo?: (list: Property[]) => void;
     /** When set (e.g. `/pg-for-boys-in-*` hubs), filter PG listings without relying on `?gender=`. */
     forcedGenderFilter?: 'male' | 'female';
+    /** When set (e.g. `/coliving-in-*` pages), show only coliving-branded PG listings. */
+    forcedColivingOnly?: boolean;
     /** Preserved for caller compatibility; map only displays when coordinates exist in API data. */
     showMapPanel?: boolean;
     /** SSR-seeded properties to render listing cards in initial HTML. */
@@ -127,6 +130,7 @@ function PropertiesInner({
     onEmptyResultsChange,
     onDisplayedListingsForSeo,
     forcedGenderFilter,
+    forcedColivingOnly = false,
     showMapPanel: initialMapProp = false,
     initialProperties,
     initialTotalCount,
@@ -515,6 +519,10 @@ function PropertiesInner({
                 list = list.filter((p) => propertyMatchesPgGenderFilter(p, genderFilter));
             }
 
+            if (forcedColivingOnly) {
+                list = list.filter((p) => isColivingProperty(p));
+            }
+
             if (category === 'pg' && sharingFilter) {
                 const target = sharingFilter.toLowerCase();
                 list = list.filter(
@@ -580,6 +588,7 @@ function PropertiesInner({
         acOn,
         category,
         genderFilter,
+        forcedColivingOnly,
         sharingFilter,
         furnishingFilter,
         plotSizeFilter,
@@ -808,7 +817,7 @@ function PropertiesInner({
     }, [locationFilter, metroSlug]);
 
     const hasClientFilters = Boolean(
-        wifiOn || foodOn || acOn || genderFilter || sharingFilter || furnishingFilter || plotSizeFilter || (typeFilter && typeFilter !== 'all'),
+        wifiOn || foodOn || acOn || genderFilter || forcedColivingOnly || sharingFilter || furnishingFilter || plotSizeFilter || (typeFilter && typeFilter !== 'all'),
     );
     const displayResultCount = isCuratedPgMode
         ? propertyListFiltered.length
