@@ -105,7 +105,11 @@ export function generateLocalityQuickAnswer(locality: HydratedLocality, stats?: 
             stats.single && `single rooms ${inrRange(stats.single)}`,
         ].filter(Boolean).join(', ');
         const tierText = tiers ? ` Current rents on MakeMyStay: ${tiers} per month.` : '';
-        return `${locality.name} is one of Bangalore's most sought-after areas for PGs and coliving, located ${hubText}. MakeMyStay currently lists ${stats.count} verified ${stats.count === 1 ? 'PG' : 'PGs'} in ${locality.name}, starting from ${inr(stats.minPrice)} per month.${tierText} ${metroText} Every listing is verified by our team, with zero brokerage on supported listings.`;
+        // Lead with one quotable figure: answer engines cite a single median far more often than a range.
+        const medianText = stats.medianPrice != null && stats.pricedCount >= 3
+            ? `The typical (median) starting rent for a PG in ${locality.name} is ${inr(stats.medianPrice)} a month, across ${stats.pricedCount} verified MakeMyStay listings. `
+            : '';
+        return `${medianText}${locality.name} is one of Bangalore's most sought-after areas for PGs and coliving, located ${hubText}. MakeMyStay currently lists ${stats.count} verified ${stats.count === 1 ? 'PG' : 'PGs'} in ${locality.name}, starting from ${inr(stats.minPrice)} per month.${tierText} ${metroText} Every listing is verified by our team, with zero brokerage on supported listings.`;
     }
     return `${locality.name} is one of Bangalore's most sought-after residential and IT hubs for paying guest accommodations and coliving spaces. Located ${hubText}, shared PG rooms in ${locality.name} typically cost between ₹8,000 and ₹14,000 per month including food, high-speed Wi-Fi, and daily housekeeping, while single private rooms range from ₹15,000 to ₹22,000. ${metroText} Residents benefit from 24/7 security, power backup, and walking-distance commutes to leading corporate offices.`;
 }
