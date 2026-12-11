@@ -1,5 +1,6 @@
 'use server';
 
+import { PgAreaIntentLinks } from '@/components/seo/PgAreaIntentLinks';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { BreadcrumbNav } from '@/components/seo/BreadcrumbNav';
@@ -235,6 +236,11 @@ export default async function AuthorityLocalityPage({
                             Verified stays near RMZ Ecospace, RMZ Ecoworld &amp; Outer Ring Road — filter by budget, sharing type, and food plan.
                         </span>
                     </div>
+                    {!overrideGender && (
+                        <div className="mb-4">
+                            <PgAreaIntentLinks slug={profile.slug} name={profile.name} />
+                        </div>
+                    )}
                     <Properties
                         hideChrome
                         initialCategory="pg"

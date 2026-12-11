@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { PgLocationDeepContent } from '@/components/seo/PgLocationDeepContent';
 import { buildGenderLocalityFaqs, PgGenderLocalityContent } from '@/components/seo/PgGenderLocalityContent';
 import { QuickAnswer } from '@/components/seo/QuickAnswer';
+import { PgAreaIntentLinks } from '@/components/seo/PgAreaIntentLinks';
 import { LOCALITY_CONTENT } from '@/data/localityContent';
 import { getPgLocationBySlug, resolveLegacyPgSlug } from '@/data/pgLocations';
 import { buildLocalityAeoGraph, buildLocalityFaqs, resolveLocalityProfile } from '@/lib/pgLocalityContent';
@@ -177,9 +178,12 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
                   </QuickAnswer>
                 ) : undefined
               ) : (
-                <QuickAnswer locationName={localitySeoProfile.locality.name} updatedOn={pricesUpdatedOn}>
-                  {localitySeoProfile.quickAnswer}
-                </QuickAnswer>
+                <>
+                  <QuickAnswer locationName={localitySeoProfile.locality.name} updatedOn={pricesUpdatedOn}>
+                    {localitySeoProfile.quickAnswer}
+                  </QuickAnswer>
+                  <PgAreaIntentLinks slug={localitySeoProfile.slug} name={localitySeoProfile.locality.name} />
+                </>
               )
             }
             hero={{
@@ -330,7 +334,14 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
           initialProperties={initialProperties}
           initialTotalCount={total}
           initialPropertyCounts={propertyCounts}
-          intro={normalizedGender ? undefined : <QuickAnswer locationName={name}>{profile.quickAnswer}</QuickAnswer>}
+          intro={
+            normalizedGender ? undefined : (
+              <>
+                <QuickAnswer locationName={name}>{profile.quickAnswer}</QuickAnswer>
+                <PgAreaIntentLinks slug={locationSlug} name={name} />
+              </>
+            )
+          }
           hero={{
             breadcrumbs: [
               { name: 'Home', path: '/' },

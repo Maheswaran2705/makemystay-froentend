@@ -216,6 +216,21 @@ function normalizeLocationForSeo(location: string | undefined): string {
     return /bangalore/i.test(raw) ? raw : `${raw}, Bangalore`;
 }
 
+/**
+ * Monthly rent for titles, e.g. "₹16,000". Returns null for sale/plot listings, "on request"
+ * prices, or values that can't be a monthly rent, so titles never show a sale price as rent.
+ */
+function monthlyRentLabel(property: Property): string | null {
+    const category = String(property.category || '').toLowerCase();
+    if (category === 'buy' || category === 'plot' || category === 'sale') return null;
+    const raw = String(property.price ?? '').trim();
+    if (!raw || /request|negotiable/i.test(raw)) return null;
+    const digits = raw.replace(/[^\d]/g, '');
+    const value = digits ? Number(digits) : NaN;
+    if (!Number.isFinite(value) || value < 1000 || value > 500000) return null;
+    return `₹${value.toLocaleString('en-IN')}`;
+}
+
 function buildPropertyMetaTitle(property: Property): string {
     const location = property.location ? property.location.split(',')[0].trim() : 'Bangalore';
     const typeLower = (property.type || '').toLowerCase();
@@ -228,8 +243,17 @@ function buildPropertyMetaTitle(property: Property): string {
     // instead of cutting words in half (e.g. "… | Furnish").
     const fit = (candidates: string[]) => candidates.find((c) => c.length <= 60) ?? candidates[candidates.length - 1];
 
+    const rent = monthlyRentLabel(property);
+
     if (isPG) {
         return fit([
+            ...(rent
+                ? [
+                      `${name} - PG in ${location} from ${rent}/mo`,
+                      `${name}, ${location} - from ${rent}/mo`,
+                      `${name} - PG from ${rent}/mo`,
+                  ]
+                : []),
             `${name} - PG in ${location} | MakeMyStay`,
             `${name} - PG in ${location}`,
             `${name} | PG in ${location}`,
@@ -240,7 +264,22 @@ function buildPropertyMetaTitle(property: Property): string {
     const rentPrefix = bhk.toLowerCase().includes('bhk') || bhk.toLowerCase().includes('rk')
         ? bhk
         : 'Flat';
+    const category = String(property.category || '').toLowerCase();
+    if (category === 'buy' || category === 'plot') {
+        return fit([
+            `${name} - ${rentPrefix} for Sale in ${location} | MakeMyStay`,
+            `${name} - ${rentPrefix} for Sale in ${location}`,
+            `${name} - for Sale in ${location}`,
+            name,
+        ]);
+    }
     return fit([
+        ...(rent
+            ? [
+                  `${name} - ${rentPrefix} in ${location}, ${rent}/mo`,
+                  `${name}, ${location} - ${rent}/mo`,
+              ]
+            : []),
         `${name} - ${rentPrefix} for Rent in ${location} | MakeMyStay`,
         `${name} - ${rentPrefix} for Rent in ${location}`,
         `${name} - ${rentPrefix} in ${location}`,
@@ -255,6 +294,11 @@ function buildPropertyMetaDescription(property: Property): string {
     const price = (property.price || '').trim();
     const hasPrice = Boolean(price) && !/request|negotiable/i.test(price);
 
+    const category = String(property.category || '').toLowerCase();
+    if (category === 'buy' || category === 'plot') {
+        const saleText = hasPrice ? ` priced at ${price}` : '';
+        return `${name} is a verified ${type} for sale in ${location}${saleText}. Real photos, zero brokerage. Book a site visit on MakeMyStay.ai.`.slice(0, 160);
+    }
     const priceText = hasPrice ? ` from ${price}/month` : '';
     return `${name} is a verified ${type} for rent in ${location}${priceText}. Real photos, zero brokerage. Book a site visit on MakeMyStay.ai.`.slice(0, 160);
 }
