@@ -83,7 +83,9 @@ export default function BlogIndex() {
                 .join(' ')
                 .toLowerCase();
             return haystack.includes(q);
-        });
+        }).sort(
+            (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+        );
     }, [activeCategory, searchQuery]);
 
     const featuredPost =
