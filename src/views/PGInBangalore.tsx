@@ -147,7 +147,7 @@ export default function PGInBangalore() {
             <h3 className="text-xl font-bold text-slate-900 mb-4">Looking for something else?</h3>
             <div className="flex flex-wrap justify-center gap-4">
               <a href="/flats-in-bangalore" className="px-6 py-3 bg-white border border-brand-red/20 text-brand-red font-bold rounded-xl hover:bg-brand-red hover:text-white transition-all">Flats in Bangalore</a>
-              <a href="/pg-in-hsr-layout" className="px-6 py-3 bg-white border border-brand-red/20 text-brand-red font-bold rounded-xl hover:bg-brand-red hover:text-white transition-all">PG in HSR Layout</a>
+              <a href="/pg/hsr-layout" className="px-6 py-3 bg-white border border-brand-red/20 text-brand-red font-bold rounded-xl hover:bg-brand-red hover:text-white transition-all">PG in HSR Layout</a>
               <a href="/pg" className="px-6 py-3 bg-brand-red text-white font-bold rounded-xl shadow-lg shadow-brand-red/20 hover:scale-105 transition-all">All PG Listings</a>
             </div>
           </div>
