@@ -120,6 +120,38 @@ const nextConfig: NextConfig = {
             { source: '/pg-for-female-in-:slug', destination: '/pg-for-girls-in-:slug', permanent: true },
             { source: '/pg-for-male-in-:slug', destination: '/pg-for-boys-in-:slug', permanent: true },
             { source: '/blog/ultimate-pg-rental-guide-bangalore', destination: '/blog/pg-in-bangalore-guide', permanent: true },
+            // GSC clean-up (11 Dec 2026). These run before middleware, so they replace its 410s
+            // and its redirects to empty, noindexed /2bhk and /3bhk pages. Every target was checked
+            // live: it returns 200, is indexable and has listings.
+            // Old /rent/{type}/{area} pages Google still crawls -> nearest page with listings.
+            { source: '/rent/1rk/:area', destination: '/1rk-for-rent', permanent: true },
+            {
+                source: '/rent/:type(flat|apartment|furnished|service-apartment|3bhk)/:area(bellandur|btm|electronic-city|hebbal|hsr-layout|indiranagar|koramangala|marathahalli|sarjapur-road|whitefield)',
+                destination: '/1bhk/:area',
+                permanent: true,
+            },
+            { source: '/rent/2bhk/:area(electronic-city|hebbal|indiranagar|koramangala)', destination: '/1bhk/:area', permanent: true },
+            { source: '/rent/:type(flat|apartment|furnished|2bhk|3bhk)/jp-nagar', destination: '/pg/jp-nagar', permanent: true },
+            {
+                source: '/rent/:type(flat|apartment|furnished|service-apartment|1bhk|2bhk|3bhk)/bangalore',
+                destination: '/pg/bangalore',
+                permanent: true,
+            },
+            // Plain /pg-in-{area} duplicates (already noindex + canonical) -> the real area page.
+            // Price-tier (/pg-in-{area}-under-{n}) and feature (-with-food/ac) pages are not matched.
+            {
+                source: '/pg-in-:area(koramangala|brookefield|electronic-city|marathahalli|bellandur|kadubeesanahalli|hsr-layout|jp-nagar|jayanagar|indiranagar|halasuru|aecs-layout|btm|whitefield|bommanahalli|mahadevapura|hebbal|beml-layout)',
+                destination: '/pg/:area',
+                permanent: true,
+            },
+            // Removed listings Google still crawls -> their area page.
+            { source: '/:prefix(rent|property)/:id(364|365|366|367)-:slug(.*)', destination: '/pg/hsr-layout', permanent: true },
+            { source: '/:prefix(pg|rent)/154-:slug(.*)', destination: '/pg/btm', permanent: true },
+            { source: '/:prefix(pg|rent)/161-:slug(.*)', destination: '/pg/electronic-city', permanent: true },
+            { source: '/:prefix(pg|rent)/294-:slug(.*)', destination: '/pg/indiranagar', permanent: true },
+            { source: '/:prefix(pg|rent)/329-:slug(.*)', destination: '/pg/koramangala', permanent: true },
+            { source: '/:prefix(pg|rent)/85-:slug(.*)', destination: '/pg/hsr-layout', permanent: true },
+            { source: '/:prefix(pg|rent)/371-:slug(.*)', destination: '/pg/kadubeesanahalli', permanent: true },
         ];
     },
     async rewrites() {
