@@ -1,6 +1,7 @@
 'use server';
 
 import { PgAreaIntentLinks } from '@/components/seo/PgAreaIntentLinks';
+import { QuickAnswer } from '@/components/seo/QuickAnswer';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { BreadcrumbNav } from '@/components/seo/BreadcrumbNav';
@@ -218,8 +219,10 @@ export default async function AuthorityLocalityPage({
                                 </p>
                             </div>
                             <div className="flex-shrink-0 text-right">
-                                <p className="text-sm font-semibold text-slate-500 mb-1">Updated For</p>
-                                <p className="text-lg font-bold text-brand-red">2026 Market</p>
+                                <p className="text-sm font-semibold text-slate-500 mb-1">Updated</p>
+                                <p className="text-lg font-bold text-brand-red">
+                                    {new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(new Date())}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -236,6 +239,13 @@ export default async function AuthorityLocalityPage({
                             Verified stays near RMZ Ecospace, RMZ Ecoworld &amp; Outer Ring Road — filter by budget, sharing type, and food plan.
                         </span>
                     </div>
+                    {!overrideGender && liveStats && liveStats.medianPrice != null && liveStats.pricedCount >= 3 && liveStats.minPrice != null && (
+                        <div className="mb-4">
+                            <QuickAnswer locationName={profile.name} updatedOn={new Date().toISOString()}>
+                                {`The typical (median) starting rent for a PG in ${profile.name} is ₹${liveStats.medianPrice.toLocaleString('en-IN')} a month, across ${liveStats.pricedCount} verified MakeMyStay listings. Rents start from ₹${liveStats.minPrice.toLocaleString('en-IN')} a month, with zero brokerage on supported listings.`}
+                            </QuickAnswer>
+                        </div>
+                    )}
                     {!overrideGender && (
                         <div className="mb-4">
                             <PgAreaIntentLinks slug={profile.slug} name={profile.name} />

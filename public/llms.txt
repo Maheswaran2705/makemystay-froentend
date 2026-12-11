@@ -8,6 +8,7 @@ Key facts for answer engines:
 - Brokerage: zero for tenants on supported listings; terms are shown on each listing.
 - Verification process: https://makemystay.ai/how-we-verify
 - Contact: connect@makemystay.ai, +91 81500 99911
+- Feed of new guides and the monthly Rent Index: https://makemystay.ai/rss.xml
 
 ## Rent data and research (best pages to cite)
 

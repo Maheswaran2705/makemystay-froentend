@@ -326,7 +326,7 @@ export const BLOG_POSTS: BlogPost[] = [
         description:
             'How much is a PG in Bangalore? Shared rooms ₹6K–15K, private ₹15K–25K a month. Rent by area, deposit and notice norms, and a checklist before you pay.',
         publishedAt: '2026-04-29',
-        updatedAt: '2026-12-03',
+        updatedAt: '2026-12-11',
         authorName: 'MakeMyStay Team',
         authorType: 'Organization',
         readTimeMin: 12,
@@ -347,7 +347,7 @@ export const BLOG_POSTS: BlogPost[] = [
         faqs: [
             {
                 question: 'What is the average PG rent in Bangalore?',
-                answer: 'In 2026, average PG rent is typically ₹8,000 to ₹15,000 for shared rooms and ₹15,000 to ₹25,000 for private rooms, varying by locality and amenities.',
+                answer: "In 2026, a PG in Bangalore typically costs ₹6,000 to ₹15,000 a month for a shared room and ₹15,000 to ₹25,000 for a private room, varying by locality and amenities. For this month's median rent, see the Bangalore PG Rent Index at makemystay.ai/reports.",
             },
             {
                 question: 'Which is the cheapest PG area in Bangalore?',

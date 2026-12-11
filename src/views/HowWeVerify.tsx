@@ -56,6 +56,12 @@ export default function HowWeVerify() {
                 </section>
                 <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
                     <div className="bg-white border border-line rounded-[var(--radius-pdp)] p-6 sm:p-10 md:p-12 prose-mms">
+                        <p>
+                            <strong>In short:</strong> MakeMyStay checks every listing before it goes live. Photos and
+                            amenities, the owner or operator&apos;s identity, and the rent are reviewed against the same
+                            locality, and each listing shows the date it was last verified. Material changes to price or
+                            availability can trigger a fresh check.
+                        </p>
                         <h2>What our process covers</h2>
                         <ol>
                             <li>
