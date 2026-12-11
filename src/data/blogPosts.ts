@@ -32,7 +32,205 @@ export interface BlogPost {
 }
 
 export const BLOG_POSTS: BlogPost[] = [
-
+    {
+        slug: 'common-mistakes-people-make-when-moving-to-bangalore',
+        title: 'Common Mistakes People Make When Moving to Bangalore',
+        description:
+            'Planning to move to Bangalore? Avoid common relocation mistakes with practical tips on accommodation, budgeting, transportation, and daily expenses.',
+        publishedAt: '2026-12-11',
+        updatedAt: '2026-12-11',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 4,
+        category: 'Bangalore Living',
+        imageUrl: '/images/blog/common-mistakes-moving-to-bangalore.jpg',
+        imageAlt:
+            'BMTC buses and commuters travelling along a wide flyover road in Bangalore',
+        body: [
+            'Planning to move to Bangalore? Avoid common relocation mistakes with these practical tips on accommodation, budgeting, transportation, and daily expenses.',
+        ],
+        sections: [
+            {
+                id: 'article-overview-market-context',
+                title: '1. Article Overview & Market Context',
+                content: [
+                    'Moving to Bangalore for a new job, studies, or better opportunities can be exciting. However, newcomers sometimes make simple mistakes that lead to unnecessary expenses and difficulties. Understanding these common mistakes can help you settle into the city more comfortably.',
+                ],
+            },
+            {
+                id: 'in-depth-guide-analysis',
+                title: '2. In-Depth Guide & Analysis',
+                content: [
+                    'Choosing Accommodation Without Research: Many people book a PG or flat without checking the location, facilities, and reviews. Always visit the property, compare prices, and understand the deposit conditions before booking.',
+                    'Not Planning a Proper Budget: Spending money without planning can make your first month difficult. Calculate your accommodation, food, transportation, and personal expenses before moving.',
+                    'Ignoring Office Distance: Choosing cheaper accommodation far from your workplace may increase your daily travel time and expenses. Check the actual commute during office hours before finalising a place.',
+                    'Not Keeping Emergency Savings: Using all your savings for relocation can create problems when unexpected expenses arise. Keep some money separately for medical needs, urgent travel, or other emergencies.',
+                    'Paying Deposits Without Verification: Never transfer an accommodation deposit without checking the property and verifying the owner or authorised representative. Read the rental terms and collect payment proof.',
+                ],
+            },
+            {
+                id: 'practical-recommendations-checklist',
+                title: '3. Practical Recommendations & Booking Checklist',
+                content: [
+                    'Before moving to Bangalore, research your accommodation, prepare a monthly budget, and understand your office commute. Purchase only essential items and keep emergency savings aside.',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                question: 'What should I avoid when moving to Bangalore?',
+                answer: 'Avoid booking accommodation without verification, spending without a budget, and choosing a location without checking your daily commute.',
+            },
+            {
+                question: 'How much money should I save before moving to Bangalore?',
+                answer: 'Your savings should cover initial accommodation payments, travel, food, and essential expenses. Keep additional emergency money if possible.',
+            },
+            {
+                question: 'Should I book a PG before moving to Bangalore?',
+                answer: 'You can shortlist and verify PGs before travelling. Confirm the facilities, rent, and payment conditions before making a booking.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'PG in Bangalore', path: '/pg/bangalore' },
+            { label: 'PG in Whitefield', path: '/pg/whitefield' },
+            { label: 'PG in Electronic City', path: '/pg/electronic-city' },
+            { label: 'PG in Marathahalli', path: '/pg/marathahalli' },
+            { label: 'Flats for Rent in Bangalore', path: '/rent/bangalore' },
+        ],
+    },
+    {
+        slug: 'how-to-find-accommodation-near-your-office-in-bangalore',
+        title: 'How to Find Accommodation Near Your Office in Bangalore?',
+        description:
+            'Looking for accommodation near your office in Bangalore? Learn how to find PGs and rental flats, compare locations, and reduce daily travel expenses.',
+        publishedAt: '2026-12-11',
+        updatedAt: '2026-12-11',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 4,
+        category: 'Bangalore Living',
+        imageUrl: '/images/blog/accommodation-near-office-bangalore.jpg',
+        imageAlt:
+            'High-rise residential apartment towers near Bangalore office corridors',
+        body: [
+            'Looking for accommodation near your office in Bangalore? Learn how to find PGs and rental flats, compare locations, and reduce daily travel expenses.',
+        ],
+        sections: [
+            {
+                id: 'article-overview-market-context',
+                title: '1. Article Overview & Market Context',
+                content: [
+                    'Finding accommodation near your office in Bangalore can save travel time and reduce daily transportation expenses. However, choosing the right place requires checking rent, facilities, distance, and connectivity. A little research can help you find a comfortable place within your budget.',
+                ],
+            },
+            {
+                id: 'in-depth-guide-analysis',
+                title: '2. In-Depth Guide & Analysis',
+                content: [
+                    'Identify Your Office Location: First, identify your office location and nearby residential areas. Search for PGs and flats within a convenient commuting distance to avoid spending too much time travelling.',
+                    'Compare PGs and Rental Flats: PGs suit people looking for affordable accommodation with basic facilities, while rental flats offer more privacy and flexibility. Compare the rent, deposit, and included facilities before choosing.',
+                    'Check Transportation Facilities: Look for accommodation with easy access to BMTC buses, Namma Metro, or other transport options. Good connectivity can make your daily office commute easier.',
+                    'Check Nearby Facilities: Choose a location with nearby grocery stores, hospitals, pharmacies, and restaurants. Having essential services close to your accommodation makes everyday life more convenient.',
+                    'Visit Before Booking: Visit the property and check the room conditions, cleanliness, security, and facilities. Confirm the rent, deposit, and other charges before making any payment.',
+                ],
+            },
+            {
+                id: 'practical-recommendations-checklist',
+                title: '3. Practical Recommendations & Booking Checklist',
+                content: [
+                    'Start your accommodation search based on your office location and monthly budget. Compare nearby PGs and flats, check transportation, and visit the property before booking. Choosing a place close to work can help you save time, money, and energy.',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                question: 'How do I find a PG near my office in Bangalore?',
+                answer: 'Search for PG accommodations around your office and compare rent, facilities, and distance before booking.',
+            },
+            {
+                question: 'Is it better to stay near the office in Bangalore?',
+                answer: 'Yes, staying near your workplace can reduce commuting time and transportation expenses.',
+            },
+            {
+                question: 'How far should accommodation be from the office?',
+                answer: 'If possible, choose a place within 2–5 km of your workplace. Consider actual travel time and traffic rather than distance alone.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'PG in Bangalore', path: '/pg/bangalore' },
+            { label: 'PG in Whitefield', path: '/pg/whitefield' },
+            { label: 'PG in Marathahalli', path: '/pg/marathahalli' },
+            { label: 'PG in Bellandur', path: '/pg/bellandur' },
+            { label: 'Flats for Rent in Bangalore', path: '/rent/bangalore' },
+        ],
+    },
+    {
+        slug: 'best-areas-in-bangalore-for-people-working-night-shifts',
+        title: 'Best Areas in Bangalore for People Working Night Shifts',
+        description:
+            'Looking for the best areas to live in Bangalore for night shifts? Explore top residential areas with IT hubs, transport options, and nearby essentials.',
+        publishedAt: '2026-12-11',
+        updatedAt: '2026-12-11',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 4,
+        category: 'Bangalore Living',
+        imageUrl: '/images/blog/bangalore-night-shifts-areas.jpg',
+        imageAlt:
+            'Evening skyline view of residential apartments and illuminated streets in Bangalore at dusk',
+        body: [
+            'Looking for the best areas to live in Bangalore for night shifts? Explore popular residential areas with IT hubs, transport facilities, and nearby essentials.',
+        ],
+        sections: [
+            {
+                id: 'article-overview-market-context',
+                title: '1. Article Overview & Market Context',
+                content: [
+                    'Working night shifts in Bangalore can make choosing the right accommodation challenging. Staying close to your office, having reliable transportation, and accessing essential services can make your daily routine much more comfortable. Let’s explore some popular areas to consider.',
+                ],
+            },
+            {
+                id: 'in-depth-guide-analysis',
+                title: '2. In-Depth Guide & Analysis',
+                content: [
+                    '1. Whitefield: Whitefield is a popular choice for IT professionals because of its nearby technology parks and office spaces. It offers several PGs, apartments, supermarkets, and restaurants.',
+                    '2. Marathahalli: Marathahalli is suitable for employees working around the Outer Ring Road and nearby IT hubs. It has various PG accommodations, food options, and public transportation facilities.',
+                    '3. Bellandur: Bellandur is close to several major IT offices along the Outer Ring Road. Working professionals can find PGs and rental apartments near their workplaces.',
+                    '4. Electronic City: Electronic City is a convenient option for employees working in nearby technology parks. It offers different accommodation choices, supermarkets, and everyday facilities.',
+                    '5. HSR Layout: HSR Layout is a popular residential area with PGs, restaurants, grocery stores, and other essential services. It can be a good option for professionals working in HSR Layout and nearby office locations.',
+                ],
+            },
+            {
+                id: 'practical-recommendations-checklist',
+                title: '3. Practical Recommendations & Booking Checklist',
+                content: [
+                    'Before choosing an area, check the distance to your office, late-night transportation availability, and nearby essential services.',
+                    'Prefer accommodation with secure entry arrangements and avoid depending on long commutes after night shifts. Compare PGs and rental options carefully before making your decision.',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                question: 'Which area is best for IT employees working night shifts in Bangalore?',
+                answer: 'Whitefield, Marathahalli, Bellandur, Electronic City, and HSR Layout are popular options, depending on your office location.',
+            },
+            {
+                question: 'Is it better to stay near the office during night shifts?',
+                answer: 'Yes, staying close to your workplace can reduce commuting time and make late-night travel easier.',
+            },
+            {
+                question: 'What should I check before booking a PG for night shifts?',
+                answer: 'Check security arrangements, entry timings, transportation, food availability, and distance from your office.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'PG in Whitefield', path: '/pg/whitefield' },
+            { label: 'PG in Marathahalli', path: '/pg/marathahalli' },
+            { label: 'PG in Bellandur', path: '/pg/bellandur' },
+            { label: 'PG in Electronic City', path: '/pg/electronic-city' },
+            { label: 'PG in HSR Layout', path: '/pg/hsr-layout' },
+        ],
+    },
     {
         slug: 'first-30-days-in-bangalore-guide-for-new-employees',
         title: 'First 30 days in Bangalore: A Guide for New Employees',
@@ -206,7 +404,7 @@ export const BLOG_POSTS: BlogPost[] = [
         title: 'What is included in PG Rent in Bangalore 2027?',
         description:
             'Discover what is included in PG rent in Bangalore, including food, Wi-Fi, housekeeping, laundry, electricity and other common PG facilities.',
-        publishedAt: '2026-12-9',
+        publishedAt: '2026-12-09',
         updatedAt: '2026-12-9',
         authorName: 'MakeMyStay Team',
         authorType: 'Organization',

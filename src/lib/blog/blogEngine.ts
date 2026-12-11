@@ -263,7 +263,9 @@ function normalizeStaticPostToProgrammatic(post: BlogPost): ProgrammaticBlogPost
     }));
 
     const mainContent: BlogSection[] =
-        post.slug === 'emergency-money-relocation-checklist-bangalore-2027'
+        post.sections && post.sections.length > 0
+            ? post.sections
+            : post.slug === 'emergency-money-relocation-checklist-bangalore-2027'
             ? [
                 {
                     id: 'emergency-money',
