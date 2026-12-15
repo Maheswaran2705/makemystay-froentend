@@ -33,6 +33,201 @@ export interface BlogPost {
 
 export const BLOG_POSTS: BlogPost[] = [
     {
+        slug: 'how-to-split-rent-and-expenses-when-sharing-a-flat-in-bangalore',
+        title: 'How to Split Rent and Expenses When Sharing a Flat in Bangalore',
+        description:
+            'Learn how to split rent, electricity, groceries, Wi-Fi, and other shared flat expenses fairly with roommates in Bangalore.',
+        publishedAt: '2026-12-14',
+        updatedAt: '2026-12-14',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 4,
+        category: 'Bangalore Living',
+        imageUrl: '/images/blog/split-rent-expenses-shared-flat-bangalore.jpg',
+        imageAlt:
+            'Upward view of residential apartment balconies in Bangalore against a bright blue sky',
+        body: [
+            'Learn how to split rent, electricity, groceries, Wi-Fi, and other shared flat expenses fairly with roommates in Bangalore.',
+        ],
+        sections: [
+            {
+                id: 'article-overview-market-context',
+                title: '1. Article Overview & Market Context',
+                content: [
+                    'Sharing a flat in Bangalore can help reduce monthly accommodation costs for students and working professionals. However, managing rent, electricity, groceries, and other expenses with roommates can sometimes create confusion. Having a clear plan for splitting expenses can help avoid misunderstandings.',
+                ],
+            },
+            {
+                id: 'in-depth-guide-analysis',
+                title: '2. In-Depth Guide & Analysis',
+                content: [
+                    '1. Divide the Rent Fairly: Discuss how to divide the monthly rent before moving into the flat. If everyone shares similar room space, splitting equally may work, but people using larger rooms may agree to pay a little more.',
+                    '2. Share Electricity and Wi-Fi Bills: Electricity and Wi-Fi are common monthly expenses in shared flats. You can divide these bills equally among roommates or agree on a different arrangement based on usage.',
+                    '3. Plan Groceries and Household Expenses: Discuss whether groceries and household essentials will be purchased together or separately. Keeping a shared list of purchases and bills can help everyone track their spending.',
+                    '4. Track Payments and Settle Monthly: Record rent, bills, and other shared expenses in a common spreadsheet or expense-sharing app. Decide on a fixed date every month to settle pending payments and avoid confusion.',
+                ],
+            },
+            {
+                id: 'practical-recommendations-checklist',
+                title: '3. Practical Recommendations & Booking Checklist',
+                content: [
+                    'Before moving in, discuss rent, bills, groceries, and cleaning responsibilities with your roommates. Keep payment records and communicate clearly whenever an expense changes. Agreeing on these things early can make sharing a flat easier and more comfortable.',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                question: 'How should roommates split rent?',
+                answer: 'Roommates can divide rent equally if they have similar room arrangements. If one person gets a larger or private room, they may agree to pay more.',
+            },
+            {
+                question: 'How do you split electricity bills in a shared flat?',
+                answer: 'You can divide the electricity bill equally or calculate each person’s share based on usage if everyone agrees.',
+            },
+            {
+                question: 'How can roommates track shared expenses?',
+                answer: 'Roommates can use a shared spreadsheet or expense-tracking app to record payments, bills, and pending amounts.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'Flats for Rent in Bangalore', path: '/rent/bangalore' },
+            { label: '2 BHK in Marathahalli', path: '/2bhk/marathahalli' },
+            { label: '2 BHK in Kadubeesanahalli', path: '/2bhk/kadubeesanahalli' },
+            { label: '1 BHK in Marathahalli', path: '/1bhk/marathahalli' },
+            { label: 'PG in Bangalore', path: '/pg/bangalore' },
+        ],
+    },
+    {
+        slug: 'is-it-better-to-live-near-the-office-or-near-the-metro-in-bangalore',
+        title: 'Is It Better to Live Near the Office or Near the Metro in Bangalore?',
+        description:
+            'Compare living near your office vs near a metro station in Bangalore based on rent, travel time, convenience, and daily expenses.',
+        publishedAt: '2026-12-14',
+        updatedAt: '2026-12-14',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 4,
+        category: 'Bangalore Living',
+        imageUrl: '/images/blog/live-near-office-vs-metro-bangalore.jpg',
+        imageAlt:
+            'Modern glass office towers and residential apartments along a city street',
+        body: [
+            'Looking for accommodation near the Metro in Bangalore? Compare living near your office vs near a metro station based on rent, travel time, convenience, and daily expenses.',
+        ],
+        sections: [
+            {
+                id: 'article-overview-market-context',
+                title: '1. Article Overview & Market Context',
+                content: [
+                    'Choosing the right accommodation in Bangalore can make a big difference to your daily routine. Some people prefer staying close to their office, while others choose locations near metro stations for easier travel. The better option depends on your workplace, budget, and transportation needs.',
+                ],
+            },
+            {
+                id: 'in-depth-guide-analysis',
+                title: '2. In-Depth Guide & Analysis',
+                content: [
+                    '1. Living Near Your Office: Staying near your office can reduce daily travel time and transportation expenses. It is especially convenient for people working long hours or night shifts.',
+                    '2. Living Near a Metro Station: Choosing accommodation near a metro station makes it easier to travel to different parts of Bangalore. It can be useful for people whose workplaces are connected to the Namma Metro network.',
+                    '3. Rent and Transportation Costs: Accommodation prices vary depending on the locality, facilities, and connectivity. A place near the metro may save travel expenses, while staying close to your office may reduce your daily commute.',
+                    '4. Which Option Is Better? If your office is nearby, choosing accommodation close to work may be more convenient. If you need to travel regularly across the city, staying near a metro station can be a practical option.',
+                ],
+            },
+            {
+                id: 'practical-recommendations-checklist',
+                title: '3. Practical Recommendations & Booking Checklist',
+                content: [
+                    'Before booking accommodation, check your office distance, nearby metro stations, and actual travel time. Compare rent and transportation costs together instead of focusing on just one factor. Choose a location that makes your daily commute easier and fits your budget.',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                question: 'Is it better to live near the office in Bangalore?',
+                answer: 'Yes, staying near your office can save commuting time and reduce daily travel expenses.',
+            },
+            {
+                question: 'Is accommodation near a metro station expensive in Bangalore?',
+                answer: 'Rent depends on the locality, property type, and facilities. Compare nearby PGs and flats to find an option within your budget.',
+            },
+            {
+                question: 'How far should I stay from a metro station?',
+                answer: 'If you regularly use the metro, choosing accommodation within walking distance or a short commute can be convenient.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'PG in Bangalore', path: '/pg/bangalore' },
+            { label: 'PG in Whitefield', path: '/pg/whitefield' },
+            { label: 'PG in Indiranagar', path: '/pg/indiranagar' },
+            { label: 'PG in Marathahalli', path: '/pg/marathahalli' },
+            { label: 'Flats for Rent in Bangalore', path: '/rent/bangalore' },
+        ],
+    },
+    {
+        slug: 'pg-with-food-vs-pg-without-food-in-bangalore',
+        title: 'PG with Food vs PG without Food in Bangalore: Which Saves More Money?',
+        description:
+            'Comparing PG with food in Bangalore vs PG without food? Understand rent, food expenses, and facilities to choose an affordable PG that suits your budget.',
+        publishedAt: '2026-12-14',
+        updatedAt: '2026-12-14',
+        authorName: 'MakeMyStay Team',
+        authorType: 'Organization',
+        readTimeMin: 4,
+        category: 'Bangalore Living',
+        imageUrl: '/images/blog/pg-with-food-vs-without-food-bangalore.jpg',
+        imageAlt:
+            'Busy commercial street with shops, eateries, and pedestrians in Bangalore',
+        body: [
+            'Comparing PG with food in Bangalore vs PG without food? Understand rent, food expenses, and facilities to choose an affordable PG that suits your budget.',
+        ],
+        sections: [
+            {
+                id: 'article-overview-market-context',
+                title: '1. Article Overview & Market Context',
+                content: [
+                    'Choosing a PG in Bangalore involves more than comparing monthly rent. Some PGs include meals in the rent, while others provide only accommodation. Understanding the difference can help students and working professionals manage their monthly expenses.',
+                ],
+            },
+            {
+                id: 'in-depth-guide-analysis',
+                title: '2. In-Depth Guide & Analysis',
+                content: [
+                    '1. PG with Food — What Are the Benefits? PGs with food usually provide meals such as breakfast, lunch, and dinner as part of the monthly rent. This option is convenient for people who have busy work schedules and do not want to spend time cooking.',
+                    '2. PG without Food — Is It Cheaper? PGs without food generally have lower monthly rent, but you need to manage your own meals. You may spend separately on groceries, cooking, and outside food, which can increase your overall monthly expenses.',
+                    '3. Monthly Cost Comparison: A PG with food may cost more initially, but it can help control your daily food expenses. A PG without food may be affordable if you cook regularly and plan your grocery shopping carefully.',
+                    '4. Which Option Saves More Money? If you prefer convenience and regular meals, a PG with food may be a better choice. If you enjoy cooking and can manage your food budget, a PG without food may help you save money.',
+                ],
+            },
+            {
+                id: 'practical-recommendations-checklist',
+                title: '3. Practical Recommendations & Booking Checklist',
+                content: [
+                    'Before booking, compare the PG rent, food quality, meal timings, and additional charges. Calculate your expected monthly food expenses instead of choosing accommodation based only on lower rent. Select an option that suits your daily routine and budget.',
+                ],
+            },
+        ],
+        faqs: [
+            {
+                question: 'Is PG food more expensive in Bangalore?',
+                answer: 'Generally, PGs with food have higher rent because meals are included. However, the overall cost may be reasonable when compared with buying food separately.',
+            },
+            {
+                question: 'Is it cheaper to stay in a PG without food?',
+                answer: 'It can be cheaper if you cook your own meals and manage grocery expenses carefully. Frequent restaurant visits and food orders may increase your spending.',
+            },
+            {
+                question: 'Which PG is better for working professionals?',
+                answer: 'A PG with food can be convenient for working professionals who have busy schedules. A PG without food may suit people who prefer cooking their own meals.',
+            },
+        ],
+        relatedRentHubs: [
+            { label: 'PG with Food in Bangalore', path: '/pg-with-food' },
+            { label: 'PG in Bangalore', path: '/pg/bangalore' },
+            { label: 'PG in Whitefield', path: '/pg/whitefield' },
+            { label: 'PG in Marathahalli', path: '/pg/marathahalli' },
+            { label: 'PG in Electronic City', path: '/pg/electronic-city' },
+        ],
+    },
+    {
         slug: 'common-mistakes-people-make-when-moving-to-bangalore',
         title: 'Common Mistakes People Make When Moving to Bangalore',
         description:
