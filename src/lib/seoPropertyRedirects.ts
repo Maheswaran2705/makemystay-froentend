@@ -27,6 +27,12 @@ export const STATIC_410_GONE_PATHS: Set<string> = new Set([
     '/pg/undefined',
     '/property/undefined',
     '/properties/undefined',
+    '/coliving-in-btm',
+    '/coliving-in-koramangala',
+    '/coliving-in-marathahalli',
+    '/coliving-in-mahadevapura',
+    '/coliving-in-electronic-city',
+    '/blog/1bhk-for-rent-bangalore-guide-2026',
     // Dead URLs from Google Search Console — 404 audit (Nov 2026)
     '/pg/7-hills-1rk-marathahalli-bangalore',
     '/pg/baner',
