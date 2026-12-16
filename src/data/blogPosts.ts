@@ -600,7 +600,7 @@ export const BLOG_POSTS: BlogPost[] = [
         description:
             'Discover what is included in PG rent in Bangalore, including food, Wi-Fi, housekeeping, laundry, electricity and other common PG facilities.',
         publishedAt: '2026-12-09',
-        updatedAt: '2026-12-9',
+        updatedAt: '2026-12-09',
         authorName: 'MakeMyStay Team',
         authorType: 'Organization',
         readTimeMin: 5,

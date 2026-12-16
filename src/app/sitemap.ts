@@ -118,6 +118,45 @@ const TOP_BHK_LOCALITIES = [
     'jayanagar',
 ];
 
+/**
+ * Normalize and validate a date string for `<lastmod>` in sitemap.xml.
+ * Returns strict ISO 8601 `YYYY-MM-DD` for valid calendar dates, or `undefined`
+ * (safely omitting `<lastmod>`) when missing, malformed, or invalid.
+ */
+function normalizeSitemapLastMod(raw?: string | null): string | undefined {
+    if (!raw || typeof raw !== 'string') return undefined;
+    const trimmed = raw.trim();
+    if (!trimmed) return undefined;
+
+    // Fast path: strict YYYY-MM-DD
+    const dateOnlyMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (dateOnlyMatch) {
+        const year = Number(dateOnlyMatch[1]);
+        const month = Number(dateOnlyMatch[2]);
+        const day = Number(dateOnlyMatch[3]);
+        const d = new Date(Date.UTC(year, month - 1, day));
+        if (
+            !Number.isNaN(d.getTime()) &&
+            d.getUTCFullYear() === year &&
+            d.getUTCMonth() === month - 1 &&
+            d.getUTCDate() === day
+        ) {
+            return trimmed;
+        }
+        return undefined;
+    }
+
+    // Parse full ISO timestamps (e.g. API `updated_at`) safely without throwing
+    if (/^\d{4}-\d{2}-\d{2}[T\s]\d{2}:\d{2}/.test(trimmed)) {
+        const d = new Date(trimmed);
+        if (!Number.isNaN(d.getTime())) {
+            return d.toISOString().slice(0, 10);
+        }
+    }
+
+    return undefined;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const seen = new Set<string>();
     const entries: MetadataRoute.Sitemap = [];
@@ -133,8 +172,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         const url = normalized === '/' ? `${base}/` : `${base}${normalized}`;
         if (seen.has(url)) return;
         seen.add(url);
-        // Only emit lastmod when we have a real date; a build-date lastmod on every URL is ignored by Google
-        entries.push(lastModified ? { url, lastModified, changeFrequency, priority } : { url, changeFrequency, priority });
+        // Only emit lastmod when we have a real, valid ISO 8601 date (YYYY-MM-DD)
+        const safeLastMod = normalizeSitemapLastMod(lastModified);
+        entries.push(
+            safeLastMod
+                ? { url, lastModified: safeLastMod, changeFrequency, priority }
+                : { url, changeFrequency, priority },
+        );
     };
 
     // 1. Core static & hub pages (all verified 200 canonical routes)
@@ -324,7 +368,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 detailPath.startsWith('/property/')
             ) {
                 const updated = (prop as { updated_at?: string }).updated_at;
-                add(detailPath, 'daily', 0.85, updated ? new Date(updated).toISOString().split('T')[0] : undefined);
+                add(detailPath, 'daily', 0.85, updated);
             }
         }
     } catch (err) {
