@@ -1,5 +1,6 @@
 import { mapRealtyToProperty } from '@/lib/api/properties';
 import { resolveServerApiBase } from '@/lib/server/apiBase';
+import { BackendUnavailableError, fetchWithTimeoutAndRetry } from '@/lib/server/backendErrors';
 import type { Property, RealtyProperty } from '@/types/api';
 
 function unwrapApiPayload<T>(payload: unknown): T | null {
@@ -17,7 +18,7 @@ export async function fetchPropertyByIdServer(id: string): Promise<Property | nu
     const base = resolveServerApiBase();
     const url = `${base}/realty/properties/${encodeURIComponent(trimmed)}`;
     try {
-        const res = await fetch(url, {
+        const res = await fetchWithTimeoutAndRetry(url, {
             headers: { Accept: 'application/json' },
             next: { revalidate: 3600, tags: ['properties-list', 'properties', `property-${trimmed}`] },
         });
@@ -26,7 +27,8 @@ export async function fetchPropertyByIdServer(id: string): Promise<Property | nu
         const row = unwrapApiPayload<RealtyProperty>(payload);
         if (!row?.id) return null;
         return mapRealtyToProperty(row);
-    } catch {
+    } catch (err) {
+        if (err instanceof BackendUnavailableError) throw err;
         return null;
     }
 }
@@ -39,7 +41,7 @@ export async function fetchPropertyBySlugServer(type: string, slug: string): Pro
     const base = resolveServerApiBase();
     const url = `${base}/realty/properties/by-slug/${encodeURIComponent(trimmedType)}/${encodeURIComponent(trimmedSlug)}`;
     try {
-        const res = await fetch(url, {
+        const res = await fetchWithTimeoutAndRetry(url, {
             headers: { Accept: 'application/json' },
             next: { revalidate: 3600, tags: ['properties-list', 'properties', `property-${trimmedSlug}`] },
         });
@@ -48,7 +50,8 @@ export async function fetchPropertyBySlugServer(type: string, slug: string): Pro
         const row = unwrapApiPayload<RealtyProperty>(payload);
         if (!row?.id) return null;
         return mapRealtyToProperty(row);
-    } catch {
+    } catch (err) {
+        if (err instanceof BackendUnavailableError) throw err;
         return null;
     }
 }
@@ -60,7 +63,7 @@ export async function fetchPublicPropertyBySlugServer(slug: string): Promise<Pro
     const base = resolveServerApiBase();
     const url = `${base}/public/properties/${encodeURIComponent(trimmedSlug)}`;
     try {
-        const res = await fetch(url, {
+        const res = await fetchWithTimeoutAndRetry(url, {
             headers: { Accept: 'application/json' },
             next: { revalidate: 3600, tags: ['properties-list', 'properties', `property-${trimmedSlug}`] },
         });
@@ -69,7 +72,8 @@ export async function fetchPublicPropertyBySlugServer(slug: string): Promise<Pro
         const row = unwrapApiPayload<RealtyProperty>(payload);
         if (!row?.id) return null;
         return mapRealtyToProperty(row);
-    } catch {
+    } catch (err) {
+        if (err instanceof BackendUnavailableError) throw err;
         return null;
     }
 }

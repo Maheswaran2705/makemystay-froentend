@@ -9,9 +9,19 @@ import { pageSeoToMetadata } from '@/lib/nextMetadata';
 
 export async function resolvePropertyPageMetadata(slug: string): Promise<Metadata> {
     const param = (slug || '').toLowerCase();
-    
+
     const { fetchPropertyAnySlugServer } = await import('@/lib/server/fetchPropertyById');
-    const property = await fetchPropertyAnySlugServer(param);
+    let property = null;
+    try {
+        property = await fetchPropertyAnySlugServer(param);
+    } catch {
+        // Backend temporarily unreachable: never throw in generateMetadata and never noindex a good listing.
+        return {
+            title: 'Verified PG & Rental Properties in Bangalore | MakeMyStay',
+            description: 'Explore verified PGs, coliving spaces, and flats for rent in Bangalore with zero brokerage on MakeMyStay.',
+            alternates: { canonical: `https://makemystay.ai/property/${param}` },
+        };
+    }
 
     if (!property) {
         return pageSeoToMetadata(propertyErrorSeo(`/property/${param}`));

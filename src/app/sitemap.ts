@@ -11,8 +11,12 @@ import {
     fetchPropertiesServer,
     MIN_INDEXABLE_1RK_INVENTORY,
 } from '@/lib/server/fetchPropertiesServer';
+import { BackendUnavailableError } from '@/lib/server/backendErrors';
 
 export const revalidate = 3600; // Revalidate every hour
+
+/** Last known complete sitemap so a transient backend outage never publishes a partial/empty sitemap. */
+let lastGoodSitemap: MetadataRoute.Sitemap | null = null;
 
 const base = SITE_URL.replace(/\/+$/, '');
 
@@ -323,9 +327,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 add(detailPath, 'daily', 0.85, updated ? new Date(updated).toISOString().split('T')[0] : undefined);
             }
         }
-    } catch {
-        // Non-fatal during offline builds: static & locality routes still populate sitemap
+    } catch (err) {
+        // Never publish an empty or partial sitemap when the backend API is unreachable.
+        if (lastGoodSitemap && lastGoodSitemap.length > 0) {
+            return lastGoodSitemap;
+        }
+        throw new BackendUnavailableError('Cannot generate complete sitemap while backend is unreachable', err);
     }
 
+    if (entries.length > 0) {
+        lastGoodSitemap = entries;
+    }
     return entries;
 }

@@ -70,8 +70,8 @@ const nextConfig: NextConfig = {
             { source: '/pg/cv', destination: '/pg/cv-raman-nagar', permanent: true },
             { source: '/pg/electronic', destination: '/pg/electronic-city', permanent: true },
             { source: '/pg/manyata', destination: '/pg-near-manyata', permanent: true },
-            { source: '/office/kalyani-tech-park', destination: '/pg/kr-puram', permanent: true },
             // /office/* pages never had listings matched to them and duplicated the /pg-near-* pages.
+            // (kalyani-tech-park and embassy-techvillage are handled as single-hop 301s in src/lib/seo212Rules.ts)
             { source: '/office/embassy-tech-village', destination: '/pg-near-embassy-techvillage', permanent: true },
             { source: '/office/rmz-ecoworld', destination: '/pg-near-rmz-ecoworld', permanent: true },
             { source: '/office/ecospace', destination: '/pg-near-ecospace', permanent: true },
@@ -81,14 +81,10 @@ const nextConfig: NextConfig = {
             // Duplicate pages with the same content as their canonical versions.
             { source: '/pg-nearby', destination: '/pg-near-me', permanent: true },
             { source: '/plots', destination: '/plots/in/bangalore', permanent: true },
-            { source: '/pg-near-kalyani-tech-park', destination: '/pg/kr-puram', permanent: true },
             { source: '/pg-for-boys-in-bangalore', destination: '/pg-for-boys', permanent: true },
             { source: '/pg-for-girls-in-bangalore', destination: '/pg-for-girls', permanent: true },
             { source: '/pg-in-bellandur-with-food', destination: '/pg/bellandur', permanent: true },
-            { source: '/pg-in-vijayanagar-under-15000', destination: '/pg/rajajinagar', permanent: true },
             { source: '/blog/how-to-save-daily-commute-bangalore-it-corridors', destination: '/blog', permanent: true },
-            { source: '/buy/:id(\\d+)-:rest(.*)', destination: '/property/:id', permanent: true },
-            { source: '/plot/:id(\\d+)-:rest(.*)', destination: '/property/:id', permanent: true },
             {
                 source: '/images/blog/hero-sunset.jpg',
                 destination: '/images/blog/hero-sunset.webp',
@@ -104,7 +100,6 @@ const nextConfig: NextConfig = {
             { source: '/plot/bangalore', destination: '/plots/in/bangalore', permanent: true },
             { source: '/properties/id/:id', destination: '/properties/:id', permanent: true },
             // Legacy tech-park / office URLs found as 404s in Search Console (Dec 2026)
-            { source: '/office/embassy-techvillage', destination: '/office/embassy-tech-village', permanent: true },
             { source: '/office/itpl', destination: '/pg-near-itpl', permanent: true },
             { source: '/office/rmz-infinity', destination: '/pg-near-rmz-infinity', permanent: true },
             { source: '/office/helios-business-park', destination: '/pg-near-helios-business-park', permanent: true },
@@ -120,32 +115,15 @@ const nextConfig: NextConfig = {
             { source: '/pg-for-female-in-:slug', destination: '/pg-for-girls-in-:slug', permanent: true },
             { source: '/pg-for-male-in-:slug', destination: '/pg-for-boys-in-:slug', permanent: true },
             { source: '/blog/ultimate-pg-rental-guide-bangalore', destination: '/blog/pg-in-bangalore-guide', permanent: true },
-            // GSC clean-up (11 Dec 2026). These run before middleware, so they replace its 410s
-            // and its redirects to empty, noindexed /2bhk and /3bhk pages. Every target was checked
-            // live: it returns 200, is indexable and has listings.
-            // Old /rent/{type}/{area} pages Google still crawls -> nearest page with listings.
-            { source: '/rent/1rk/:area', destination: '/1rk-for-rent', permanent: true },
-            {
-                source: '/rent/:type(flat|apartment|furnished|service-apartment|3bhk)/:area(bellandur|btm|electronic-city|hebbal|hsr-layout|indiranagar|koramangala|marathahalli|sarjapur-road|whitefield)',
-                destination: '/1bhk/:area',
-                permanent: true,
-            },
-            { source: '/rent/2bhk/:area(electronic-city|hebbal|indiranagar|koramangala)', destination: '/1bhk/:area', permanent: true },
-            { source: '/rent/:type(flat|apartment|furnished|2bhk|3bhk)/jp-nagar', destination: '/pg/jp-nagar', permanent: true },
-            {
-                source: '/rent/:type(flat|apartment|furnished|service-apartment|1bhk|2bhk|3bhk)/bangalore',
-                destination: '/pg/bangalore',
-                permanent: true,
-            },
             // Plain /pg-in-{area} duplicates (already noindex + canonical) -> the real area page.
+            // (Old /rent/{type}/{area} and retired 3BHK rules moved to data-driven src/lib/seo212Rules.ts)
             // Price-tier (/pg-in-{area}-under-{n}) and feature (-with-food/ac) pages are not matched.
             {
                 source: '/pg-in-:area(koramangala|brookefield|electronic-city|marathahalli|bellandur|kadubeesanahalli|hsr-layout|jp-nagar|jayanagar|indiranagar|halasuru|aecs-layout|btm|whitefield|bommanahalli|mahadevapura|hebbal|beml-layout)',
                 destination: '/pg/:area',
                 permanent: true,
             },
-            // Removed listings Google still crawls -> their area page.
-            { source: '/:prefix(rent|property)/:id(364|365|366|367)-:slug(.*)', destination: '/pg/hsr-layout', permanent: true },
+            // Removed PG listings Google still crawls -> their area page.
             { source: '/:prefix(pg|rent)/154-:slug(.*)', destination: '/pg/btm', permanent: true },
             { source: '/:prefix(pg|rent)/161-:slug(.*)', destination: '/pg/electronic-city', permanent: true },
             { source: '/:prefix(pg|rent)/294-:slug(.*)', destination: '/pg/indiranagar', permanent: true },

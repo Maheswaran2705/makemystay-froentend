@@ -134,7 +134,12 @@ export async function resolvePgSlugMetadata(slug: string): Promise<Metadata> {
     }
 
     if (param === 'bangalore') {
-        const stats = await fetchBangalorePgHubStats();
+        let stats = null;
+        try {
+            stats = await fetchBangalorePgHubStats();
+        } catch {
+            stats = null;
+        }
         return pageSeoToMetadata(pgBangaloreHubSeo(stats));
     }
     if (param === 'hyderabad') return applyNoindexIfEmptyLocality(pageSeoToMetadata(pgHyderabadHubSeo()), 'hyderabad', 'pg');
@@ -169,7 +174,12 @@ export async function resolvePgSlugMetadata(slug: string): Promise<Metadata> {
 
     const localitySeoProfile = getLocalitySeoProfile(param);
     if (localitySeoProfile) {
-        const stats = await fetchPgLocalityStats(param);
+        let stats = null;
+        try {
+            stats = await fetchPgLocalityStats(param);
+        } catch {
+            stats = null;
+        }
         if (!stats) {
             // API unavailable: keep static metadata and the existing inventory check.
             return applyNoindexIfEmptyLocality(localitySeoProfile.metadata, param, 'pg');
@@ -232,9 +242,14 @@ export async function resolvePgGenderLocalityMetadata(
     const name = isBangaloreCity ? 'Bangalore' : loc!.name;
     const gender =
         variant === 'men' ? 'men' : variant === 'women' ? 'women' : variant === 'boys' ? 'male' : 'female';
-    const live = isBangaloreCity
-        ? null
-        : await loadGenderLocalityFacts(name, gender === 'male' || gender === 'men' ? 'male' : 'female');
+    let live = null;
+    if (!isBangaloreCity) {
+        try {
+            live = await loadGenderLocalityFacts(name, gender === 'male' || gender === 'men' ? 'male' : 'female');
+        } catch {
+            live = null;
+        }
+    }
     const meta = pageSeoToMetadata(pgGenderLocalitySeo(name, param, gender, live));
     if (isBangaloreCity || live) return meta;
     // No listings here that take this gender: a thin page, so keep it out of the index (links still

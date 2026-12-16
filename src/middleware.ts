@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { STATIC_410_GONE_PATHS } from '@/lib/seoPropertyRedirects';
+import { SEO_212_GONE_PATHS, SEO_212_REDIRECTS } from '@/lib/seo212Rules';
 import pgLocations from '@/data/pg-locations.json';
 
 const VALID_BHK_AREAS = new Set(pgLocations.map((loc) => loc.slug.toLowerCase()));
@@ -9,11 +10,85 @@ const REMOVED_RENT_TYPE_RE = /^\/rent\/(flat|apartment|furnished|1rk|service-apa
 const METRO_CITY_SLUGS = new Set(['bangalore', 'bengaluru', 'hyderabad', 'pune']);
 const LEGACY_RENT_BHK_RE = /^\/rent\/(1bhk|2bhk|3bhk)\/([^/]+)$/;
 
+// Routes that require live FastAPI backend data; return 503 Retry-After: 300 if backend is down.
+const BACKEND_DEPENDENT_RE =
+  /^\/(pg($|\/|-for-|-in-|-near-|-with-|-single-room)|rent($|\/)|1bhk($|\/)|2bhk($|\/)|3bhk($|\/)|1rk($|\/|-for-rent)|apartment-for-rent|service-apartment-for-rent|flats-in-bangalore|property\/|properties($|\/)|buy($|\/)|plots($|\/)|sitemap\.xml$)/;
+
+const SERVICE_UNAVAILABLE_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Temporarily Unavailable | MakeMyStay</title>
+</head>
+<body style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;margin:80px auto;padding:0 20px;color:#1f2937;line-height:1.6;">
+  <h1 style="font-size:1.5rem;margin-bottom:0.75rem;">Temporarily Unavailable</h1>
+  <p>MakeMyStay is experiencing a brief service interruption while refreshing listings. Please try again in a few minutes.</p>
+</body>
+</html>`;
+
+let cachedBackendHealthy: boolean | null = null;
+let cachedBackendCheckedAt = 0;
+
+function resolveMiddlewareApiBase(): string {
+  const raw = (
+    process.env.SERVER_API_BASE_URL ??
+    process.env.NEXT_PUBLIC_API_BASE_URL ??
+    process.env.NEXT_PUBLIC_API_URL ??
+    process.env.VITE_API_BASE_URL ??
+    process.env.VITE_API_URL ??
+    ''
+  ).trim();
+  if (/^https?:\/\//i.test(raw)) return raw.replace(/\/+$/, '');
+  if (process.env.NODE_ENV === 'development') {
+    return 'http://127.0.0.1:8000/api/v1';
+  }
+  return 'https://makemystay.ai/api/v1';
+}
+
+async function isBackendReachable(): Promise<boolean> {
+  const now = Date.now();
+  const ttl = cachedBackendHealthy === false ? 2500 : 5000;
+  if (cachedBackendHealthy !== null && now - cachedBackendCheckedAt < ttl) {
+    return cachedBackendHealthy;
+  }
+
+  const probeUrl = `${resolveMiddlewareApiBase()}/realty/properties?limit=1`;
+  for (let attempt = 0; attempt <= 1; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    try {
+      const res = await fetch(probeUrl, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+        signal: controller.signal,
+      });
+      clearTimeout(timer);
+      if (res.status < 500) {
+        cachedBackendHealthy = true;
+        cachedBackendCheckedAt = Date.now();
+        return true;
+      }
+    } catch {
+      clearTimeout(timer);
+    }
+    if (attempt === 0) {
+      await new Promise((r) => setTimeout(r, 150));
+    }
+  }
+
+  cachedBackendHealthy = false;
+  cachedBackendCheckedAt = Date.now();
+  return false;
+}
+
 /**
  * Middleware for 410 Gone enforcement, broken /rent/{type}/{area} redirects,
- * URL normalization, and query-param noindex headers.
+ * URL normalization, backend outage 503 handling, and query-param noindex headers.
  */
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname, searchParams } = request.nextUrl;
 
   let decodedPath = pathname;
@@ -32,6 +107,36 @@ export function middleware(request: NextRequest) {
     ? decodedPath.slice(0, -1)
     : decodedPath;
   const decodedLower = decodedClean.toLowerCase();
+
+  const buildCleanRedirectUrl = (destPath: string) => {
+    const targetUrl = request.nextUrl.clone();
+    const forwardedHost = request.headers.get('x-forwarded-host') || request.headers.get('host') || targetUrl.host;
+    const cleanHost = forwardedHost.split(':')[0];
+    if (!cleanHost.startsWith('localhost') && !cleanHost.startsWith('127.0.0.1')) {
+      targetUrl.host = cleanHost.replace(/^www\./, '');
+      targetUrl.port = '';
+      targetUrl.protocol = 'https:';
+    }
+    targetUrl.pathname = destPath;
+    targetUrl.search = '';
+    return targetUrl;
+  };
+
+  // -1. Centralized 212-URL GSC audit rules (410 Gone & single-hop 301 redirects, stripping junk params)
+  if (
+    SEO_212_GONE_PATHS.has(lowerPath) ||
+    SEO_212_GONE_PATHS.has(decodedLower)
+  ) {
+    return new NextResponse('Gone', {
+      status: 410,
+      headers: { 'X-Robots-Tag': 'noindex, nofollow' },
+    });
+  }
+
+  const seo212Target = SEO_212_REDIRECTS[lowerPath] ?? SEO_212_REDIRECTS[decodedLower];
+  if (seo212Target) {
+    return NextResponse.redirect(buildCleanRedirectUrl(seo212Target), 301);
+  }
 
   // 0. Immediate 410 Gone check for permanently removed or invalid URLs
   if (
@@ -128,6 +233,12 @@ export function middleware(request: NextRequest) {
     shouldRedirect = true;
   }
 
+  // 1b. Strip trailing slash (except root '/') via 301
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    url.pathname = cleanPath;
+    shouldRedirect = true;
+  }
+
   // 2. Force lowercase URLs (skip api, _next, static files)
   if (
     !pathname.startsWith('/api') &&
@@ -142,6 +253,21 @@ export function middleware(request: NextRequest) {
   // Execute canonical normalization redirects
   if (shouldRedirect) {
     return NextResponse.redirect(url, 301);
+  }
+
+  // 2b. Backend outage guard: never serve HTTP 500 or false 404 when FastAPI is unreachable.
+  if (BACKEND_DEPENDENT_RE.test(lowerPath)) {
+    const reachable = await isBackendReachable();
+    if (!reachable) {
+      return new NextResponse(SERVICE_UNAVAILABLE_HTML, {
+        status: 503,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Retry-After': '300',
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+        },
+      });
+    }
   }
 
   const response = NextResponse.next();
@@ -166,6 +292,7 @@ export const config = {
     '/property/:path*',
     '/properties/:path*',
     '/pg/:path*',
+    '/sitemap.xml',
   ],
 };
 

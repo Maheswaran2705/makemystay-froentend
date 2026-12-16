@@ -13,7 +13,7 @@ import { getPgLocationBySlug, resolveLegacyPgSlug } from '@/data/pgLocations';
 import { buildLocalityAeoGraph, buildLocalityFaqs, resolveLocalityProfile } from '@/lib/pgLocalityContent';
 import { absoluteUrl, buildPageSEO, pgGenderLocalitySeo, pgLocationSeoWithQuery, stablePgListingCanonical } from '@/lib/seo';
 import { loadGenderLocalityFacts } from '@/lib/server/pgMarketFacts';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getAuthorityProfile } from '@/data/authority';
 import { getPropertyDetailPath } from '@/lib/propertyRouting';
 import AuthorityLocalityPage from '@/views/AuthorityLocalityPage';
@@ -62,10 +62,10 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
       : overrideGender?.toLowerCase() === 'male'
         ? 'male'
         : undefined;
-  // Legacy slug redirects (e.g., old URL formats)
+  // Legacy slug redirects (e.g., old URL formats) — permanent 308 (not temporary 307)
   const legacyTarget = resolveLegacyPgSlug(actualSlug);
   if (legacyTarget) {
-    redirect(`/pg/${legacyTarget}`);
+    permanentRedirect(`/pg/${legacyTarget}`);
   }
 
   const authorityProfile = getAuthorityProfile(actualSlug);
