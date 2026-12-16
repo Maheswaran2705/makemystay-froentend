@@ -76,9 +76,8 @@ const apiClient: AxiosInstance = axios.create({
     headers: {
         'Content-Type': 'application/json',
     },
-    // Payment + DB calls can take a moment on cold start.
-    // Keep this long enough to avoid classifying slow backend as "no response".
-    timeout: 45000, // 45 seconds to account for backend DB connection retries
+    // Server-side uses 8s timeout to fail fast into 503 during outages; browser keeps 45s for payments/cold starts.
+    timeout: typeof window === 'undefined' ? 8000 : 45000,
 });
 
 // Request interceptor for adding auth tokens if needed in the future

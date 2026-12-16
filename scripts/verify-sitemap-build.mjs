@@ -44,6 +44,22 @@ const GONE_URLS = [
     '/pg-for-girls-in-wakad',
     '/pg-in-madhapur-under-10000',
     '/rent/cv%20raman%20nagar',
+    // seo-212-final: retired 3BHK & empty/unsupported 410s
+    '/rent/364-ultra-luxury-hsr-penthouse-updated-3bhk-layout-bangalore',
+    '/rent/365-ultra-luxury-hsr-penthouse-updated-3bhk-layout-bangalore',
+    '/rent/366-ultra-luxury-hsr-penthouse-updated-3bhk-layout-bangalore',
+    '/rent/367-ultra-luxury-hsr-penthouse-updated-3bhk-layout-bangalore',
+    '/rent/3bhk/electronic-city',
+    '/rent/3bhk/koramangala',
+    '/rent/3bhk/whitefield',
+    '/rent/3bhk/indiranagar',
+    '/rent/3bhk/bangalore',
+    '/rent/flat/jp-nagar',
+    '/properties/in/banaswadi',
+    '/properties/in/hoodi',
+    '/pg/cv%20raman%20nagar',
+    '/pg-in-rt-nagar',
+    '/pg-for-girls-in-viman-nagar',
 ];
 
 const GONE_SET = new Set([
@@ -76,10 +92,20 @@ async function fetchStatus(pathOrUrl) {
             headers: { 'User-Agent': 'MakeMyStay-BuildSitemapCheck/1.0' },
             signal: controller.signal,
         });
+        const body = res.status === 200 ? await res.text() : '';
+        const xRobots = (res.headers.get('x-robots-tag') || '').toLowerCase();
+        const metaRobotsMatch = body.match(/<meta[^>]+name=["']robots["'][^>]+content=["']([^"']+)["']/i);
+        const metaRobots = (metaRobotsMatch ? metaRobotsMatch[1] : '').toLowerCase();
+        const canonMatch =
+            body.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i) ||
+            body.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["']canonical["']/i);
+        const canonical = canonMatch ? canonMatch[1].trim() : '';
         return {
             url,
             status: res.status,
             location: res.headers.get('location') || '',
+            noindex: xRobots.includes('noindex') || metaRobots.includes('noindex'),
+            canonical,
         };
     } catch (err) {
         return {
@@ -196,6 +222,34 @@ async function main() {
             return;
         }
         console.log(`PASS: All ${results.length} sitemap URLs returned HTTP 200.`);
+
+        // 2b. Verify every sitemap URL is indexable (no noindex) and has a self-canonical
+        const seoViolations = [];
+        for (const r of results) {
+            const expectedPath = new URL(r.url).pathname.replace(/\/+$/, '') || '/';
+            if (r.noindex) {
+                seoViolations.push(`NOINDEX in sitemap: ${expectedPath}`);
+            }
+            if (!r.canonical) {
+                seoViolations.push(`MISSING canonical in sitemap: ${expectedPath}`);
+            } else {
+                try {
+                    const canonPath = new URL(r.canonical).pathname.replace(/\/+$/, '') || '/';
+                    if (canonPath !== expectedPath) {
+                        seoViolations.push(`NON-SELF canonical in sitemap: ${expectedPath} -> ${r.canonical}`);
+                    }
+                } catch {
+                    seoViolations.push(`INVALID canonical URL in sitemap: ${expectedPath} -> ${r.canonical}`);
+                }
+            }
+        }
+        if (seoViolations.length > 0) {
+            console.error(`FAIL: ${seoViolations.length} sitemap indexability/canonical violations:`);
+            for (const v of seoViolations.slice(0, 30)) console.error(`  ${v}`);
+            process.exitCode = 1;
+            return;
+        }
+        console.log(`PASS: All ${results.length} sitemap URLs are indexable and self-canonical.`);
 
         // 3. Verify all 25 Step 1 URLs return HTTP 410 Gone
         const goneResults = await mapLimited(GONE_URLS, CONCURRENCY, fetchStatus);

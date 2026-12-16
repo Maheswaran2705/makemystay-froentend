@@ -78,10 +78,10 @@ export function hasRichLocalityGuideContent(
  * has 0 available listings AND lacks rich server-rendered guide content (< 300 words).
  */
 /**
- * /pg/{area} pages with no listings that still get Search clicks (GSC, Nov 2026): keep indexable.
- * Review monthly; remove an area once it has listings or stops getting clicks.
+ * Empty /pg/{area} pages must NOT stay indexable or in sitemap.xml (soft-404 fix, seo-212-final).
+ * Once a locality has active listings (>0), hasLocalityInventory() automatically indexes it.
  */
-export const EMPTY_PG_PAGES_KEEP_INDEXED = new Set(['hoodi', 'kr-puram', 'rajajinagar', 'manyata-tech-park']);
+export const EMPTY_PG_PAGES_KEEP_INDEXED = new Set<string>();
 
 export async function applyNoindexIfEmptyLocality(
     meta: Metadata,

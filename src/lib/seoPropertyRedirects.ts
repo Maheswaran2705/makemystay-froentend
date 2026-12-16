@@ -69,7 +69,6 @@ export const STATIC_410_GONE_PATHS: Set<string> = new Set([
     '/rent/161-sri-latha-pg-for-co-live-electronic-city-phase-1-bangalore',
     '/pg/329-your-shell-pg-koramangala-bangalore',
     '/rent/329-your-shell-pg-koramangala-bangalore',
-    '/property/your-shell-pg-koramangala',
     '/pg/154-nesto-amigos-co-living-pg-btm-layout-bangalore',
     '/pg/154-nesto-amigos-co-living-pg-btm-bangalore',
     '/rent/154-nesto-amigos-co-living-pg-btm-bangalore',
@@ -81,7 +80,6 @@ export const STATIC_410_GONE_PATHS: Set<string> = new Set([
     '/pg/371-spectra-loft-pg-kadubeesanahalli-bangalore',
     '/rent/364-ultra-luxury-hsr-penthouse-updated-3bhk-layout-bangalore',
     '/rent/365-ultra-luxury-hsr-penthouse-updated-3bhk-layout-bangalore',
-    '/rent/298-ekta-homes-1-1bhk-chikkakannalli-bangalore',
     '/pg/hitech-city',
     '/pg-for-boys-in-hitech-city',
     '/pg-for-girls-in-baner',
@@ -93,8 +91,6 @@ export const STATIC_410_GONE_PATHS: Set<string> = new Set([
     '/pg-in-mathikere-under-15000',
     '/pg-in-nayandahalli-under-10000',
     '/pg-in-richmond-town-under-10000',
-    '/properties/in/nanakramguda',
-    '/properties/in/hafeezpet',
 ]);
 
 /**

@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { api } from '@/lib/api/client';
+import { BackendUnavailableError, isBackendUnavailableError } from '@/lib/server/backendErrors';
 import {
     mapRealtyToProperty,
     normalizePropertyListResponse,
@@ -32,7 +33,7 @@ export interface ServerPropertyQuery {
  */
 export async function fetchPropertiesServer(
     params: ServerPropertyQuery = {},
-    timeoutMs = 15000,
+    timeoutMs = 8000,
 ): Promise<{ items: Property[]; total: number; propertyCounts?: Record<string, number> }> {
     const queryParams = new URLSearchParams();
     if (params.skip !== undefined) queryParams.append('skip', params.skip.toString());
@@ -48,10 +49,31 @@ export async function fetchPropertiesServer(
     if (params.city) queryParams.append('city', params.city);
     if (params.sort_by) queryParams.append('sort_by', params.sort_by);
 
-    const response = await api.get<unknown>(REALTY_PATH, {
-        params: queryParams,
-        timeout: timeoutMs,
-    });
+    let response: unknown;
+    let lastError: unknown;
+    for (let attempt = 0; attempt <= 1; attempt++) {
+        try {
+            response = await api.get<unknown>(REALTY_PATH, {
+                params: queryParams,
+                timeout: timeoutMs,
+            });
+            lastError = undefined;
+            break;
+        } catch (err) {
+            lastError = err;
+            if (attempt === 0 && isBackendUnavailableError(err)) {
+                await new Promise((r) => setTimeout(r, 250));
+                continue;
+            }
+            if (isBackendUnavailableError(err)) {
+                throw new BackendUnavailableError('Backend property list endpoint is temporarily unavailable', err);
+            }
+            throw err;
+        }
+    }
+    if (lastError) {
+        throw new BackendUnavailableError('Backend property list endpoint is temporarily unavailable', lastError);
+    }
 
     const isValidPayload =
         Array.isArray(response) ||
@@ -91,7 +113,7 @@ export async function fetchPropertiesServer(
  * in exact order, followed by all remaining Bangalore PG properties.
  */
 export async function fetchCuratedPgPropertiesServer(
-    timeoutMs = 15000,
+    timeoutMs = 8000,
 ): Promise<{ items: Property[]; total: number; propertyCounts?: Record<string, number> }> {
     const first = await fetchPropertiesServer(
         {
