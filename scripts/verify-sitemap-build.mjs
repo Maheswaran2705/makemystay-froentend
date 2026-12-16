@@ -177,6 +177,27 @@ async function main() {
         }
 
         const hygieneErrors = [];
+        // Validate every <lastmod> tag is a valid ISO 8601 YYYY-MM-DD calendar date
+        for (const match of xml.matchAll(/<url>([\s\S]*?)<\/url>/gi)) {
+            const block = match[1];
+            const lmMatch = block.match(/<lastmod>\s*([^<]*?)\s*<\/lastmod>/i);
+            if (!lmMatch) continue;
+            const lm = lmMatch[1].trim();
+            const locMatch = block.match(/<loc>\s*([^<]+?)\s*<\/loc>/i);
+            const locStr = locMatch ? locMatch[1].trim() : '(unknown)';
+            const dateMatch = lm.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!dateMatch) {
+                hygieneErrors.push(`Invalid <lastmod> format (expected YYYY-MM-DD): ${locStr} -> "${lm}"`);
+                continue;
+            }
+            const y = Number(dateMatch[1]);
+            const m = Number(dateMatch[2]);
+            const d = Number(dateMatch[3]);
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            if (Number.isNaN(dt.getTime()) || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+                hygieneErrors.push(`Invalid <lastmod> calendar date: ${locStr} -> "${lm}"`);
+            }
+        }
         const localPaths = [];
         for (const loc of locs) {
             let parsed;
