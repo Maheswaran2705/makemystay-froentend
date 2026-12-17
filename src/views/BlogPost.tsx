@@ -22,13 +22,24 @@ import {
     ShieldCheck
 } from 'lucide-react';
 
+export interface TopPlace {
+    id: string;
+    title: string;
+    location: string;
+    price: string;
+    href: string;
+}
+
 interface BlogPostProps {
     slug?: string;
+    /** Top 5 live listings for the blog's locality, shown right under the table of contents. */
+    topPlaces?: TopPlace[];
+    topPlacesArea?: string;
     /** Server-computed live answer for data-backed posts (e.g. deposits & notice periods). */
     liveAnswer?: LiveAnswer | null;
 }
 
-export default function BlogPost({ slug: propSlug, liveAnswer }: BlogPostProps) {
+export default function BlogPost({ slug: propSlug, liveAnswer, topPlaces, topPlacesArea }: BlogPostProps) {
     const params = useParams<{ slug: string }>();
     const slug = propSlug || params.slug;
 
@@ -147,6 +158,29 @@ export default function BlogPost({ slug: propSlug, liveAnswer }: BlogPostProps) 
                                 ))}
                             </ul>
                         </nav>
+
+                        {/* ── Top 5 places (live listings) ── */}
+                        {topPlaces && topPlaces.length > 0 && (
+                            <section aria-label={`Top ${topPlaces.length} PGs in ${topPlacesArea}`} className="rounded-[var(--radius-pdp)] border border-pdp-border bg-white p-6">
+                                <h2 className="text-lg font-semibold text-pdp-ink mb-4">
+                                    Top {topPlaces.length} PGs in {topPlacesArea}
+                                </h2>
+                                <ol className="divide-y divide-pdp-border">
+                                    {topPlaces.map((place, idx) => (
+                                        <li key={place.id}>
+                                            <Link to={place.href} className="flex items-center gap-4 py-3 hover:text-pdp-cta transition-colors">
+                                                <span className="text-sm font-semibold text-pdp-muted tabular-nums w-5">{idx + 1}</span>
+                                                <span className="flex-1 min-w-0">
+                                                    <span className="block font-medium text-pdp-ink truncate">{place.title}</span>
+                                                    <span className="block text-sm text-pdp-muted truncate">{place.location}</span>
+                                                </span>
+                                                <span className="text-sm font-semibold text-pdp-ink whitespace-nowrap">{place.price}</span>
+                                            </Link>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </section>
+                        )}
 
                         {/* ── Introduction & Long-Form Sections rendered with .prose-mms ── */}
                         <article className="prose-mms max-w-[66ch]">
