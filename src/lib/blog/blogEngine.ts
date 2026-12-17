@@ -121,6 +121,9 @@ export function resolveBlogInputFromSlug(slug: string): ProgrammaticBlogInput | 
  * Returns all unique blog slugs for Next.js App Router generateStaticParams().
  * Automatically includes existing static blog posts + programmatic locality/tech-park articles.
  */
+/** Localities that get best-pg + area-guide blog posts in addition to the core clusters. */
+export const EXTRA_BLOG_LOCALITIES = ['btm', 'mahadevapura', 'kadubeesanahalli', 'indiranagar', 'brookefield'];
+
 export function getProgrammaticBlogSlugs(): string[] {
     const slugs = new Set<string>();
 
@@ -151,6 +154,13 @@ export function getProgrammaticBlogSlugs(): string[] {
         slugs.add(`budget-pg-${loc}`);
         slugs.add(`area-guide-${loc}`);
         slugs.add(`rental-guide-${loc}`);
+    }
+
+    // 3b. High-traffic areas (Search Console, Dec 2026): only the two most useful post types each,
+    // to avoid near-duplicate thin pages.
+    for (const loc of EXTRA_BLOG_LOCALITIES) {
+        slugs.add(`best-pg-in-${loc}`);
+        slugs.add(`area-guide-${loc}`);
     }
 
     // 4. Automated cluster generation for tech parks

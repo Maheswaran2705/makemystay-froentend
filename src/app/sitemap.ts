@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/siteConfig';
 import { LEGACY_PG_SLUG_REDIRECTS, PG_LOCATIONS } from '@/data/pgLocations';
 import { BLOG_POSTS } from '@/data/blogPosts';
+import { EXTRA_BLOG_LOCALITIES } from '@/lib/blog';
 import { TECH_PARKS } from '@/data/techParks';
 import { STATIC_410_GONE_PATHS } from '@/lib/seoPropertyRedirects';
 import { EMPTY_PG_PAGES_KEEP_INDEXED, hasLocalityInventory } from '@/lib/server/localityInventory';
@@ -333,6 +334,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const post of BLOG_POSTS) {
         // A post never edited was last modified when it was published
         if (post.slug) add(`/blog/${post.slug}`, 'monthly', 0.8, post.updatedAt ?? post.publishedAt);
+    }
+
+    for (const loc of EXTRA_BLOG_LOCALITIES) {
+        add(`/blog/best-pg-in-${loc}`, 'monthly', 0.7);
+        add(`/blog/area-guide-${loc}`, 'monthly', 0.7);
     }
 
     // 7. Static informational pages
