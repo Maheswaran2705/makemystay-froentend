@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
 import { HeroImagePreload } from '@/components/sections/HeroImagePreload';
+import { FEATURED_LAUNCH } from '@/data/featuredLaunch';
 import { buildHomeFaqs } from '@/data/homePgSeo';
+import { findFeaturedLaunchProperty } from '@/lib/featuredLaunch';
 import { buildHomeInventorySummary } from '@/lib/homePageData';
 import { pageSeoToMetadata } from '@/lib/nextMetadata';
 import { getQualifiedRatingSummary } from '@/lib/ratings';
 import { buildHomeSEO } from '@/lib/seo';
-import { fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
+import {
+    fetchPropertiesServer,
+    fetchPropertyByIdServer,
+} from '@/lib/server/fetchPropertiesServer';
 import type { Property } from '@/types/api';
 import Home, { type MarketplaceStats } from '@/views/Home';
 
@@ -88,6 +93,9 @@ export default async function HomePage() {
         bangaloreCounts,
     );
     const homeFaqs = buildHomeFaqs(homeInventory.pgStats);
+    const initialLaunchProperty =
+        findFeaturedLaunchProperty(bangaloreAllItems) ??
+        (await fetchPropertyByIdServer(FEATURED_LAUNCH.propertyId));
 
     const hyderabadCount =
         hyderabadRes.status === 'fulfilled'
@@ -142,6 +150,7 @@ export default async function HomePage() {
             <HeroImagePreload />
             <Home
                 initialProperties={initialProperties}
+                initialLaunchProperty={initialLaunchProperty}
                 marketplaceStats={marketplaceStats}
                 homeInventory={homeInventory}
                 homeFaqs={homeFaqs}

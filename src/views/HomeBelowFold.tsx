@@ -29,6 +29,7 @@ interface HomeBelowFoldProps {
     homeFaqs: { question: string; answer: string }[];
     homeInventory?: HomeInventorySummary;
     initialProperties?: Property[];
+    initialLaunchProperty?: Property | null;
 }
 
 export function HomeBelowFold({
@@ -40,6 +41,7 @@ export function HomeBelowFold({
     homeFaqs,
     homeInventory,
     initialProperties,
+    initialLaunchProperty,
 }: HomeBelowFoldProps) {
     return (
         <>
@@ -51,6 +53,7 @@ export function HomeBelowFold({
                 // No setFilters: the hero already has the search + filters, so the second
                 // filter bar that used to render here is not shown.
                 initialProperties={initialProperties}
+                initialLaunchProperty={initialLaunchProperty}
             />
 
             {homeInventory?.areaTiles && homeInventory.areaTiles.length > 0 && (
@@ -58,7 +61,6 @@ export function HomeBelowFold({
             )}
 
             <HomeIntro summary={homeInventory} />
-
 
             <HowItWorks tokenEnabledCount={homeInventory?.tokenEnabledCount ?? 0} />
 

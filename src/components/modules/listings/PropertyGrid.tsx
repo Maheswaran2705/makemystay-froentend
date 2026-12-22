@@ -6,7 +6,8 @@ import { MobilePropertyCarousel } from '@/components/modules/listings/MobileProp
 import { PropertyCard } from '@/components/modules/listings/PropertyCard';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
-import { useProperties } from '@/hooks';
+import { useProperties, useProperty } from '@/hooks';
+import { FEATURED_LAUNCH } from '@/data/featuredLaunch';
 import { buildFeaturedCarouselRows, findFeaturedLaunchProperty } from '@/lib/featuredLaunch';
 
 import type { HeroSearchFilters } from '@/components/modules/search/SmartSearchBar';
@@ -23,6 +24,7 @@ interface PropertyGridProps {
     filters?: HeroSearchFilters;
     setFilters?: (next: HeroSearchFilters) => void;
     initialProperties?: Property[];
+    initialLaunchProperty?: Property | null;
 }
 
 export function PropertyGrid({
@@ -32,6 +34,7 @@ export function PropertyGrid({
     filters,
     setFilters,
     initialProperties,
+    initialLaunchProperty,
 }: PropertyGridProps) {
     const navigate = useNavigate();
     const sliderRef = useRef<HTMLDivElement | null>(null);
@@ -86,9 +89,16 @@ export function PropertyGrid({
         });
     }, [sortedProperties, filters]);
 
+    const { property: fetchedLaunchProperty } = useProperty(
+        cardVariant === 'project' ? FEATURED_LAUNCH.propertyId : null,
+        initialLaunchProperty,
+    );
+
     const launchProperty = useMemo(
-        () => findFeaturedLaunchProperty(amenityGenderFiltered) ?? null,
-        [amenityGenderFiltered],
+        () =>
+            findFeaturedLaunchProperty(amenityGenderFiltered) ??
+            (cardVariant === 'project' ? fetchedLaunchProperty ?? initialLaunchProperty ?? null : null),
+        [amenityGenderFiltered, cardVariant, fetchedLaunchProperty, initialLaunchProperty],
     );
 
     const projectDisplayRows = useMemo(() => {

@@ -1,4 +1,5 @@
 import { findPgLocationForArea } from '@/data/pgLocations';
+import { canonicalAreaName } from '@/lib/locationAliases';
 import { api } from '@/lib/api/client';
 import {
     REALTY_PATH,
@@ -163,18 +164,26 @@ function propertyMatchesArea(property: Property, area: string): boolean {
         return true;
     }
 
-    const canonicalFilter = findPgLocationForArea(area)?.name;
+    const aliasFilter = canonicalAreaName(area);
+    const canonicalFilter = findPgLocationForArea(aliasFilter || area)?.name;
     const loc = typeof property.location === 'string' ? property.location : '';
     const city = typeof property.city === 'string' ? property.city : '';
     const normLoc = normalizeAreaToken(loc);
     const normCity = normalizeAreaToken(city);
     const locHead = loc.split(',')[0]?.trim() || '';
-    const canonicalLoc = locHead ? findPgLocationForArea(locHead)?.name : undefined;
+    const aliasLocHead = locHead ? canonicalAreaName(locHead) : '';
+    const canonicalLoc = locHead ? findPgLocationForArea(aliasLocHead || locHead)?.name : undefined;
 
+    if (aliasFilter && aliasLocHead && aliasFilter.toLowerCase() === aliasLocHead.toLowerCase()) {
+        return true;
+    }
     if (canonicalFilter && canonicalLoc && canonicalFilter.toLowerCase() === canonicalLoc.toLowerCase()) {
         return true;
     }
     if (normLoc.includes(normFilter) || normCity.includes(normFilter)) {
+        return true;
+    }
+    if (aliasFilter && normLoc.includes(normalizeAreaToken(aliasFilter))) {
         return true;
     }
     if (canonicalFilter && normLoc.includes(normalizeAreaToken(canonicalFilter))) {

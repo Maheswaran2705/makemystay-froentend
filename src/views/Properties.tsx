@@ -548,7 +548,15 @@ function PropertiesInner({
             if (typeFilter && typeFilter !== 'all') {
                 list = list.filter((p) => {
                     const pt = (p.type || '').toUpperCase().trim();
+                    const ptCompact = pt.replace(/\s+/g, '');
                     const target = typeFilter.toUpperCase().trim();
+                    const targetCompact = target.replace(/\s+/g, '');
+                    if (targetCompact === 'BHK') {
+                        return ptCompact.includes('BHK');
+                    }
+                    if (targetCompact === 'RK' || targetCompact === '1RK') {
+                        return ptCompact.includes('1RK');
+                    }
                     if (target === '1 & 2 BHK') {
                         return pt === '1BHK' || pt === '2BHK' || pt === '1 & 2 BHK' || pt === '1_2_BHK';
                     }

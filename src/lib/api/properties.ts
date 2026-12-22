@@ -15,6 +15,13 @@ import type {
 
 export const REALTY_PATH = '/realty/properties';
 
+export interface LocationAvailabilityItem {
+    location: string;
+    pg: number;
+    bhk: number;
+    rk: number;
+}
+
 /** HTTPS placeholders only — `data:` URIs are often blocked by CSP `img-src`, so cards looked blank while detail pages used real URLs. */
 const PLACEHOLDER_GENERIC =
     'https://images.unsplash.com/photo-1494526585095-c41746248156?auto=format&fit=crop&w=1200&q=80';
@@ -114,6 +121,53 @@ export function propertyIdsMatch(requested: string | number, property: Property 
     const na = Number(a);
     const nb = Number(b);
     return Number.isFinite(na) && Number.isFinite(nb) && na === nb;
+}
+
+const MAJOR_FURNISHING_FEATURES = new Set([
+    'bed',
+    'beds',
+    'wooden cot',
+    'cot',
+    'sofa',
+    'tv',
+    'television',
+    'refrigerator',
+    'fridge',
+    'washing machine',
+    'dining table',
+    'microwave',
+    'furniture',
+    'mattress',
+    'bed pillow',
+    'study table',
+    'work desk',
+]);
+const SEMI_FURNISHING_FEATURES = new Set(['wardrobe', 'cupboards', 'cupboard', 'modular kitchen']);
+
+function resolveFurnishing(
+    raw: RealtyProperty['furnishing'] | undefined,
+    features: string[],
+): Property['furnishing'] {
+    if (raw && raw !== 'unfurnished') return raw;
+    const norm = new Set(features.map((f) => f.trim().toLowerCase().replace(/_/g, ' ')).filter(Boolean));
+    let majorHits = 0;
+    let semiHits = 0;
+    for (const item of norm) {
+        if (MAJOR_FURNISHING_FEATURES.has(item)) majorHits += 1;
+        if (SEMI_FURNISHING_FEATURES.has(item)) semiHits += 1;
+    }
+    const hasCoreBedOrFurniture =
+        norm.has('bed') || norm.has('beds') || norm.has('wooden cot') || norm.has('furniture');
+    if (hasCoreBedOrFurniture && (majorHits >= 2 || semiHits >= 1)) {
+        return 'fully_furnished';
+    }
+    if (majorHits >= 3) {
+        return 'fully_furnished';
+    }
+    if (majorHits >= 1 || semiHits >= 1) {
+        return 'semi_furnished';
+    }
+    return raw || 'unfurnished';
 }
 
 /**
@@ -407,7 +461,7 @@ export function mapRealtyToProperty(item: RealtyProperty): Property {
         created_at: item.created_at,
         updated_at: item.updated_at,
         map_link: item.map_link,
-        furnishing: item.furnishing,
+        furnishing: resolveFurnishing(item.furnishing, featuresList),
         contact_phone: item.phone,
         is_available: item.is_available ?? true,
         documents: (item as any).documents,
@@ -594,6 +648,21 @@ export const propertyApi = {
      */
     delete: async (id: number | string): Promise<void> => {
         await api.delete(`${REALTY_PATH}/${id}`);
+    },
+
+    getLocationAvailability: async (
+        city = 'bangalore',
+    ): Promise<LocationAvailabilityItem[]> => {
+        try {
+            const res = await api.get<LocationAvailabilityItem[]>(
+                `${REALTY_PATH}/location-availability`,
+                { params: { city, is_available: true } },
+            );
+            return Array.isArray(res) ? res : [];
+        } catch (err) {
+            console.warn('[propertyApi.getLocationAvailability] Failed:', err);
+            return [];
+        }
     },
 
     /**

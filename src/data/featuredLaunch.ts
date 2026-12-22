@@ -1,19 +1,19 @@
 /**
- * Homepage "new launch" spotlight — Urban Homes (HSR Layout).
+ * Homepage "new launch" spotlight — Urban Rio (Kasavanahalli).
  * Matched by id/slug/title from API; fetched by id if not in the current list.
  */
 export const FEATURED_LAUNCH = {
-    propertyId: 299,
+    propertyId: 470,
     listingType: 'rent' as const,
-    slug: 'ekta-infinity-apartments-2bhk-chikkakannalli',
-    titleIncludes: 'ekta',
-    locationIncludes: 'chikkakannalli',
+    slug: 'urban-rio',
+    titleIncludes: 'urban rio',
+    locationIncludes: 'kasavanahalli',
     badge: 'New launch',
-    headlineLead: 'Ekta – Infinity, Designed for',
+    headlineLead: 'Urban Rio, Designed for',
     headlineAccent: 'You.',
-    subheadline: 'Premium PG, Coliving & 1BHK in Bangalore — now on MakeMyStay.',
+    subheadline: 'Premium 1RK living in Kasavanahalli, Bangalore — now on MakeMyStay.',
     bullets: ['Move-in ready', 'Verified listing', 'Zero brokerage'] as const,
-    priceFromLabel: 'From ₹20,000 - 30,000 /mo ',
+    priceFromLabel: 'From ₹20,000 /mo',
     socialProof: {
         label: 'Happy Tenants',
     },

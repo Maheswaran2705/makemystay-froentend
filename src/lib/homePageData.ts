@@ -1,4 +1,5 @@
 import { findPgLocationForArea } from '@/data/pgLocations';
+import { canonicalAreaName } from '@/lib/locationAliases';
 import { parsePropertyPriceInr } from '@/lib/listingPageUtils';
 import { getPropertyDetailPath } from '@/lib/propertyRouting';
 import type { Property } from '@/types/api';
@@ -45,6 +46,16 @@ export interface HomeInventorySummary {
     tokenEnabledCount: number;
     areaTiles: HomeAreaTile[];
 }
+
+const PREFERRED_AREA_TILE_PROPERTY_ID: Record<string, number> = {
+    marathahalli: 3, // Chap & dona coliving
+    whitefield: 188, // We Live coliving pg
+    btm: 153, // Orchid House
+    'hsr-layout': 184, // PALMORA PREMIUM GENTS PG
+    'sarjapur-road': 148, // Mariyas living coliving pg
+    'aecs-layout': 241, // VSR dweel coliving pg
+    'electronic-city': 139, // Brindavanam Coliving Spaces
+};
 
 function isRealListingPhoto(url: string | undefined): url is string {
     if (!url || !url.trim()) return false;
@@ -119,13 +130,14 @@ export function buildHomeInventorySummary(
     for (const prop of activeItems) {
         const loc = typeof prop.location === 'string' ? prop.location.trim() : '';
         if (!loc) continue;
-        const head = loc.split(',')[0].trim();
-        if (head.length <= 1) continue;
+        const head = canonicalAreaName(loc.split(',')[0]);
+        if (!head) continue;
         const canonical = findPgLocationForArea(head);
         areaKeys.add((canonical?.slug || canonical?.name || head).toLowerCase());
     }
 
-    // 4 newest verified listings with distinct real cover photos
+    // Pool of newest verified listings with distinct real cover photos (rotated in 4-card batches on HomeIntro)
+    const MOSAIC_POOL_LIMIT = 40;
     const verifiedSorted = activeItems
         .filter((p) => Boolean(p.last_verified_at))
         .sort(
@@ -138,7 +150,7 @@ export function buildHomeInventorySummary(
     const usedUrls = new Set<string>();
     const usedIds = new Set<number | string>();
     for (const prop of verifiedSorted) {
-        if (mosaicPhotos.length >= 4) break;
+        if (mosaicPhotos.length >= MOSAIC_POOL_LIMIT) break;
         if (usedIds.has(prop.id)) continue;
         const candidates = [
             ...(Array.isArray(prop.images) ? prop.images : []),
@@ -224,8 +236,9 @@ export function buildHomeInventorySummary(
         }
         const photo = [prop.image, ...(Array.isArray(prop.images) ? prop.images : [])].find(isRealListingPhoto);
         if (photo) {
-            // Prefer verified PG photos for the tile.
-            const score = (prop.last_verified_at ? 2 : 0) + (prop.category === 'pg' ? 1 : 0);
+            const isPreferred = PREFERRED_AREA_TILE_PROPERTY_ID[loc.slug] === Number(prop.id);
+            // Prefer pinned area showcase property first, then verified PG photos.
+            const score = (isPreferred ? 100 : 0) + (prop.last_verified_at ? 2 : 0) + (prop.category === 'pg' ? 1 : 0);
             entry.photos.push({ url: photo, alt: `${prop.title} in ${loc.name}`, score });
         }
         areaMap.set(loc.slug, entry);

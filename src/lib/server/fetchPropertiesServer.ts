@@ -5,6 +5,7 @@ import {
     mapRealtyToProperty,
     normalizePropertyListResponse,
     REALTY_PATH,
+    type LocationAvailabilityItem,
 } from '@/lib/api/properties';
 import {
     CURATED_PG_PROPERTY_IDS,
@@ -106,6 +107,25 @@ export async function fetchPropertiesServer(
     }
 
     return { items, total, propertyCounts };
+}
+
+/**
+ * Best-effort server fetch for a single property by ID (returns null on failure
+ * so optional spotlight blocks never break SSR/ISR).
+ */
+export async function fetchPropertyByIdServer(
+    id: number | string,
+    timeoutMs = 8000,
+): Promise<Property | null> {
+    try {
+        const res = await api.get<RealtyProperty>(`${REALTY_PATH}/${id}`, {
+            timeout: timeoutMs,
+        });
+        if (!res || res.id == null) return null;
+        return mapRealtyToProperty(res);
+    } catch {
+        return null;
+    }
 }
 
 /**
@@ -238,4 +258,22 @@ export const fetchLocalityRentPropertiesByTypeServer = cache(async function fetc
         propertyCounts: first.propertyCounts,
     };
 });
+
+export async function fetchLocationAvailabilityServer(
+    city = 'bangalore',
+    timeoutMs = 8000,
+): Promise<LocationAvailabilityItem[] | null> {
+    try {
+        const res = await api.get<LocationAvailabilityItem[]>(
+            `${REALTY_PATH}/location-availability`,
+            {
+                params: { city, is_available: true },
+                timeout: timeoutMs,
+            },
+        );
+        return Array.isArray(res) ? res : null;
+    } catch {
+        return null;
+    }
+}
 

@@ -86,11 +86,13 @@ function HomeUrlSync({ onChange }: { onChange: (q: string, cat: string | null) =
 
 function HomeInner({
     initialProperties,
+    initialLaunchProperty,
     marketplaceStats,
     homeInventory,
     homeFaqs,
 }: {
     initialProperties?: Property[];
+    initialLaunchProperty?: Property | null;
     marketplaceStats?: MarketplaceStats;
     homeInventory?: HomeInventorySummary;
     homeFaqs?: FaqItem[];
@@ -209,6 +211,7 @@ function HomeInner({
                     homeFaqs={resolvedFaqs}
                     homeInventory={homeInventory}
                     initialProperties={seededProperties}
+                    initialLaunchProperty={initialLaunchProperty}
                 />
             </main>
 
@@ -219,6 +222,7 @@ function HomeInner({
 
 export default function Home(props: {
     initialProperties?: Property[];
+    initialLaunchProperty?: Property | null;
     marketplaceStats?: MarketplaceStats;
     homeInventory?: HomeInventorySummary;
     homeFaqs?: FaqItem[];
