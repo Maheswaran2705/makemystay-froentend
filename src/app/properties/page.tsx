@@ -5,7 +5,11 @@ import { normalizeCitySlug } from '@/lib/listingsCategoryHubs';
 import { normalizePgGenderParam } from '@/lib/propertySeoUtils';
 import { listingsPageSeo } from '@/lib/seo';
 import { FEATURED_LISTINGS_BANNER } from '@/data/featuredLaunch';
-import { fetchPropertiesServer, fetchPropertyByIdServer } from '@/lib/server/fetchPropertiesServer';
+import {
+    fetchLocationAvailabilityServer,
+    fetchPropertiesServer,
+    fetchPropertyByIdServer,
+} from '@/lib/server/fetchPropertiesServer';
 import Properties from '@/views/Properties';
 
 type SearchParamsRecord = Record<string, string | string[] | undefined>;
@@ -108,7 +112,11 @@ export default async function Page({ searchParams }: PageProps) {
         !food &&
         !ac;
 
-    const [{ items: initialProperties, total, propertyCounts }, initialFeaturedProperty] = await Promise.all([
+    const [
+        { items: initialProperties, total, propertyCounts },
+        initialFeaturedProperty,
+        initialLocationAvailability,
+    ] = await Promise.all([
         fetchPropertiesServer({
             category,
             city: citySlug,
@@ -130,6 +138,7 @@ export default async function Page({ searchParams }: PageProps) {
         shouldFetchFeatured
             ? fetchPropertyByIdServer(FEATURED_LISTINGS_BANNER.propertyId)
             : Promise.resolve(null),
+        fetchLocationAvailabilityServer(citySlug, 8000, true),
     ]);
 
     return (
@@ -143,6 +152,7 @@ export default async function Page({ searchParams }: PageProps) {
             initialTotalCount={total}
             initialPropertyCounts={propertyCounts}
             initialFeaturedProperty={initialFeaturedProperty}
+            initialLocationAvailability={initialLocationAvailability}
         />
     );
 }

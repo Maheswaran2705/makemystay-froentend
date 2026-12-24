@@ -274,12 +274,17 @@ export const fetchLocalityRentPropertiesByTypeServer = cache(async function fetc
 export async function fetchLocationAvailabilityServer(
     city = 'bangalore',
     timeoutMs = 8000,
+    includeCategories = false,
 ): Promise<LocationAvailabilityItem[] | null> {
     try {
         const res = await api.get<LocationAvailabilityItem[]>(
             `${REALTY_PATH}/location-availability`,
             {
-                params: { city, is_available: true },
+                params: {
+                    city,
+                    is_available: true,
+                    ...(includeCategories ? { include_categories: true } : {}),
+                },
                 timeout: timeoutMs,
             },
         );

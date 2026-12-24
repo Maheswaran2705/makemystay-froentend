@@ -527,7 +527,7 @@ export const propertyApi = {
         wifi?: boolean;
         food?: boolean;
         ac?: boolean;
-    } = {}): Promise<{ items: Property[]; total: number }> => {
+    } = {}): Promise<{ items: Property[]; total: number; property_counts?: Record<string, number> }> => {
         try {
             const queryParams = new URLSearchParams();
             if (params.skip !== undefined) queryParams.append('skip', params.skip.toString());
@@ -566,7 +566,15 @@ export const propertyApi = {
                 }
             }
             console.log('[propertyApi.getAll] final items count:', items.length);
-            return { items, total };
+            const property_counts =
+                !Array.isArray(response) &&
+                response &&
+                typeof response === 'object' &&
+                response.property_counts &&
+                typeof response.property_counts === 'object'
+                    ? (response.property_counts as Record<string, number>)
+                    : undefined;
+            return { items, total, property_counts };
         } catch (e) {
             console.error('[propertyApi.getAll] Unexpected failure; returning empty list:', e);
             return { items: [], total: 0 };

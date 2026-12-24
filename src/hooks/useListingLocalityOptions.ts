@@ -93,9 +93,20 @@ export function useListingLocalityOptions(
     category: 'all' | 'pg' | 'rent' | 'buy' | 'plot' = 'pg',
     citySlug = 'bangalore',
     enabled = true,
+    initialAvailability?: LocationAvailabilityItem[] | null,
+    initialAvailabilityCity?: string,
 ) {
     const cacheKey = `${category}::${citySlug}::${seedArea || ''}`;
-    const cached = localityCache.get(cacheKey);
+    const canUseInitial = Boolean(
+        initialAvailability &&
+            initialAvailability.length > 0 &&
+            (!initialAvailabilityCity || initialAvailabilityCity === citySlug),
+    );
+    const initialAggregated =
+        !localityCache.has(cacheKey) && canUseInitial && initialAvailability
+            ? aggregateAvailability(initialAvailability, category, seedArea)
+            : undefined;
+    const cached = localityCache.get(cacheKey) ?? initialAggregated;
     const [areas, setAreas] = useState<string[]>(cached?.areas ?? []);
     const [areaCounts, setAreaCounts] = useState<AreaInventoryCount[]>(cached?.areaCounts ?? []);
     const [stats, setStats] = useState<ListingInventoryStats | null>(cached?.stats ?? null);
@@ -112,6 +123,15 @@ export function useListingLocalityOptions(
             setAreas(hit.areas);
             setAreaCounts(hit.areaCounts);
             setStats(hit.stats);
+            setLoading(false);
+            return;
+        }
+        if (canUseInitial && initialAvailability) {
+            const seeded = aggregateAvailability(initialAvailability, category, seedArea);
+            localityCache.set(cacheKey, seeded);
+            setAreas(seeded.areas);
+            setAreaCounts(seeded.areaCounts);
+            setStats(seeded.stats);
             setLoading(false);
             return;
         }

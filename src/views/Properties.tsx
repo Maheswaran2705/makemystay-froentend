@@ -44,6 +44,7 @@ import {
     type ListingCategoryKey,
 } from '@/lib/listingPageUtils';
 import { getWhatsappDigits } from '@/lib/whatsapp';
+import type { LocationAvailabilityItem } from '@/lib/api/properties';
 import type { Property } from '@/types/api';
 import { SITE_NAME, SITE_URL } from '@/lib/siteConfig';
 
@@ -93,6 +94,8 @@ interface PropertiesProps {
     initialQueryString?: string;
     /** SSR-seeded featured banner property so the highlight card renders without flash. */
     initialFeaturedProperty?: Property | null;
+    /** SSR-seeded locality availability counts so popular area chips render immediately. */
+    initialLocationAvailability?: LocationAvailabilityItem[] | null;
 }
 
 const KNOWN_METRO_SLUGS = ['bangalore', 'hyderabad', 'pune'];
@@ -134,6 +137,7 @@ function PropertiesInner({
     curatedPgOnly = false,
     initialQueryString,
     initialFeaturedProperty,
+    initialLocationAvailability,
     hero,
     intro,
 }: PropertiesProps) {
@@ -672,14 +676,14 @@ function PropertiesInner({
 
     const featuredInList = useMemo(() => {
         if (!shouldPinFeaturedBannerProperty) return undefined;
-        return propertyListOrdered.find(
+        return propertyListSortedAll.find(
             (p) =>
                 String(p.id) === String(FEATURED_LISTINGS_BANNER.propertyId) ||
                 (p.title || '').toLowerCase().includes(FEATURED_LISTINGS_BANNER.titleIncludes),
         );
-    }, [shouldPinFeaturedBannerProperty, propertyListOrdered]);
+    }, [shouldPinFeaturedBannerProperty, propertyListSortedAll]);
 
-    const { property: fetchedFeaturedBannerProperty, loading: featuredBannerLoading } = useProperty(
+    const { property: fetchedFeaturedBannerProperty } = useProperty(
         shouldPinFeaturedBannerProperty && !featuredInList
             ? FEATURED_LISTINGS_BANNER.propertyId
             : null,
@@ -820,6 +824,8 @@ function PropertiesInner({
         activeTabKey,
         metroSlug,
         !isCuratedPgMode,
+        initialLocationAvailability,
+        defaultMetroSlug,
     );
     const curatedLocalityData = useMemo(
         () => (isCuratedPgMode ? deriveCuratedPgAreas(Array.isArray(properties) ? properties : []) : null),
@@ -1220,7 +1226,6 @@ function PropertiesInner({
 
                     {/* 4. Featured Highlight Card */}
                     {!loading &&
-                        !(shouldPinFeaturedBannerProperty && featuredBannerLoading && !featuredBannerProperty) &&
                         propertyListOrdered.length > 0 &&
                         !hideChrome &&
                         activeFilterPills.length === 0 && (
