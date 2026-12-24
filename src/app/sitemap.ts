@@ -5,6 +5,7 @@ import { BLOG_POSTS } from '@/data/blogPosts';
 import { EXTRA_BLOG_LOCALITIES } from '@/lib/blog';
 import { TECH_PARKS } from '@/data/techParks';
 import { STATIC_410_GONE_PATHS } from '@/lib/seoPropertyRedirects';
+import { SEO_212_GONE_PATHS, SEO_212_REDIRECTS } from '@/lib/seo212Rules';
 import { EMPTY_PG_PAGES_KEEP_INDEXED, hasLocalityInventory } from '@/lib/server/localityInventory';
 import { getPropertyDetailPath } from '@/lib/propertyRouting';
 import {
@@ -67,8 +68,15 @@ function isValidSitemapPath(rawPath: string): boolean {
         STATIC_410_GONE_PATHS.has(rawPath) ||
         STATIC_410_GONE_PATHS.has(clean) ||
         STATIC_410_GONE_PATHS.has(lower) ||
-        STATIC_410_GONE_PATHS.has(decoded)
+        STATIC_410_GONE_PATHS.has(decoded) ||
+        SEO_212_GONE_PATHS.has(lower) ||
+        SEO_212_GONE_PATHS.has(decoded)
     ) {
+        return false;
+    }
+
+    // Exclude all 301 Redirect paths so sitemaps only contain canonical 200 URLs
+    if (SEO_212_REDIRECTS[lower] || SEO_212_REDIRECTS[decoded]) {
         return false;
     }
 
