@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { HeroImagePreload } from '@/components/sections/HeroImagePreload';
-import { FEATURED_LAUNCH } from '@/data/featuredLaunch';
+import { FEATURED_LAUNCH, FEATURED_LISTINGS_BANNER } from '@/data/featuredLaunch';
 import { buildHomeFaqs } from '@/data/homePgSeo';
 import { findFeaturedLaunchProperty } from '@/lib/featuredLaunch';
 import { buildHomeInventorySummary } from '@/lib/homePageData';
@@ -96,6 +96,12 @@ export default async function HomePage() {
     const initialLaunchProperty =
         findFeaturedLaunchProperty(bangaloreAllItems) ??
         (await fetchPropertyByIdServer(FEATURED_LAUNCH.propertyId));
+    const initialBannerPgProperty =
+        bangaloreAllItems.find(
+            (p) =>
+                String(p.id) === String(FEATURED_LISTINGS_BANNER.propertyId) ||
+                (p.title || '').toLowerCase().includes(FEATURED_LISTINGS_BANNER.titleIncludes),
+        ) ?? (await fetchPropertyByIdServer(FEATURED_LISTINGS_BANNER.propertyId));
 
     const hyderabadCount =
         hyderabadRes.status === 'fulfilled'
@@ -151,6 +157,7 @@ export default async function HomePage() {
             <Home
                 initialProperties={initialProperties}
                 initialLaunchProperty={initialLaunchProperty}
+                initialBannerPgProperty={initialBannerPgProperty}
                 marketplaceStats={marketplaceStats}
                 homeInventory={homeInventory}
                 homeFaqs={homeFaqs}

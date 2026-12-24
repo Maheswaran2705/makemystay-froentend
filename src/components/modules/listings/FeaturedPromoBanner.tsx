@@ -33,8 +33,18 @@ function isRealPropertyImage(url?: string): boolean {
     return true;
 }
 
+const EXCLUDED_FEATURED_PROPERTY_IDS = new Set(['474']);
+
+function isExcludedFeaturedProperty(p: Property): boolean {
+    if (EXCLUDED_FEATURED_PROPERTY_IDS.has(String(p.id))) return true;
+    const title = (p.title || '').toLowerCase();
+    const slug = (p.slug || '').toLowerCase();
+    return title.includes('vijaya royal stay') || slug.includes('vijaya-royal-stay');
+}
+
 function isEligibleFeaturedProperty(p: Property | null | undefined): p is Property {
     if (!p || !p.id || !p.title) return false;
+    if (isExcludedFeaturedProperty(p)) return false;
     if (p.is_available === false) return false;
     if (!p.price || /request|negotiable/i.test(p.price)) return false;
     const realImg =

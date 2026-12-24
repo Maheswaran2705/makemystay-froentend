@@ -30,6 +30,7 @@ interface HomeBelowFoldProps {
     homeInventory?: HomeInventorySummary;
     initialProperties?: Property[];
     initialLaunchProperty?: Property | null;
+    initialBannerPgProperty?: Property | null;
 }
 
 export function HomeBelowFold({
@@ -42,6 +43,7 @@ export function HomeBelowFold({
     homeInventory,
     initialProperties,
     initialLaunchProperty,
+    initialBannerPgProperty,
 }: HomeBelowFoldProps) {
     return (
         <>
@@ -54,6 +56,7 @@ export function HomeBelowFold({
                 // filter bar that used to render here is not shown.
                 initialProperties={initialProperties}
                 initialLaunchProperty={initialLaunchProperty}
+                initialBannerPgProperty={initialBannerPgProperty}
             />
 
             {homeInventory?.areaTiles && homeInventory.areaTiles.length > 0 && (

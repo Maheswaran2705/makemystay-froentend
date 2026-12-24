@@ -7,7 +7,7 @@ import { PropertyCard } from '@/components/modules/listings/PropertyCard';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { useProperties, useProperty } from '@/hooks';
-import { FEATURED_LAUNCH } from '@/data/featuredLaunch';
+import { FEATURED_LAUNCH, FEATURED_LISTINGS_BANNER } from '@/data/featuredLaunch';
 import { buildFeaturedCarouselRows, findFeaturedLaunchProperty } from '@/lib/featuredLaunch';
 
 import type { HeroSearchFilters } from '@/components/modules/search/SmartSearchBar';
@@ -25,6 +25,7 @@ interface PropertyGridProps {
     setFilters?: (next: HeroSearchFilters) => void;
     initialProperties?: Property[];
     initialLaunchProperty?: Property | null;
+    initialBannerPgProperty?: Property | null;
 }
 
 export function PropertyGrid({
@@ -35,6 +36,7 @@ export function PropertyGrid({
     setFilters,
     initialProperties,
     initialLaunchProperty,
+    initialBannerPgProperty,
 }: PropertyGridProps) {
     const navigate = useNavigate();
     const sliderRef = useRef<HTMLDivElement | null>(null);
@@ -100,6 +102,19 @@ export function PropertyGrid({
             (cardVariant === 'project' ? fetchedLaunchProperty ?? initialLaunchProperty ?? null : null),
         [amenityGenderFiltered, cardVariant, fetchedLaunchProperty, initialLaunchProperty],
     );
+
+    const { property: fetchedBannerPgProperty } = useProperty(
+        cardVariant === 'project' ? FEATURED_LISTINGS_BANNER.propertyId : null,
+        initialBannerPgProperty,
+    );
+
+    const bannerProperties = useMemo(() => {
+        if (cardVariant !== 'project') return safeProperties;
+        const extra = fetchedBannerPgProperty ?? initialBannerPgProperty;
+        if (!extra) return safeProperties;
+        if (safeProperties.some((p) => String(p.id) === String(extra.id))) return safeProperties;
+        return [extra, ...safeProperties];
+    }, [cardVariant, safeProperties, fetchedBannerPgProperty, initialBannerPgProperty]);
 
     const projectDisplayRows = useMemo(() => {
         if (cardVariant !== 'project') return [];
@@ -201,7 +216,7 @@ export function PropertyGrid({
 
                 {cardVariant === 'project' && (
                     <FeaturedPromoBanner
-                        properties={safeProperties}
+                        properties={bannerProperties}
                         launchProperty={launchProperty}
                     />
                 )}
