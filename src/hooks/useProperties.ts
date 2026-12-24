@@ -273,10 +273,14 @@ export interface UsePropertyResult {
 
 /**
  * Custom hook to fetch and cache a single property by ID.
+ *
+ * Pass `summary: true` when `initialProperty` comes from a list response. List items carry only
+ * the cover photo, so they are cached separately and never shown on the property detail page.
  */
 export function useProperty(
     id: number | string | null | undefined,
     initialProperty?: Property | null,
+    { summary = false }: { summary?: boolean } = {},
 ): UsePropertyResult {
     const idKey = id !== null && id !== undefined ? String(id) : '';
     const matchesInitial = Boolean(initialProperty && idKey && String(initialProperty.id) === idKey);
@@ -287,7 +291,7 @@ export function useProperty(
         error: queryError,
         refetch: queryRefetch,
     } = useQuery({
-        queryKey: ['property', 'id', idKey],
+        queryKey: ['property', summary ? 'summary' : 'id', idKey],
         queryFn: () => propertyApi.getById(id as number | string),
         enabled: Boolean(idKey),
         initialData: matchesInitial ? (initialProperty as Property) : undefined,

@@ -94,6 +94,7 @@ export function PropertyGrid({
     const { property: fetchedLaunchProperty } = useProperty(
         cardVariant === 'project' ? FEATURED_LAUNCH.propertyId : null,
         initialLaunchProperty,
+        { summary: true },
     );
 
     const launchProperty = useMemo(
@@ -106,6 +107,7 @@ export function PropertyGrid({
     const { property: fetchedBannerPgProperty } = useProperty(
         cardVariant === 'project' ? FEATURED_LISTINGS_BANNER.propertyId : null,
         initialBannerPgProperty,
+        { summary: true },
     );
 
     const bannerProperties = useMemo(() => {

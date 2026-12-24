@@ -688,6 +688,7 @@ function PropertiesInner({
             ? FEATURED_LISTINGS_BANNER.propertyId
             : null,
         initialFeaturedProperty,
+        { summary: true },
     );
 
     const featuredBannerProperty = useMemo(() => {
