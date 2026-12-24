@@ -16,7 +16,6 @@ import {
 } from '@/lib/curatedPgListings';
 import { ArrowRight, ChevronDown, Heart, MessageCircle, RefreshCw, Search } from 'lucide-react';
 import { PropertyCard } from '@/components/modules/listings/PropertyCard';
-import { NearbyLocalityListings } from '@/components/modules/listings/NearbyLocalityListings';
 import { FeaturedPromoBanner } from '@/components/modules/listings/FeaturedPromoBanner';
 import { ListingFilterSidebar } from '@/components/modules/listings/ListingFilterSidebar';
 import { ListingFilterBar, type ActiveFilterPill } from '@/components/modules/listings/ListingFilterBar';
@@ -24,11 +23,7 @@ import { ListingHero, type HeroClaimKey, type HeroBreadcrumb } from '@/component
 import { useWishlist } from '@/context/WishlistContext';
 import { findPgLocationForArea } from '@/data/pgLocations';
 import { apiAreaName } from '@/lib/locationAliases';
-import {
-    normalizePgGenderParam,
-    propertyMatchesPgFeatureFilters,
-    propertyMatchesPgGenderFilter,
-} from '@/lib/propertySeoUtils';
+import { normalizePgGenderParam } from '@/lib/propertySeoUtils';
 import { buildPageSEO, isValidListingPageParam, listingsPageSeo } from '@/lib/seo';
 import {
     normalizeCitySlug,
@@ -93,6 +88,8 @@ interface PropertiesProps {
     initialPropertyCounts?: Record<string, number>;
     /** Restrict to the curated 16 PG properties in exact required order. */
     curatedPgOnly?: boolean;
+    /** Raw query string from SSR so initial hydration matches URL params without flash. */
+    initialQueryString?: string;
 }
 
 const KNOWN_METRO_SLUGS = ['bangalore', 'hyderabad', 'pune'];
@@ -132,27 +129,35 @@ function PropertiesInner({
     initialTotalCount,
     initialPropertyCounts,
     curatedPgOnly = false,
+    initialQueryString,
     hero,
     intro,
 }: PropertiesProps) {
     const router = useRouter();
     const location = useLocation();
-    const [urlQueryString, setUrlQueryString] = useState('');
-    const [hasUrlSynced, setHasUrlSynced] = useState(false);
+    const initialSp = useMemo(() => new URLSearchParams(initialQueryString ?? ''), [initialQueryString]);
+    const [urlQueryString, setUrlQueryString] = useState(initialQueryString ?? '');
+    const [hasUrlSynced, setHasUrlSynced] = useState(initialQueryString !== undefined);
     const searchParams = useMemo(() => new URLSearchParams(urlQueryString), [urlQueryString]);
     const { wishlist } = useWishlist();
 
-    const [category, setCategory] = useState<ListingCategoryKey>(initialCategory);
-    const [locationFilter, setLocationFilter] = useState(initialCity);
-    const [typeFilter, setTypeFilter] = useState(initialTypeFilter);
-    const [minPrice, setMinPrice] = useState(initialMinPrice);
-    const [maxPrice, setMaxPrice] = useState(initialMaxPrice);
-    const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc'>('newest');
-    const [searchQuery, setSearchQuery] = useState('');
-    const [sharingFilter, setSharingFilter] = useState('');
-    const [furnishingFilter, setFurnishingFilter] = useState('');
-    const [plotSizeFilter, setPlotSizeFilter] = useState('');
-    const [mapOpen, setMapOpen] = useState(initialMapProp);
+    const [category, setCategory] = useState<ListingCategoryKey>(
+        () => (initialSp.get('cat') as ListingCategoryKey | null) ?? initialCategory,
+    );
+    const [locationFilter, setLocationFilter] = useState(() => initialSp.get('city') ?? initialCity);
+    const [typeFilter, setTypeFilter] = useState(() => initialSp.get('type') ?? initialTypeFilter);
+    const [minPrice, setMinPrice] = useState(() => initialSp.get('min') ?? initialMinPrice);
+    const [maxPrice, setMaxPrice] = useState(() => initialSp.get('max') ?? initialMaxPrice);
+    const [sortBy, setSortBy] = useState<'newest' | 'price_asc' | 'price_desc'>(() =>
+        normalizeSortParam(initialSp.get('sort')),
+    );
+    const [searchQuery, setSearchQuery] = useState(() => initialSp.get('q') ?? '');
+    const [sharingFilter, setSharingFilter] = useState(() => initialSp.get('sharing') ?? '');
+    const [furnishingFilter, setFurnishingFilter] = useState(() => initialSp.get('furnishing') ?? '');
+    const [plotSizeFilter, setPlotSizeFilter] = useState(() => initialSp.get('plot_size') ?? '');
+    const [mapOpen, setMapOpen] = useState(() =>
+        initialSp.has('map') ? initialSp.get('map') === '1' : initialMapProp,
+    );
 
     const handleUrlSync = useCallback(
         (qs: string) => {
@@ -309,6 +314,12 @@ function PropertiesInner({
     const acOn = searchParams.get('ac') === 'true';
     const priceTier = searchParams.get('price');
 
+    const genderFilter = useMemo(() => {
+        if (forcedGenderFilter) return forcedGenderFilter;
+        if (category !== 'pg') return undefined;
+        return normalizePgGenderParam(searchParams.get('gender'));
+    }, [forcedGenderFilter, category, searchParams]);
+
     const apiCity = useMemo(() => {
         if (locationFilter === 'all') return defaultMetroSlug;
         // Area pages can be named after a road ("Sarjapur Road") while listings use the short name ("Sarjapur").
@@ -330,34 +341,82 @@ function PropertiesInner({
         }
         if (!min_price && !max_price && priceTier === 'high') min_price = 14000;
 
-        const base = { search: q, min_price, max_price, city: apiCity, sort_by: sortBy };
+        const base = {
+            search: q,
+            min_price,
+            max_price,
+            city: apiCity,
+            sort_by: sortBy,
+            is_available: true,
+            gender: category === 'pg' ? genderFilter : undefined,
+            sharing: category === 'pg' && sharingFilter ? sharingFilter : undefined,
+            furnishing: furnishingFilter || undefined,
+            wifi: wifiOn || undefined,
+            food: foodOn || undefined,
+            ac: acOn || undefined,
+        };
         if (category === 'all') {
             return { ...base, property_type: typeFilter === 'all' ? undefined : typeFilter };
         }
         return { ...base, category, property_type: typeFilter === 'all' ? undefined : typeFilter };
-    }, [category, searchQuery, typeFilter, minPrice, maxPrice, apiCity, sortBy, priceTier]);
+    }, [
+        category,
+        searchQuery,
+        typeFilter,
+        minPrice,
+        maxPrice,
+        apiCity,
+        sortBy,
+        priceTier,
+        genderFilter,
+        sharingFilter,
+        furnishingFilter,
+        wifiOn,
+        foodOn,
+        acOn,
+    ]);
 
-    const isDefaultSeededState =
-        category === initialCategory &&
-        locationFilter === initialCity &&
-        typeFilter === initialTypeFilter &&
-        minPrice === initialMinPrice &&
-        maxPrice === initialMaxPrice &&
-        sortBy === 'newest' &&
-        !searchQuery.trim() &&
-        !sharingFilter &&
-        !furnishingFilter &&
-        !plotSizeFilter &&
-        listingPageNum === 1 &&
-        !priceTier;
+    const hasUserFiltersOrSearch = Boolean(
+        searchQuery.trim() ||
+            locationFilter.trim().toLowerCase() !== String(initialCity).trim().toLowerCase() ||
+            typeFilter.trim().toLowerCase() !== String(initialTypeFilter).trim().toLowerCase() ||
+            minPrice !== initialMinPrice ||
+            maxPrice !== initialMaxPrice ||
+            sortBy !== 'newest' ||
+            sharingFilter ||
+            furnishingFilter ||
+            plotSizeFilter ||
+            priceTier ||
+            wifiOn ||
+            foodOn ||
+            acOn ||
+            Boolean(genderFilter && !forcedGenderFilter),
+    );
 
+    const matchesSsrSeed =
+        initialQueryString !== undefined
+            ? urlQueryString === initialQueryString &&
+              category === ((initialSp.get('cat') as ListingCategoryKey | null) ?? initialCategory) &&
+              locationFilter === (initialSp.get('city') ?? initialCity) &&
+              typeFilter === (initialSp.get('type') ?? initialTypeFilter) &&
+              minPrice === (initialSp.get('min') ?? initialMinPrice) &&
+              maxPrice === (initialSp.get('max') ?? initialMaxPrice) &&
+              sortBy === normalizeSortParam(initialSp.get('sort')) &&
+              searchQuery === (initialSp.get('q') ?? '') &&
+              sharingFilter === (initialSp.get('sharing') ?? '') &&
+              furnishingFilter === (initialSp.get('furnishing') ?? '') &&
+              plotSizeFilter === (initialSp.get('plot_size') ?? '')
+            : category === initialCategory && !hasUserFiltersOrSearch && listingPageNum === 1;
+
+    // Never run frontend search/filtering: curated mode only runs on the unfiltered initial PG landing view.
     const isCuratedPgMode = Boolean(
-        curatedPgOnly ||
-            (category === 'pg' &&
-                !forcedGenderFilter &&
-                (location.pathname === '/pg' ||
-                    location.pathname === '/pg/bangalore' ||
-                    location.pathname === '/properties')),
+        !hasUserFiltersOrSearch &&
+            (curatedPgOnly ||
+                (category === 'pg' &&
+                    !forcedGenderFilter &&
+                    (location.pathname === '/pg' ||
+                        location.pathname === '/pg/bangalore' ||
+                        location.pathname === '/properties'))),
     );
 
     const PAGE_SIZE = 24;
@@ -379,9 +438,9 @@ function PropertiesInner({
         infiniteScroll: true,
         pageSize: PAGE_SIZE,
         initialListingPage: listingPageNum,
-        initialProperties: !isCuratedPgMode && isDefaultSeededState ? initialProperties : undefined,
-        initialTotalCount: !isCuratedPgMode && isDefaultSeededState ? initialTotalCount : undefined,
-        initialPropertyCounts: !isCuratedPgMode && isDefaultSeededState ? initialPropertyCounts : undefined,
+        initialProperties: !isCuratedPgMode && matchesSsrSeed ? initialProperties : undefined,
+        initialTotalCount: !isCuratedPgMode && matchesSsrSeed ? initialTotalCount : undefined,
+        initialPropertyCounts: !isCuratedPgMode && matchesSsrSeed ? initialPropertyCounts : undefined,
         enabled: !isCuratedPgMode,
     });
 
@@ -406,12 +465,6 @@ function PropertiesInner({
 
     const syncedFullUrl = urlQueryString ? `${location.pathname}?${urlQueryString}` : location.pathname;
     useScrollMemory(hasUrlSynced && !loading, { urlKey: syncedFullUrl });
-
-    const genderFilter = useMemo(() => {
-        if (forcedGenderFilter) return forcedGenderFilter;
-        if (category !== 'pg') return undefined;
-        return normalizePgGenderParam(searchParams.get('gender'));
-    }, [forcedGenderFilter, category, searchParams]);
 
     const listingFilterKey = useMemo(
         () =>
@@ -505,27 +558,6 @@ function PropertiesInner({
             }
 
             let list = rawList.filter((p) => !!p);
-
-            const flags = { wifi: wifiOn, food: foodOn, ac: acOn };
-            if (wifiOn || foodOn || acOn) {
-                list = list.filter((p) => propertyMatchesPgFeatureFilters(p, flags));
-            }
-
-            if (category === 'pg' && genderFilter) {
-                list = list.filter((p) => propertyMatchesPgGenderFilter(p, genderFilter));
-            }
-
-            if (category === 'pg' && sharingFilter) {
-                const target = sharingFilter.toLowerCase();
-                list = list.filter(
-                    (p) => Array.isArray(p.sharing) && p.sharing.some((s) => s.trim().toLowerCase() === target),
-                );
-            }
-
-            if (furnishingFilter) {
-                const target = furnishingFilter.toLowerCase();
-                list = list.filter((p) => (p.furnishing || '').trim().toLowerCase() === target);
-            }
 
             if (plotSizeFilter) {
                 list = list.filter((p) => {
@@ -815,9 +847,7 @@ function PropertiesInner({
         return locationFilter;
     }, [locationFilter, metroSlug]);
 
-    const hasClientFilters = Boolean(
-        wifiOn || foodOn || acOn || genderFilter || sharingFilter || furnishingFilter || plotSizeFilter || (typeFilter && typeFilter !== 'all'),
-    );
+    const hasClientFilters = Boolean(plotSizeFilter);
     const displayResultCount = isCuratedPgMode
         ? propertyListFiltered.length
         : hasClientFilters
@@ -1010,22 +1040,17 @@ function PropertiesInner({
                 href = `/pg/${loc.slug}`;
             } else if (activeTabKey === 'rent' && loc?.slug) {
                 href = `/rent/${loc.slug}`;
-            } else if (location.pathname === '/properties') {
+            } else if (location.pathname === '/properties' || location.pathname.startsWith('/properties/in/')) {
                 const p = new URLSearchParams();
                 if (activeTabKey !== 'all') p.set('cat', activeTabKey);
                 p.set('city', area.name);
                 href = `/properties?${p.toString()}`;
             } else {
-                href = listingsHubTabNavigateUrl(activeTabKey, defaultMetroSlug, area.name);
+                href = listingsHubTabNavigateUrl(activeTabKey, area.name, '');
             }
             return { ...area, href };
         });
-    }, [areaCounts, activeTabKey, defaultMetroSlug, location.pathname]);
-
-    const displayedListingIds = useMemo(
-        () => new Set(propertyListOrdered.map((p) => String(p.id))),
-        [propertyListOrdered],
-    );
+    }, [areaCounts, activeTabKey, location.pathname]);
 
     const heroBreadcrumbs = useMemo<HeroBreadcrumb[]>(() => {
         if (hero?.breadcrumbs && hero.breadcrumbs.length > 0) return hero.breadcrumbs;
@@ -1362,19 +1387,6 @@ function PropertiesInner({
                                         {!loadingMore && <ChevronDown className="w-4 h-4" />}
                                     </button>
                                 </div>
-                            )}
-
-                            {/* 7. Geo-Location Nearby Places (shown after exact selected locality results) */}
-                            {areaSelectValue && !loading && (
-                                <NearbyLocalityListings
-                                    selectedArea={areaSelectValue}
-                                    category={category}
-                                    excludeIds={displayedListingIds}
-                                    onSelectArea={(nextArea) => {
-                                        setSearchQuery('');
-                                        setLocationFilter(nextArea);
-                                    }}
-                                />
                             )}
                         </div>
                     )}

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { propertyApi } from '@/lib/api';
+import type { LocationAvailabilityItem } from '@/lib/api/properties';
 import { findPgLocationForArea } from '@/data/pgLocations';
 import { canonicalAreaName } from '@/lib/locationAliases';
-import type { Property } from '@/types/api';
 
 export interface AreaInventoryCount {
     name: string;
@@ -24,18 +24,34 @@ interface LocalityAggregate {
 
 const localityCache = new Map<string, LocalityAggregate>();
 
-function aggregateAreas(rows: Property[], seedArea?: string): LocalityAggregate {
+function countForCategory(
+    row: LocationAvailabilityItem,
+    category: 'all' | 'pg' | 'rent' | 'buy' | 'plot',
+): number {
+    if (category === 'pg') return row.pg ?? 0;
+    if (category === 'rent') return row.rent ?? (row.bhk ?? 0) + (row.rk ?? 0);
+    if (category === 'buy') return row.buy ?? 0;
+    if (category === 'plot') return row.plot ?? 0;
+    return row.total ?? (row.pg ?? 0) + (row.bhk ?? 0) + (row.rk ?? 0);
+}
+
+function aggregateAvailability(
+    rows: LocationAvailabilityItem[],
+    category: 'all' | 'pg' | 'rent' | 'buy' | 'plot',
+    seedArea?: string,
+): LocalityAggregate {
     const countMap = new Map<string, { name: string; count: number; slug?: string }>();
     const stats: ListingInventoryStats = { total: 0, withVerifiedDate: 0 };
 
-    for (const p of rows) {
-        if (!p || p.is_available === false) continue;
-        stats.total += 1;
-        if (p.last_verified_at) stats.withVerifiedDate += 1;
+    for (const row of rows) {
+        if (!row?.location) continue;
+        stats.total += row.total ?? (row.pg ?? 0) + (row.bhk ?? 0) + (row.rk ?? 0);
+        stats.withVerifiedDate += row.verified ?? 0;
 
-        const loc = typeof p.location === 'string' ? p.location.trim() : '';
-        if (!loc) continue;
-        const rawHead = canonicalAreaName(loc.split(',')[0]);
+        const count = countForCategory(row, category);
+        if (count <= 0) continue;
+
+        const rawHead = canonicalAreaName(row.location.split(',')[0]);
         if (rawHead.length <= 1 || rawHead === 'Unknown Location') continue;
 
         const canonical = findPgLocationForArea(rawHead);
@@ -43,11 +59,11 @@ function aggregateAreas(rows: Property[], seedArea?: string): LocalityAggregate 
         const key = displayName.toLowerCase();
         const existing = countMap.get(key);
         if (existing) {
-            existing.count += 1;
+            existing.count += count;
         } else {
             countMap.set(key, {
                 name: displayName,
-                count: 1,
+                count,
                 slug: canonical?.slug,
             });
         }
@@ -69,7 +85,8 @@ function aggregateAreas(rows: Property[], seedArea?: string): LocalityAggregate 
 
 /**
  * Distinct locality names, live listing counts, and verification coverage
- * derived from backend API inventory. Excludes areas with zero active listings.
+ * derived directly from backend SQL aggregation (GET /realty/properties/location-availability).
+ * Excludes areas with zero active listings.
  */
 export function useListingLocalityOptions(
     seedArea?: string,
@@ -101,15 +118,8 @@ export function useListingLocalityOptions(
 
         (async () => {
             try {
-                const res = await propertyApi.getAll({
-                    category: category === 'all' ? undefined : category,
-                    city: citySlug || undefined,
-                    is_available: true,
-                    limit: 200,
-                    skip: 0,
-                });
-                const rows = Array.isArray(res.items) ? res.items : [];
-                const aggregated = aggregateAreas(rows, seedArea);
+                const rows = await propertyApi.getLocationAvailability(citySlug || 'bangalore', true);
+                const aggregated = aggregateAvailability(rows, category, seedArea);
                 localityCache.set(cacheKey, aggregated);
                 if (!cancelled) {
                     setAreas(aggregated.areas);

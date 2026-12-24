@@ -20,6 +20,11 @@ export interface LocationAvailabilityItem {
     pg: number;
     bhk: number;
     rk: number;
+    rent?: number;
+    buy?: number;
+    plot?: number;
+    total?: number;
+    verified?: number;
 }
 
 /** HTTPS placeholders only — `data:` URIs are often blocked by CSP `img-src`, so cards looked blank while detail pages used real URLs. */
@@ -516,6 +521,12 @@ export const propertyApi = {
         max_price?: number;
         city?: string;
         sort_by?: string;
+        gender?: string;
+        sharing?: string;
+        furnishing?: string;
+        wifi?: boolean;
+        food?: boolean;
+        ac?: boolean;
     } = {}): Promise<{ items: Property[]; total: number }> => {
         try {
             const queryParams = new URLSearchParams();
@@ -531,6 +542,12 @@ export const propertyApi = {
             if (params.max_price !== undefined) queryParams.append('max_price', params.max_price.toString());
             if (params.city) queryParams.append('city', params.city);
             if (params.sort_by) queryParams.append('sort_by', params.sort_by);
+            if (params.gender) queryParams.append('gender', params.gender);
+            if (params.sharing) queryParams.append('sharing', params.sharing);
+            if (params.furnishing) queryParams.append('furnishing', params.furnishing);
+            if (params.wifi !== undefined) queryParams.append('wifi', params.wifi.toString());
+            if (params.food !== undefined) queryParams.append('food', params.food.toString());
+            if (params.ac !== undefined) queryParams.append('ac', params.ac.toString());
 
             const response = await api.get<any>(REALTY_PATH, {
                 params: queryParams,
@@ -652,11 +669,18 @@ export const propertyApi = {
 
     getLocationAvailability: async (
         city = 'bangalore',
+        includeCategories = false,
     ): Promise<LocationAvailabilityItem[]> => {
         try {
             const res = await api.get<LocationAvailabilityItem[]>(
                 `${REALTY_PATH}/location-availability`,
-                { params: { city, is_available: true } },
+                {
+                    params: {
+                        city,
+                        is_available: true,
+                        ...(includeCategories ? { include_categories: true } : {}),
+                    },
+                },
             );
             return Array.isArray(res) ? res : [];
         } catch (err) {

@@ -95,6 +95,7 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
         category: 'pg',
         // Listings are stored under the short area name ("Sarjapur"), page may say "Sarjapur Road".
         city: apiAreaName(baseLocalityProfile.locality.name),
+        gender: normalizedGender,
         is_available: true,
         limit: 24,
         sort_by: 'newest',
@@ -278,6 +279,7 @@ export default async function PGLocationPage({ slug, overrideSlug, overrideMaxPr
   const { items: initialProperties, total, propertyCounts } = await fetchPropertiesServer({
     category: 'pg',
     city: apiAreaName(name),
+    gender: normalizedGender,
     is_available: true,
     limit: 24,
     sort_by: 'newest',

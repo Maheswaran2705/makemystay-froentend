@@ -282,6 +282,12 @@ export interface PaginationParams {
     city?: string;
     sort_by?: string;
     is_available?: boolean;
+    gender?: string;
+    sharing?: string;
+    furnishing?: string;
+    wifi?: boolean;
+    food?: boolean;
+    ac?: boolean;
 }
 
 export interface ContactCreateRequest {

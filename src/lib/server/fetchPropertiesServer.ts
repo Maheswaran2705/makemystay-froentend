@@ -26,6 +26,12 @@ export interface ServerPropertyQuery {
     max_price?: number;
     city?: string;
     sort_by?: string;
+    gender?: string;
+    sharing?: string;
+    furnishing?: string;
+    wifi?: boolean;
+    food?: boolean;
+    ac?: boolean;
 }
 
 /**
@@ -49,6 +55,12 @@ export async function fetchPropertiesServer(
     if (params.max_price !== undefined) queryParams.append('max_price', params.max_price.toString());
     if (params.city) queryParams.append('city', params.city);
     if (params.sort_by) queryParams.append('sort_by', params.sort_by);
+    if (params.gender) queryParams.append('gender', params.gender);
+    if (params.sharing) queryParams.append('sharing', params.sharing);
+    if (params.furnishing) queryParams.append('furnishing', params.furnishing);
+    if (params.wifi !== undefined) queryParams.append('wifi', params.wifi.toString());
+    if (params.food !== undefined) queryParams.append('food', params.food.toString());
+    if (params.ac !== undefined) queryParams.append('ac', params.ac.toString());
 
     let response: unknown;
     let lastError: unknown;
