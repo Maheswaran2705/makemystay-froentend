@@ -8,7 +8,8 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
-import { useProperties, useCuratedPgProperties, useListingLocalityOptions, useScrollMemory } from '@/hooks';
+import { useProperties, useProperty, useCuratedPgProperties, useListingLocalityOptions, useScrollMemory } from '@/hooks';
+import { FEATURED_LISTINGS_BANNER } from '@/data/featuredLaunch';
 import {
     deriveCuratedPgAreas,
     filterCuratedPgProperties,
@@ -90,6 +91,8 @@ interface PropertiesProps {
     curatedPgOnly?: boolean;
     /** Raw query string from SSR so initial hydration matches URL params without flash. */
     initialQueryString?: string;
+    /** SSR-seeded featured banner property so the highlight card renders without flash. */
+    initialFeaturedProperty?: Property | null;
 }
 
 const KNOWN_METRO_SLUGS = ['bangalore', 'hyderabad', 'pune'];
@@ -130,6 +133,7 @@ function PropertiesInner({
     initialPropertyCounts,
     curatedPgOnly = false,
     initialQueryString,
+    initialFeaturedProperty,
     hero,
     intro,
 }: PropertiesProps) {
@@ -659,6 +663,39 @@ function PropertiesInner({
         return propertyListSortedAll.slice(0, curatedVisibleCount);
     }, [isCuratedPgMode, propertyListSortedAll, curatedVisibleCount]);
 
+    const shouldPinFeaturedBannerProperty =
+        apiCity === 'bangalore' &&
+        (category === 'all' || category === 'pg') &&
+        typeFilter === 'all' &&
+        !forcedGenderFilter &&
+        !hasUserFiltersOrSearch;
+
+    const featuredInList = useMemo(() => {
+        if (!shouldPinFeaturedBannerProperty) return undefined;
+        return propertyListOrdered.find(
+            (p) =>
+                String(p.id) === String(FEATURED_LISTINGS_BANNER.propertyId) ||
+                (p.title || '').toLowerCase().includes(FEATURED_LISTINGS_BANNER.titleIncludes),
+        );
+    }, [shouldPinFeaturedBannerProperty, propertyListOrdered]);
+
+    const { property: fetchedFeaturedBannerProperty, loading: featuredBannerLoading } = useProperty(
+        shouldPinFeaturedBannerProperty && !featuredInList
+            ? FEATURED_LISTINGS_BANNER.propertyId
+            : null,
+        initialFeaturedProperty,
+    );
+
+    const featuredBannerProperty = useMemo(() => {
+        if (!shouldPinFeaturedBannerProperty) return null;
+        return featuredInList ?? fetchedFeaturedBannerProperty ?? initialFeaturedProperty ?? null;
+    }, [
+        shouldPinFeaturedBannerProperty,
+        featuredInList,
+        fetchedFeaturedBannerProperty,
+        initialFeaturedProperty,
+    ]);
+
     const hasMore = isCuratedPgMode
         ? curatedVisibleCount < propertyListSortedAll.length
         : genericHasMore;
@@ -1182,9 +1219,16 @@ function PropertiesInner({
                     )}
 
                     {/* 4. Featured Highlight Card */}
-                    {!loading && propertyListOrdered.length > 0 && !hideChrome && activeFilterPills.length === 0 && (
-                        <FeaturedPromoBanner properties={propertyListOrdered} />
-                    )}
+                    {!loading &&
+                        !(shouldPinFeaturedBannerProperty && featuredBannerLoading && !featuredBannerProperty) &&
+                        propertyListOrdered.length > 0 &&
+                        !hideChrome &&
+                        activeFilterPills.length === 0 && (
+                            <FeaturedPromoBanner
+                                properties={propertyListOrdered}
+                                launchProperty={featuredBannerProperty}
+                            />
+                        )}
 
                     {/* Desktop: filters in a left sidebar, results on the right (hidden while the map is open). */}
                     <div

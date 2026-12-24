@@ -4,7 +4,8 @@ import { apiAreaName } from '@/lib/locationAliases';
 import { normalizeCitySlug } from '@/lib/listingsCategoryHubs';
 import { normalizePgGenderParam } from '@/lib/propertySeoUtils';
 import { listingsPageSeo } from '@/lib/seo';
-import { fetchPropertiesServer } from '@/lib/server/fetchPropertiesServer';
+import { FEATURED_LISTINGS_BANNER } from '@/data/featuredLaunch';
+import { fetchPropertiesServer, fetchPropertyByIdServer } from '@/lib/server/fetchPropertiesServer';
 import Properties from '@/views/Properties';
 
 type SearchParamsRecord = Record<string, string | string[] | undefined>;
@@ -93,24 +94,43 @@ export default async function Page({ searchParams }: PageProps) {
     const parsedPage = rawPage ? parseInt(rawPage, 10) : 1;
     const pageNum = Number.isFinite(parsedPage) && parsedPage >= 1 && parsedPage <= 100 ? parsedPage : 1;
 
-    const { items: initialProperties, total, propertyCounts } = await fetchPropertiesServer({
-        category,
-        city: citySlug,
-        property_type,
-        min_price,
-        max_price,
-        search,
-        sort_by,
-        gender,
-        sharing,
-        furnishing,
-        wifi,
-        food,
-        ac,
-        is_available: true,
-        skip: (pageNum - 1) * 24,
-        limit: 24,
-    });
+    const shouldFetchFeatured =
+        citySlug === 'bangalore' &&
+        (!category || category === 'pg') &&
+        !property_type &&
+        min_price === undefined &&
+        max_price === undefined &&
+        !search &&
+        !gender &&
+        !sharing &&
+        !furnishing &&
+        !wifi &&
+        !food &&
+        !ac;
+
+    const [{ items: initialProperties, total, propertyCounts }, initialFeaturedProperty] = await Promise.all([
+        fetchPropertiesServer({
+            category,
+            city: citySlug,
+            property_type,
+            min_price,
+            max_price,
+            search,
+            sort_by,
+            gender,
+            sharing,
+            furnishing,
+            wifi,
+            food,
+            ac,
+            is_available: true,
+            skip: (pageNum - 1) * 24,
+            limit: 24,
+        }),
+        shouldFetchFeatured
+            ? fetchPropertyByIdServer(FEATURED_LISTINGS_BANNER.propertyId)
+            : Promise.resolve(null),
+    ]);
 
     return (
         <Properties
@@ -122,6 +142,7 @@ export default async function Page({ searchParams }: PageProps) {
             initialProperties={initialProperties}
             initialTotalCount={total}
             initialPropertyCounts={propertyCounts}
+            initialFeaturedProperty={initialFeaturedProperty}
         />
     );
 }

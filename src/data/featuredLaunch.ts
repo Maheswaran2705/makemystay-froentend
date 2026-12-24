@@ -18,3 +18,13 @@ export const FEATURED_LAUNCH = {
         label: 'Happy Tenants',
     },
 } as const;
+
+/**
+ * Listings page featured banner spotlight — Olivo Coliving PG (Kadubeesanahalli).
+ * Pinned as the first slide in FeaturedPromoBanner on Bangalore & PG listings pages.
+ */
+export const FEATURED_LISTINGS_BANNER = {
+    propertyId: 457,
+    slug: 'olivo-coliving-pg',
+    titleIncludes: 'olivo coliving',
+} as const;

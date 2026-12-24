@@ -26,6 +26,7 @@ const AREA_ALIASES: Record<string, string> = {
     'btm': 'BTM Layout',
     'hsr': 'HSR Layout',
     'kadubeesanahalli': 'Kadubeesanahalli',
+    'kadubeesaahalli': 'Kadubeesanahalli',
     'kadubisanahalli': 'Kadubeesanahalli',
     'marathalli': 'Marathahalli',
     'e city': 'Electronic City',
