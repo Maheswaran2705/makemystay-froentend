@@ -8,6 +8,7 @@ import { STATIC_410_GONE_PATHS } from '@/lib/seoPropertyRedirects';
 import { SEO_212_GONE_PATHS, SEO_212_REDIRECTS } from '@/lib/seo212Rules';
 import { EMPTY_PG_PAGES_KEEP_INDEXED, hasLocalityInventory } from '@/lib/server/localityInventory';
 import { getPropertyDetailPath } from '@/lib/propertyRouting';
+import { isExcludedProperty } from '@/lib/excludedProperties';
 import {
     fetchLocalityRentPropertiesByTypeServer,
     fetchPropertiesServer,
@@ -374,7 +375,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             skip += nextBatch.items.length;
         }
         for (const prop of allItems) {
-            if (prop.is_available === false) continue;
+            if (prop.is_available === false || isExcludedProperty(prop)) continue;
             const detailPath = getPropertyDetailPath(prop);
             if (
                 detailPath.startsWith('/pg/') ||

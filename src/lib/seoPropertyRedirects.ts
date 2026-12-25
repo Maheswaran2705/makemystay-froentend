@@ -9,7 +9,6 @@ const PG_LOCALITY_SLUGS = [...pgLocations.map((r) => r.slug)].sort((a, b) => b.l
  */
 export const STATIC_301_REDIRECTS: Record<string, string> = {
     // Example old property / plot URLs
-    '68-premium-residential-plot-upcoming-development-area-bangalore': '/property/68-premium-residential-plot-upcoming-development-area-bangalore',
     'pro4-laavish': '/property/167-pro4-laavish-pg-marathahalli-bangalore',
     'silver-storm': '/property/156-silver-storm-1bhk-btm-layout-bangalore',
     'orchid-house': '/property/153-orchid-house-pg-btm-layout-bangalore',

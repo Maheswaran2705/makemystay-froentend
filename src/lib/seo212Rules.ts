@@ -57,14 +57,6 @@ export const SEO_212_REDIRECTS: Record<string, string> = {
     '/pg/manyata tech park': '/pg-near-manyata',
     '/pg/manyata%20tech%20park': '/pg-near-manyata',
 
-    // 6x exact-property 2-hop chain flattenings -> single-hop 301
-    '/buy/65-town-park-brooklyn-2bhk-electronic-city-bangalore': '/property/65-town-park-brooklyn-2bhk-electronic-city-bangalore',
-    '/buy/65-town-park-brooklyn-2bhk-attibele-hosur-road-bangalore': '/property/65-town-park-brooklyn-2bhk-electronic-city-bangalore',
-    '/buy/66-dream-garden-2bhk-nagavara-bangalore': '/property/66-dream-garden-2bhk-nagavara-bangalore',
-    '/buy/66-dream-garden-2bhk-off-thanisandra-main-road-bangalore': '/property/66-dream-garden-2bhk-nagavara-bangalore',
-    '/buy/67-godrej-woodscapes-3bhk-budigere-cross-old-madras-road-bangalore': '/property/67-godrej-woodscapes-3bhk-budigere-cross-old-madras-road-bangalore',
-    '/plot/68-premium-residential-plot-upcoming-development-area-bangalore': '/property/68-premium-residential-plot-upcoming-development-area-bangalore',
-
     // --- STEP 4: REDIRECT (12 URLs) ---
     '/coliving-in-btm': '/pg/btm',
     '/coliving-in-koramangala': '/pg/koramangala',
@@ -106,6 +98,18 @@ export const SEO_212_GONE_PATHS: Set<string> = new Set([
     '/rent/3bhk/whitefield',
     '/rent/3bhk/indiranagar',
     '/rent/3bhk/bangalore',
+
+    // Removed test/seed buy & plot listings (IDs 65, 66, 67, 68)
+    '/buy/65-town-park-brooklyn-2bhk-electronic-city-bangalore',
+    '/buy/65-town-park-brooklyn-2bhk-attibele-hosur-road-bangalore',
+    '/property/65-town-park-brooklyn-2bhk-electronic-city-bangalore',
+    '/buy/66-dream-garden-2bhk-nagavara-bangalore',
+    '/buy/66-dream-garden-2bhk-off-thanisandra-main-road-bangalore',
+    '/property/66-dream-garden-2bhk-nagavara-bangalore',
+    '/buy/67-godrej-woodscapes-3bhk-budigere-cross-old-madras-road-bangalore',
+    '/property/67-godrej-woodscapes-3bhk-budigere-cross-old-madras-road-bangalore',
+    '/plot/68-premium-residential-plot-upcoming-development-area-bangalore',
+    '/property/68-premium-residential-plot-upcoming-development-area-bangalore',
 
     // --- STEP 6: INVESTIGATE URLs decided as 410 ---
     '/properties/in/banaswadi',

@@ -1,4 +1,9 @@
 import { mapRealtyToProperty } from '@/lib/api/properties';
+import {
+    isExcludedProperty,
+    isExcludedPropertyId,
+    isExcludedPropertySlug,
+} from '@/lib/excludedProperties';
 import { resolveServerApiBase } from '@/lib/server/apiBase';
 import { BackendUnavailableError, fetchWithTimeoutAndRetry } from '@/lib/server/backendErrors';
 import type { Property, RealtyProperty } from '@/types/api';
@@ -14,7 +19,7 @@ function unwrapApiPayload<T>(payload: unknown): T | null {
 
 export async function fetchPropertyByIdServer(id: string): Promise<Property | null> {
     const trimmed = id.trim();
-    if (!trimmed || !/^\d+$/.test(trimmed)) return null;
+    if (!trimmed || !/^\d+$/.test(trimmed) || isExcludedPropertyId(trimmed)) return null;
     const base = resolveServerApiBase();
     const url = `${base}/realty/properties/${encodeURIComponent(trimmed)}`;
     try {
@@ -25,8 +30,9 @@ export async function fetchPropertyByIdServer(id: string): Promise<Property | nu
         if (!res.ok) return null;
         const payload = await res.json();
         const row = unwrapApiPayload<RealtyProperty>(payload);
-        if (!row?.id) return null;
-        return mapRealtyToProperty(row);
+        if (!row?.id || isExcludedProperty(row)) return null;
+        const mapped = mapRealtyToProperty(row);
+        return isExcludedProperty(mapped) ? null : mapped;
     } catch (err) {
         if (err instanceof BackendUnavailableError) throw err;
         return null;
@@ -37,7 +43,7 @@ export async function fetchPropertyByIdServer(id: string): Promise<Property | nu
 export async function fetchPropertyBySlugServer(type: string, slug: string): Promise<Property | null> {
     const trimmedType = type.trim();
     const trimmedSlug = slug.trim();
-    if (!trimmedType || !trimmedSlug) return null;
+    if (!trimmedType || !trimmedSlug || isExcludedPropertySlug(trimmedSlug)) return null;
     const base = resolveServerApiBase();
     const url = `${base}/realty/properties/by-slug/${encodeURIComponent(trimmedType)}/${encodeURIComponent(trimmedSlug)}`;
     try {
@@ -48,8 +54,9 @@ export async function fetchPropertyBySlugServer(type: string, slug: string): Pro
         if (!res.ok) return null;
         const payload = await res.json();
         const row = unwrapApiPayload<RealtyProperty>(payload);
-        if (!row?.id) return null;
-        return mapRealtyToProperty(row);
+        if (!row?.id || isExcludedProperty(row)) return null;
+        const mapped = mapRealtyToProperty(row);
+        return isExcludedProperty(mapped) ? null : mapped;
     } catch (err) {
         if (err instanceof BackendUnavailableError) throw err;
         return null;
@@ -59,7 +66,7 @@ export async function fetchPropertyBySlugServer(type: string, slug: string): Pro
 /** Server-only property fetch by public slug using Sprint 10 unified public endpoint. */
 export async function fetchPublicPropertyBySlugServer(slug: string): Promise<Property | null> {
     const trimmedSlug = slug.trim();
-    if (!trimmedSlug) return null;
+    if (!trimmedSlug || isExcludedPropertySlug(trimmedSlug)) return null;
     const base = resolveServerApiBase();
     const url = `${base}/public/properties/${encodeURIComponent(trimmedSlug)}`;
     try {
@@ -70,8 +77,9 @@ export async function fetchPublicPropertyBySlugServer(slug: string): Promise<Pro
         if (!res.ok) return null;
         const payload = await res.json();
         const row = unwrapApiPayload<RealtyProperty>(payload);
-        if (!row?.id) return null;
-        return mapRealtyToProperty(row);
+        if (!row?.id || isExcludedProperty(row)) return null;
+        const mapped = mapRealtyToProperty(row);
+        return isExcludedProperty(mapped) ? null : mapped;
     } catch (err) {
         if (err instanceof BackendUnavailableError) throw err;
         return null;
@@ -81,7 +89,7 @@ export async function fetchPublicPropertyBySlugServer(slug: string): Promise<Pro
 /** Server-only comprehensive property lookup: tries ID, unified public slug endpoint, and category fallback endpoints. */
 export async function fetchPropertyAnySlugServer(param: string): Promise<Property | null> {
     const slug = param?.trim().toLowerCase() || '';
-    if (!slug) return null;
+    if (!slug || isExcludedPropertySlug(slug)) return null;
 
     if (/^(\d+)(-|$)/.test(slug)) {
         const idMatch = slug.match(/^(\d+)/);

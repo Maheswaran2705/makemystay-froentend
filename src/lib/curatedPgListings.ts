@@ -13,6 +13,10 @@ import {
     propertyMatchesPgGenderFilter,
     type PgGenderFilter,
 } from '@/lib/propertySeoUtils';
+import {
+    adjustPropertyCountsForExcluded,
+    isExcludedProperty,
+} from '@/lib/excludedProperties';
 import type { Property, RealtyProperty } from '@/types/api';
 
 /**
@@ -397,13 +401,20 @@ export async function fetchCuratedPgPropertiesClient(): Promise<{
         typeof response === 'object' &&
         (response as Record<string, unknown>).property_counts &&
         typeof (response as Record<string, unknown>).property_counts === 'object'
-            ? { ...((response as Record<string, unknown>).property_counts as Record<string, number>) }
+            ? adjustPropertyCountsForExcluded(
+                  (response as Record<string, unknown>).property_counts as Record<string, number>,
+                  { city: 'bangalore' },
+              )
             : undefined;
 
     const mapped: Property[] = [];
     for (const row of rows) {
+        if (isExcludedProperty(row as RealtyProperty)) continue;
         try {
-            mapped.push(mapRealtyToProperty(row as RealtyProperty));
+            const prop = mapRealtyToProperty(row as RealtyProperty);
+            if (!isExcludedProperty(prop)) {
+                mapped.push(prop);
+            }
         } catch {
             // Skip malformed rows
         }

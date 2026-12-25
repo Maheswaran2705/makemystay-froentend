@@ -3,6 +3,15 @@ import { cleanFeatureList } from '@/lib/propertyFeatures';
 import { cleanListingNarrative } from '@/lib/cleanListingNarrative';
 import { normalizeDisplayName } from '@/lib/displayName';
 import { normalizeLocationLabel } from '@/lib/locationAliases';
+import {
+    adjustLocationAvailabilityForExcluded,
+    adjustPropertyCountsForExcluded,
+    adjustTotalForExcluded,
+    isExcludedProperty,
+    isExcludedPropertyId,
+    isExcludedPropertySlug,
+    isExcludedSuggestionName,
+} from '@/lib/excludedProperties';
 import type {
     ApiError,
     Property,
@@ -555,18 +564,28 @@ export const propertyApi = {
             });
 
             // Use the actual JSON payload (response) for normalization
-            const { rows, total } = normalizePropertyListResponse(response);
+            const { rows, total: rawTotal } = normalizePropertyListResponse(response);
             console.log('[propertyApi.getAll] rows length after normalize:', rows?.length);
             const items: Property[] = [];
+            let removedCount = 0;
             for (const row of rows) {
+                if (isExcludedProperty(row as RealtyProperty)) {
+                    removedCount += 1;
+                    continue;
+                }
                 try {
-                    items.push(mapRealtyToProperty(row as RealtyProperty));
+                    const mapped = mapRealtyToProperty(row as RealtyProperty);
+                    if (isExcludedProperty(mapped)) {
+                        removedCount += 1;
+                        continue;
+                    }
+                    items.push(mapped);
                 } catch (e) {
                     console.warn('[propertyApi.getAll] Skipping malformed property row:', e, row);
                 }
             }
             console.log('[propertyApi.getAll] final items count:', items.length);
-            const property_counts =
+            const rawPropertyCounts =
                 !Array.isArray(response) &&
                 response &&
                 typeof response === 'object' &&
@@ -574,6 +593,20 @@ export const propertyApi = {
                 typeof response.property_counts === 'object'
                     ? (response.property_counts as Record<string, number>)
                     : undefined;
+            const property_counts = adjustPropertyCountsForExcluded(rawPropertyCounts, {
+                city: params.city,
+                property_type: params.property_type,
+            });
+            const total = adjustTotalForExcluded(
+                rawTotal,
+                removedCount,
+                {
+                    category: params.category,
+                    city: params.city,
+                    property_type: params.property_type,
+                },
+                rawPropertyCounts,
+            );
             return { items, total, property_counts };
         } catch (e) {
             console.error('[propertyApi.getAll] Unexpected failure; returning empty list:', e);
@@ -596,16 +629,26 @@ export const propertyApi = {
             const response = await api.get<unknown>(url, {
                 timeout: 45000,
             });
-            const { rows, total } = normalizePropertyListResponse(response);
+            const { rows, total: rawTotal } = normalizePropertyListResponse(response);
             const items: Property[] = [];
+            let removedCount = 0;
             for (const row of rows) {
+                if (isExcludedProperty(row as RealtyProperty)) {
+                    removedCount += 1;
+                    continue;
+                }
                 try {
-                    items.push(mapRealtyToProperty(row as RealtyProperty));
+                    const mapped = mapRealtyToProperty(row as RealtyProperty);
+                    if (isExcludedProperty(mapped)) {
+                        removedCount += 1;
+                        continue;
+                    }
+                    items.push(mapped);
                 } catch (e) {
                     console.warn('[propertyApi.getSimilar] Skipping malformed property row:', e, row);
                 }
             }
-            return { items, total };
+            return { items, total: Math.max(0, rawTotal - removedCount) };
         } catch (e) {
             console.warn('[propertyApi.getSimilar] Failed:', e);
             return { items: [], total: 0 };
@@ -618,11 +661,17 @@ export const propertyApi = {
      * @returns Property object
      */
     getById: async (id: number | string): Promise<Property> => {
+        if (isExcludedPropertyId(id)) {
+            throw propertyNotFoundError();
+        }
         const response = await api.get<RealtyProperty>(`${REALTY_PATH}/${id}`);
         if (!response || typeof response !== 'object' || response.id == null) {
             throw propertyNotFoundError();
         }
         const mapped = mapRealtyToProperty(response);
+        if (isExcludedProperty(mapped)) {
+            throw propertyNotFoundError();
+        }
         if (!propertyIdsMatch(id, mapped)) {
             throw propertyNotFoundError('Property id mismatch');
         }
@@ -636,13 +685,20 @@ export const propertyApi = {
      * @returns Property object
      */
     getBySlug: async (type: string, slug: string): Promise<Property> => {
+        if (isExcludedPropertySlug(slug)) {
+            throw propertyNotFoundError();
+        }
         const response = await api.get<RealtyProperty>(
             `${REALTY_PATH}/by-slug/${encodeURIComponent(type)}/${encodeURIComponent(slug)}`
         );
         if (!response || typeof response !== 'object' || response.id == null) {
             throw propertyNotFoundError();
         }
-        return mapRealtyToProperty(response);
+        const mapped = mapRealtyToProperty(response);
+        if (isExcludedProperty(mapped)) {
+            throw propertyNotFoundError();
+        }
+        return mapped;
     },
 
     /**
@@ -690,7 +746,7 @@ export const propertyApi = {
                     },
                 },
             );
-            return Array.isArray(res) ? res : [];
+            return Array.isArray(res) ? adjustLocationAvailabilityForExcluded(res) : [];
         } catch (err) {
             console.warn('[propertyApi.getLocationAvailability] Failed:', err);
             return [];
@@ -717,7 +773,9 @@ export const propertyApi = {
                 return { properties: [], places: res };
             }
             if (res && typeof res === 'object') {
-                const properties = Array.isArray(res.properties) ? res.properties : [];
+                const properties = Array.isArray(res.properties)
+                    ? res.properties.filter((name) => !isExcludedSuggestionName(name))
+                    : [];
                 const places = Array.isArray(res.places) ? res.places : [];
                 if (properties.length || places.length) {
                     return { properties, places };

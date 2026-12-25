@@ -11,6 +11,13 @@ import {
     CURATED_PG_PROPERTY_IDS,
     mergeCuratedFirstPgProperties,
 } from '@/lib/curatedPgListings';
+import {
+    adjustLocationAvailabilityForExcluded,
+    adjustPropertyCountsForExcluded,
+    adjustTotalForExcluded,
+    isExcludedProperty,
+    isExcludedPropertyId,
+} from '@/lib/excludedProperties';
 import type { Property, RealtyProperty } from '@/types/api';
 
 export interface ServerPropertyQuery {
@@ -100,8 +107,8 @@ export async function fetchPropertiesServer(
         throw new Error('[fetchPropertiesServer] Invalid or non-JSON property list response from backend');
     }
 
-    const { rows, total } = normalizePropertyListResponse(response);
-    const propertyCounts =
+    const { rows, total: rawTotal } = normalizePropertyListResponse(response);
+    const rawPropertyCounts =
         !Array.isArray(response) &&
         response &&
         typeof response === 'object' &&
@@ -110,13 +117,38 @@ export async function fetchPropertiesServer(
             ? ((response as Record<string, unknown>).property_counts as Record<string, number>)
             : undefined;
     const items: Property[] = [];
+    let removedCount = 0;
     for (const row of rows) {
+        if (isExcludedProperty(row as RealtyProperty)) {
+            removedCount += 1;
+            continue;
+        }
         try {
-            items.push(mapRealtyToProperty(row as RealtyProperty));
+            const mapped = mapRealtyToProperty(row as RealtyProperty);
+            if (isExcludedProperty(mapped)) {
+                removedCount += 1;
+                continue;
+            }
+            items.push(mapped);
         } catch (e) {
             console.warn('[fetchPropertiesServer] Skipping malformed property row:', e);
         }
     }
+
+    const propertyCounts = adjustPropertyCountsForExcluded(rawPropertyCounts, {
+        city: params.city,
+        property_type: params.property_type,
+    });
+    const total = adjustTotalForExcluded(
+        rawTotal,
+        removedCount,
+        {
+            category: params.category,
+            city: params.city,
+            property_type: params.property_type,
+        },
+        rawPropertyCounts,
+    );
 
     return { items, total, propertyCounts };
 }
@@ -129,12 +161,14 @@ export async function fetchPropertyByIdServer(
     id: number | string,
     timeoutMs = 8000,
 ): Promise<Property | null> {
+    if (isExcludedPropertyId(id)) return null;
     try {
         const res = await api.get<RealtyProperty>(`${REALTY_PATH}/${id}`, {
             timeout: timeoutMs,
         });
         if (!res || res.id == null) return null;
-        return mapRealtyToProperty(res);
+        const mapped = mapRealtyToProperty(res);
+        return isExcludedProperty(mapped) ? null : mapped;
     } catch {
         return null;
     }
@@ -288,7 +322,7 @@ export async function fetchLocationAvailabilityServer(
                 timeout: timeoutMs,
             },
         );
-        return Array.isArray(res) ? res : null;
+        return Array.isArray(res) ? adjustLocationAvailabilityForExcluded(res) : null;
     } catch {
         return null;
     }
